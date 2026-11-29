@@ -433,30 +433,30 @@
 									</Button>
 								</Grid>
 
-								<!--  住所1  -->
+								<!--  都道府県  -->
 								<TextBlock Grid.Row="14"
 									Style="{StaticResource FormLabel}"
-									Text="住所1" />
+									Text="都道府県" />
 								<TextBox Grid.Row="14" Grid.Column="1"
-									materialDesign:HintAssist.Hint="住所1"
+									materialDesign:HintAssist.Hint="都道府県"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Address1}" />
 
-								<!--  住所2  -->
+								<!--  市区町村  -->
 								<TextBlock Grid.Row="15"
 									Style="{StaticResource FormLabel}"
-									Text="住所2" />
+									Text="市区町村" />
 								<TextBox Grid.Row="15" Grid.Column="1"
-									materialDesign:HintAssist.Hint="住所2"
+									materialDesign:HintAssist.Hint="市区町村"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Address2}" />
 
-								<!--  住所3  -->
+								<!--  町名番地等  -->
 								<TextBlock Grid.Row="16"
 									Style="{StaticResource FormLabel}"
-									Text="住所3" />
+									Text="町名番地等" />
 								<TextBox Grid.Row="16" Grid.Column="1"
-									materialDesign:HintAssist.Hint="住所3"
+									materialDesign:HintAssist.Hint="町名番地等"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Address3}" />
 

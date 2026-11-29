@@ -63,26 +63,26 @@ public partial class BaseDbHasAddress : BaseDbClass {
 	[Comment("郵便番号")]
 	public partial string PostalCode { get; set; } = string.Empty;
 	/// <summary>
-	/// 住所1 都道府県
+	/// 都道府県
 	/// </summary>
 	[ObservableProperty]
 	[ColumnSizeDml(60)]
-	[Comment("住所1 都道府県")]
+	[Comment("都道府県")]
 	public partial string Address1 { get; set; } = string.Empty;
 	/// <summary>
-	/// 住所2 市区町村
+	/// 市区町村
 	/// </summary>
 	[ObservableProperty]
 	[ColumnSizeDml(60)]
-	[Comment("住所2 市区町村")]
+	[Comment("市区町村")]
 	public partial string Address2 { get; set; } = string.Empty;
 	/// <summary>
-	/// 住所3 番地
+	/// 町名番地等
 	/// </summary>
 	[ObservableProperty]
 	// 移行データ(得意先・仕入先)に最大93文字の番地があるため60→100
 	[ColumnSizeDml(100)]
-	[Comment("住所3 番地")]
+	[Comment("町名番地等")]
 	public partial string Address3 { get; set; } = string.Empty;
 	/// <summary>
 	/// 電話番号
