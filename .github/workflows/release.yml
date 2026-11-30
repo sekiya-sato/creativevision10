@@ -1,0 +1,123 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '配布バージョン（例 0.9.3）'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  package:
+    name: Build and verify release packages
+    if: github.event_name == 'workflow_dispatch' || github.event.created
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Resolve release version
+        id: version
+        shell: pwsh
+        env:
+          MANUAL_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v(?<version>[0-9]+\.[0-9]+\.[0-9]+)$') {
+              throw 'Release tags must use vX.Y.Z (for example, v0.9.3).'
+            }
+            $version = $Matches['version']
+          } else {
+            $version = $env:MANUAL_VERSION
+            if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+\z') {
+              throw 'The version must use X.Y.Z (for example, 0.9.3).'
+            }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/cv10-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install Velopack CLI
+        shell: pwsh
+        run: |
+          $toolPath = Join-Path $env:RUNNER_TEMP 'cv10-dotnet-tools'
+          dotnet tool install vpk --version 1.2.161 --tool-path $toolPath
+          $toolPath >> $env:GITHUB_PATH
+
+      - name: Package Windows and Linux servers and Windows Portable client
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # クライアントの配布設定は作成済みのサーバ ZIP を参照する。
+          & ./publish-server.ps1 -Version $env:RELEASE_VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./publish-velopack.bat $env:RELEASE_VERSION --local
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./prepare-release-assets.ps1 -Version $env:RELEASE_VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload verified release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: cv10-release
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            Releases/${{ steps.version.outputs.version }}/CreativeVision10-${{ steps.version.outputs.version }}-win-x64-Portable.zip
+            Releases/${{ steps.version.outputs.version }}/CvServer-${{ steps.version.outputs.version }}-win-x64.zip
+            Releases/${{ steps.version.outputs.version }}/CvServer-${{ steps.version.outputs.version }}-linux-x64.zip
+            Releases/${{ steps.version.outputs.version }}/SHA256SUMS.txt
+
+  release:
+    name: Publish GitHub Release
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download verified release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: cv10-release
+          path: artifacts
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          cd artifacts
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "CreativeVision10 $RELEASE_VERSION" \
+            --generate-notes \
+            "CreativeVision10-$RELEASE_VERSION-win-x64-Portable.zip" \
+            "CvServer-$RELEASE_VERSION-win-x64.zip" \
+            "CvServer-$RELEASE_VERSION-linux-x64.zip" \
+            SHA256SUMS.txt
