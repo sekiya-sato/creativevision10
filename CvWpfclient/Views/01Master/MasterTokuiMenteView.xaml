@@ -336,6 +336,8 @@
 									Style="{StaticResource FormLabel}"
 									Text="掛率" />
 								<TextBox Grid.Row="7" Grid.Column="1"
+									Width="120"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="掛率"
 									Style="{StaticResource NumericFormTextBox}"
 									Text="{Binding CurrentEdit.RateProper}" />
@@ -345,6 +347,8 @@
 									Style="{StaticResource FormLabel}"
 									Text="セール掛率" />
 								<TextBox Grid.Row="8" Grid.Column="1"
+									Width="120"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="セール掛率"
 									Style="{StaticResource NumericFormTextBox}"
 									Text="{Binding CurrentEdit.RateSale}" />
@@ -354,6 +358,8 @@
 									Style="{StaticResource FormLabel}"
 									Text="納品リード&#10;タイム日数" />
 								<TextBox Grid.Row="9" Grid.Column="1"
+									Width="150"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="納品リードタイム日数"
 									Style="{StaticResource NumericFormTextBox}"
 									Text="{Binding CurrentEdit.LeadTimeDays}" />
