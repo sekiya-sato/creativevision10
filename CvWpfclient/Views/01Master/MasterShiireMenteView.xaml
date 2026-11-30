@@ -223,14 +223,17 @@
 							</StackPanel>
 						</TabItem.Header>
 						<ScrollViewer Padding="10,10,20,20"
+							HorizontalScrollBarVisibility="Auto"
 							VerticalScrollBarVisibility="Auto">
 							<Grid>
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="130" />
+									<ColumnDefinition Width="120" />
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="120" />
 									<ColumnDefinition Width="*" />
 								</Grid.ColumnDefinitions>
 								<Grid.RowDefinitions>
-									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
@@ -252,7 +255,7 @@
 								<TextBlock Grid.Row="0"
 									Style="{StaticResource FormLabel}"
 									Text="コード" />
-								<TextBox Grid.Row="0" Grid.Column="1"
+								<TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="コード"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Code}" />
@@ -261,7 +264,7 @@
 								<TextBlock Grid.Row="1"
 									Style="{StaticResource FormLabel}"
 									Text="名前" />
-								<TextBox Grid.Row="1" Grid.Column="1"
+								<TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="名前"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Name}" />
@@ -270,7 +273,7 @@
 								<TextBlock Grid.Row="2"
 									Style="{StaticResource FormLabel}"
 									Text="略称" />
-								<TextBox Grid.Row="2" Grid.Column="1"
+								<TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="略称"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Ryaku}" />
@@ -279,7 +282,7 @@
 								<TextBlock Grid.Row="3"
 									Style="{StaticResource FormLabel}"
 									Text="カナ" />
-								<TextBox Grid.Row="3" Grid.Column="1"
+								<TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="カナ"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Kana}" />
@@ -288,7 +291,7 @@
 								<TextBlock Grid.Row="4"
 									Style="{StaticResource FormLabel}"
 									Text="担当者" />
-								<DockPanel Grid.Row="4" Grid.Column="1"
+								<DockPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="4"
 									Margin="0,4">
 									<TextBox Width="120" Height="36"
 										HorizontalContentAlignment="Left"
@@ -305,28 +308,25 @@
 									Style="{StaticResource FormLabel}"
 									Text="掛率" />
 								<TextBox Grid.Row="5" Grid.Column="1"
-									Width="120"
-									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="掛率"
 									Style="{StaticResource NumericFormTextBox}"
 									Text="{Binding CurrentEdit.RateProper}" />
 
 								<!--  セール掛率  -->
-								<TextBlock Grid.Row="6"
+								<TextBlock Grid.Row="5" Grid.Column="2"
+									Margin="16,0,12,0"
 									Style="{StaticResource FormLabel}"
 									Text="セール掛率" />
-								<TextBox Grid.Row="6" Grid.Column="1"
-									Width="120"
-									HorizontalAlignment="Left"
+								<TextBox Grid.Row="5" Grid.Column="3"
 									materialDesign:HintAssist.Hint="セール掛率"
 									Style="{StaticResource NumericFormTextBox}"
 									Text="{Binding CurrentEdit.RateSale}" />
 
 								<!--  納品リードタイム日数  -->
-								<TextBlock Grid.Row="7"
+								<TextBlock Grid.Row="6"
 									Style="{StaticResource FormLabel}"
 									Text="納品リード&#10;タイム日数" />
-								<TextBox Grid.Row="7" Grid.Column="1"
+								<TextBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4"
 									Width="150"
 									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="納品リードタイム日数"
@@ -334,10 +334,10 @@
 									Text="{Binding CurrentEdit.LeadTimeDays}" />
 
 								<!--  郵便番号  -->
-								<TextBlock Grid.Row="8"
+								<TextBlock Grid.Row="7"
 									Style="{StaticResource FormLabel}"
 									Text="郵便番号" />
-								<Grid Grid.Row="8" Grid.Column="1">
+								<Grid Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="4">
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="170" />
 										<ColumnDefinition Width="Auto" />
@@ -361,63 +361,63 @@
 								</Grid>
 
 								<!--  都道府県  -->
-								<TextBlock Grid.Row="9"
+								<TextBlock Grid.Row="8"
 									Style="{StaticResource FormLabel}"
 									Text="都道府県" />
-								<TextBox Grid.Row="9" Grid.Column="1"
+								<TextBox Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="都道府県"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Address1}" />
 
 								<!--  市区町村  -->
-								<TextBlock Grid.Row="10"
+								<TextBlock Grid.Row="9"
 									Style="{StaticResource FormLabel}"
 									Text="市区町村" />
-								<TextBox Grid.Row="10" Grid.Column="1"
+								<TextBox Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="市区町村"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Address2}" />
 
 								<!--  町名番地等  -->
-								<TextBlock Grid.Row="11"
+								<TextBlock Grid.Row="10"
 									Style="{StaticResource FormLabel}"
 									Text="町名番地等" />
-								<TextBox Grid.Row="11" Grid.Column="1"
+								<TextBox Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="町名番地等"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Address3}" />
 
 								<!--  電話番号  -->
-								<TextBlock Grid.Row="12"
+								<TextBlock Grid.Row="11"
 									Style="{StaticResource FormLabel}"
 									Text="電話番号" />
-								<TextBox Grid.Row="12" Grid.Column="1"
+								<TextBox Grid.Row="11" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="電話番号"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Tel}" />
 
 								<!--  メールアドレス  -->
-								<TextBlock Grid.Row="13"
+								<TextBlock Grid.Row="12"
 									Style="{StaticResource FormLabel}"
 									Text="メールアドレス" />
-								<TextBox Grid.Row="13" Grid.Column="1"
+								<TextBox Grid.Row="12" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="メールアドレス"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.Mail}" />
 
-								<TextBlock Grid.Row="14"
+								<TextBlock Grid.Row="13"
 									Style="{StaticResource FormLabel}"
 									Text="事業者登録番号" />
-								<TextBox Grid.Row="14" Grid.Column="1"
+								<TextBox Grid.Row="13" Grid.Column="1" Grid.ColumnSpan="4"
 									materialDesign:HintAssist.Hint="事業者登録番号"
 									Style="{StaticResource FormTextBox}"
 									Text="{Binding CurrentEdit.TaxRegistrationNumber}" />
 
 								<!--  Hht除外  -->
-								<TextBlock Grid.Row="15"
+								<TextBlock Grid.Row="14"
 									Style="{StaticResource FormLabel}"
 									Text="Hht除外" />
-								<ComboBox Grid.Row="15" Grid.Column="1"
+								<ComboBox Grid.Row="14" Grid.Column="1"
 									Margin="0,4"
 									materialDesign:HintAssist.Hint="Hht除外"
 									SelectedIndex="{Binding CurrentEdit.IsHhtNot, Mode=TwoWay}"
