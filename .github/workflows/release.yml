@@ -77,17 +77,33 @@ jobs:
           & ./prepare-release-assets.ps1 -Version $env:RELEASE_VERSION
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Upload verified release assets
-        uses: actions/upload-artifact@v4
+      - name: Upload Windows Portable client
+        uses: actions/upload-artifact@v7
         with:
-          name: cv10-release
+          path: Releases/${{ steps.version.outputs.version }}/CreativeVision10-${{ steps.version.outputs.version }}-win-x64-Portable.zip
+          archive: false
           if-no-files-found: error
-          compression-level: 0
-          path: |
-            Releases/${{ steps.version.outputs.version }}/CreativeVision10-${{ steps.version.outputs.version }}-win-x64-Portable.zip
-            Releases/${{ steps.version.outputs.version }}/CvServer-${{ steps.version.outputs.version }}-win-x64.zip
-            Releases/${{ steps.version.outputs.version }}/CvServer-${{ steps.version.outputs.version }}-linux-x64.zip
-            Releases/${{ steps.version.outputs.version }}/SHA256SUMS.txt
+
+      - name: Upload Windows server
+        uses: actions/upload-artifact@v7
+        with:
+          path: Releases/${{ steps.version.outputs.version }}/CvServer-${{ steps.version.outputs.version }}-win-x64.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Linux server
+        uses: actions/upload-artifact@v7
+        with:
+          path: Releases/${{ steps.version.outputs.version }}/CvServer-${{ steps.version.outputs.version }}-linux-x64.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload SHA-256 checksums
+        uses: actions/upload-artifact@v7
+        with:
+          path: Releases/${{ steps.version.outputs.version }}/SHA256SUMS.txt
+          archive: false
+          if-no-files-found: error
 
   release:
     name: Publish GitHub Release
@@ -99,10 +115,11 @@ jobs:
 
     steps:
       - name: Download verified release assets
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
-          name: cv10-release
           path: artifacts
+          merge-multiple: true
+          skip-decompress: true
 
       - name: Publish GitHub Release
         shell: bash
