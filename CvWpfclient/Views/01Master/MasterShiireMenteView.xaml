@@ -450,8 +450,6 @@
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
-									<RowDefinition Height="Auto" />
-									<RowDefinition Height="Auto" />
 								</Grid.RowDefinitions>
 
 								<!--  締日1〜3  -->
@@ -509,49 +507,54 @@
 									</ComboBox>
 								</Grid>
 
-								<TextBlock Grid.Row="1"
-									Style="{StaticResource FormLabel}"
-									Text="支払月" />
-								<ComboBox Grid.Row="1" Grid.Column="1"
-									Margin="0,4"
-									materialDesign:HintAssist.Hint="支払月" DisplayMemberPath="Text"
-									ItemsSource="{Binding PayMonthItems}"
-									SelectedValue="{Binding CurrentEdit.PayMonth, Mode=TwoWay}"
-									SelectedValuePath="Value"
-									Style="{StaticResource FormComboBox}" />
+								<!--  支払月・支払日・支払フラグ  -->
+								<Grid Grid.Row="1" Grid.ColumnSpan="2">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" MinWidth="72" MaxWidth="130" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="1.2*" />
+									</Grid.ColumnDefinitions>
+									<TextBlock
+										Style="{StaticResource FormLabel}"
+										Text="支払月日&#10;支払" />
+									<ComboBox Grid.Column="1"
+										Margin="0,4,4,4"
+										Padding="4,16,4,16"
+										materialDesign:HintAssist.Hint="支払月" DisplayMemberPath="Text"
+										ItemsSource="{Binding PayMonthItems}"
+										SelectedValue="{Binding CurrentEdit.PayMonth, Mode=TwoWay}"
+										SelectedValuePath="Value"
+										Style="{StaticResource FormComboBox}" />
+									<ComboBox Grid.Column="2"
+										Margin="0,4,4,4"
+										Padding="4,16,4,16"
+										materialDesign:HintAssist.Hint="支払日"
+										ItemsSource="{Binding ShimeBiItems}"
+										SelectedItem="{Binding CurrentEdit.EnPayDay, Mode=TwoWay}"
+										Style="{StaticResource FormComboBox}">
+										<ComboBox.ItemTemplate>
+											<DataTemplate>
+												<TextBlock Foreground="{DynamicResource MaterialDesignBody}"
+													Text="{Binding Converter={StaticResource EnumShimeDisplayConverter}}" />
+											</DataTemplate>
+										</ComboBox.ItemTemplate>
+									</ComboBox>
+									<ComboBox Grid.Column="3"
+										Margin="0,4"
+										Padding="4,16,4,16"
+										materialDesign:HintAssist.Hint="支払フラグ"
+										SelectedIndex="{Binding CurrentEdit.IsPay, Mode=TwoWay}"
+										Style="{StaticResource FormComboBox}">
+										<ComboBoxItem Content="しない" />
+										<ComboBoxItem Content="する" />
+									</ComboBox>
+								</Grid>
 
 								<TextBlock Grid.Row="2"
 									Style="{StaticResource FormLabel}"
-									Text="支払日" />
-								<ComboBox Grid.Row="2" Grid.Column="1"
-									Margin="0,4"
-									materialDesign:HintAssist.Hint="支払日"
-									ItemsSource="{Binding ShimeBiItems}"
-									SelectedItem="{Binding CurrentEdit.EnPayDay, Mode=TwoWay}"
-									Style="{StaticResource FormComboBox}">
-									<ComboBox.ItemTemplate>
-										<DataTemplate>
-											<TextBlock Foreground="{DynamicResource MaterialDesignBody}"
-												Text="{Binding Converter={StaticResource EnumShimeDisplayConverter}}" />
-										</DataTemplate>
-									</ComboBox.ItemTemplate>
-								</ComboBox>
-
-								<TextBlock Grid.Row="3"
-									Style="{StaticResource FormLabel}"
-									Text="支払フラグ" />
-								<ComboBox Grid.Row="3" Grid.Column="1"
-									Margin="0,4"
-									SelectedIndex="{Binding CurrentEdit.IsPay, Mode=TwoWay}"
-									Style="{StaticResource FormComboBox}">
-									<ComboBoxItem Content="しない" />
-									<ComboBoxItem Content="する" />
-								</ComboBox>
-
-								<TextBlock Grid.Row="4"
-									Style="{StaticResource FormLabel}"
 									Text="支払方法" />
-								<DockPanel Grid.Row="4" Grid.Column="1"
+								<DockPanel Grid.Row="2" Grid.Column="1"
 									Margin="0,4">
 									<TextBox Width="120" Height="36"
 										HorizontalContentAlignment="Left"
@@ -563,10 +566,10 @@
 										Text="{Binding CurrentEdit.VPayMethod, Converter={StaticResource CodeNameViewDisplayConverter}, ConverterParameter=NoId}" />
 								</DockPanel>
 
-								<TextBlock Grid.Row="5"
+								<TextBlock Grid.Row="3"
 									Style="{StaticResource FormLabel}"
 									Text="支払先" />
-								<DockPanel Grid.Row="5" Grid.Column="1"
+								<DockPanel Grid.Row="3" Grid.Column="1"
 									Margin="0,4">
 									<TextBox Width="120" Height="36"
 										HorizontalContentAlignment="Left"
@@ -579,11 +582,13 @@
 								</DockPanel>
 
 								<!--  税計算単位  -->
-								<TextBlock Grid.Row="6"
+								<TextBlock Grid.Row="4"
 									Style="{StaticResource FormLabel}"
 									Text="税計算単位" />
-								<ComboBox Grid.Row="6" Grid.Column="1"
+								<ComboBox Grid.Row="4" Grid.Column="1"
+									Width="200"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="税計算単位"
 									ItemsSource="{Binding TaxCalcUnitItems}"
 									SelectedItem="{Binding CurrentEdit.EnTaxCalcUnit, Mode=TwoWay}"
@@ -597,11 +602,13 @@
 								</ComboBox>
 
 								<!--  消費税端数処理  -->
-								<TextBlock Grid.Row="7"
+								<TextBlock Grid.Row="5"
 									Style="{StaticResource FormLabel}"
 									Text="消費税端数処理" />
-								<ComboBox Grid.Row="7" Grid.Column="1"
+								<ComboBox Grid.Row="5" Grid.Column="1"
+									Width="150"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="消費税端数処理"
 									ItemsSource="{Binding TaxRoundingItems}"
 									SelectedItem="{Binding CurrentEdit.EnTaxRounding, Mode=TwoWay}"
