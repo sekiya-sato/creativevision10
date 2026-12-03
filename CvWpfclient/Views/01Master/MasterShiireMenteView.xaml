@@ -437,8 +437,9 @@
 								<TextBlock Text="支払情報" />
 							</StackPanel>
 						</TabItem.Header>
-						<ScrollViewer VerticalScrollBarVisibility="Auto">
-							<Grid Margin="10">
+						<ScrollViewer Padding="10,10,20,20"
+							VerticalScrollBarVisibility="Auto">
+							<Grid>
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="130" />
 									<ColumnDefinition Width="*" />
