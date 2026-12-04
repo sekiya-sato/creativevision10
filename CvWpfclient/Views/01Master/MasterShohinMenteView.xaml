@@ -502,7 +502,9 @@
 									Style="{StaticResource FormLabel}"
 									Text="消費税区分" />
 								<ComboBox Grid.Row="13" Grid.Column="1"
+									Width="150"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="消費税区分" DisplayMemberPath="Name"
 									ItemsSource="{Binding TaxKubunList}"
 									SelectedValue="{Binding CurrentEdit.Id_Tax, Mode=TwoWay}"
@@ -523,7 +525,9 @@
 									Style="{StaticResource FormLabel}"
 									Text="出荷日" />
 								<DatePicker Grid.Row="15" Grid.Column="1"
+									Width="180"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									helpers:DatePickerTodayButtonBehavior.IsEnabled="True" materialDesign:HintAssist.Hint="出荷日" IsTodayHighlighted="False"
 									SelectedDate="{Binding CurrentEdit.DayShukka, Converter={StaticResource DateYmd8Converter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 									Style="{StaticResource FormDatePicker}" />
@@ -533,7 +537,9 @@
 									Style="{StaticResource FormLabel}"
 									Text="納品日" />
 								<DatePicker Grid.Row="16" Grid.Column="1"
+									Width="180"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									helpers:DatePickerTodayButtonBehavior.IsEnabled="True" materialDesign:HintAssist.Hint="納品日" IsTodayHighlighted="False"
 									SelectedDate="{Binding CurrentEdit.DayNohin, Converter={StaticResource DateYmd8Converter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 									Style="{StaticResource FormDatePicker}" />
@@ -543,7 +549,9 @@
 									Style="{StaticResource FormLabel}"
 									Text="店舗投入日" />
 								<DatePicker Grid.Row="17" Grid.Column="1"
+									Width="180"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									helpers:DatePickerTodayButtonBehavior.IsEnabled="True" materialDesign:HintAssist.Hint="店舗投入日" IsTodayHighlighted="False"
 									SelectedDate="{Binding CurrentEdit.DayTento, Converter={StaticResource DateYmd8Converter}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 									Style="{StaticResource FormDatePicker}" />
@@ -553,7 +561,9 @@
 									Style="{StaticResource FormLabel}"
 									Text="在庫管理" />
 								<ComboBox Grid.Row="18" Grid.Column="1"
+									Width="120"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="在庫管理"
 									SelectedIndex="{Binding CurrentEdit.IsZaiko, Mode=TwoWay}"
 									Style="{StaticResource FormComboBox}">

@@ -342,7 +342,9 @@
 									Style="{StaticResource FormLabel}"
 									Text="消費税区分" />
 								<ComboBox Grid.Row="8" Grid.Column="1"
+									Width="150"
 									Margin="0,4"
+									HorizontalAlignment="Left"
 									materialDesign:HintAssist.Hint="消費税区分" DisplayMemberPath="Name"
 									ItemsSource="{Binding TaxKubunList}"
 									SelectedValue="{Binding CurrentEdit.Id_Tax, Mode=TwoWay}"
