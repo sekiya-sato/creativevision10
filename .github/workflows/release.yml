@@ -132,7 +132,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
-            --title "CreativeVision10 $RELEASE_VERSION" \
+            --title "CreativeVision10 $GITHUB_REF_NAME" \
             --generate-notes \
             "CreativeVision10-$RELEASE_VERSION-win-x64-Portable.zip" \
             "CvServer-$RELEASE_VERSION-win-x64.zip" \
