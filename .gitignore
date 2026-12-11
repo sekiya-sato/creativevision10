@@ -44,6 +44,8 @@ printdata/
 printdll/
 refer/
 Releases/
+# host-cv10 のサーバ配置用（ローカルのみ）
+deploy/
 Doc/wrk/
 Doc/promo/
 __pycache__/
