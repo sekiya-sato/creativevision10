@@ -12,6 +12,8 @@
     <StartupObject>CvWpfclient.App</StartupObject>
   </PropertyGroup>
 
+  <Import Project="..\CvVersion.props" />
+
   <ItemGroup>
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />

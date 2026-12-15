@@ -1,6 +1,7 @@
 ﻿using CvBase;
 using CvBase.Share;
 using CvPrints;
+using System.Reflection;
 
 namespace CvServer;
 
@@ -31,6 +32,30 @@ public class AppGlobal {
 	public AppGlobal() {
 		Counter++;
 	}
+
+	/// <summary>
+	/// 製品版数を exe と同じ場所の versions（1行 X.Y.Z）から読む。
+	/// 読めない・形式不正のときは exe に書き込んだ InformationalVersion、それも無ければ 0.0.0 を返す。
+	/// </summary>
+	public static string ReadProductVersion(string? baseDir = null) {
+		var path = Path.Combine(baseDir ?? AppContext.BaseDirectory, "versions");
+		try {
+			if (File.Exists(path)) {
+				var fileVersion = File.ReadAllText(path).Trim();
+				if (IsProductVersion(fileVersion))
+					return fileVersion;
+			}
+		}
+		catch (IOException) { }
+		catch (UnauthorizedAccessException) { }
+		var info = typeof(AppGlobal).Assembly
+			.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty;
+		var assemblyVersion = info.Split('+')[0];
+		return IsProductVersion(assemblyVersion) ? assemblyVersion : "0.0.0";
+	}
+
+	static bool IsProductVersion(string value) =>
+		System.Text.RegularExpressions.Regex.IsMatch(value, @"^\d+\.\d+\.\d+$");
 
 	/// <summary>
 	/// 初期化 Asp.net Core の Run()の前に呼び出される

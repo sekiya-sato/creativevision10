@@ -124,7 +124,8 @@ builder.Services.AddScoped<IAutoExecMailSettingsLoader, AutoExecMailSettingsLoad
 builder.Services.AddScoped<IAutoExecMailTransport, MailKitAutoExecMailTransport>();
 builder.Services.AddScoped<IAutoExecMailService, AutoExecMailService>();
 builder.Services.AddSingleton<SchedulerService>();
-var serverVersion = builder.Configuration.GetSection("ServerVersion").Value ?? "0.0.0";
+// 製品版数は設定ではなく exe と同じ場所の versions から読む
+var serverVersion = AppGlobal.ReadProductVersion();
 var app = builder.Build();
 var logger = app.Logger;
 // 詳細ログは既定で無効。trueで要求・応答ヘッダ（Authorizationを除く）とCoreServiceのSQL・Payloadを出力する。

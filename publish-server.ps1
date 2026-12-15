@@ -1,6 +1,7 @@
 ﻿param(
+    # 省略時はリポジトリ直下の versions。指定時は versions と一致する必要がある。
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '0.9.0'
+    [string]$Version
 )
 
 $ErrorActionPreference = 'Stop'
@@ -8,6 +9,11 @@ $utf8 = [System.Text.UTF8Encoding]::new($false)
 $env:DOTNET_ENVIRONMENT = 'Development'
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $root = $PSScriptRoot
+# 製品版数は versions だけで管理し、ビルド時に exe へ書き込まれる。発行物にも versions を外置きで同梱する。
+$sourceVersion = [IO.File]::ReadAllText((Join-Path $root 'versions')).Trim()
+if ($sourceVersion -notmatch '^\d+\.\d+\.\d+$') { Write-Error 'Invalid versions file.'; exit 1 }
+if (-not $Version) { $Version = $sourceVersion }
+if ($Version -ne $sourceVersion) { Write-Error "Release version $Version does not match versions $sourceVersion."; exit 1 }
 $releaseDir = Join-Path $root "Releases\$Version"
 $workDir = Join-Path $root ('CvServer\bin\publish-server\' + [guid]::NewGuid().ToString('N'))
 $runtimes = @('win-x64', 'linux-x64')
@@ -33,14 +39,22 @@ try {
     try {
         foreach ($rid in $runtimes) {
             $publishDir = Join-Path $workDir $rid
-            # AssemblyVersionは維持し、反射・JSONを保つためtrimは無効。ランタイム・ネイティブDLLも単一実行ファイルへ含める。
-            & dotnet publish (Join-Path $root 'CvServer\CvServer.csproj') -c Release -r $rid --self-contained true -o $publishDir "-p:FileVersion=$Version" "-p:InformationalVersion=$Version" -p:PublishTrimmed=false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PrintEnable=false
+            # FileVersion / InformationalVersion は CvVersion.props が versions から設定し、AssemblyVersionは維持する。
+            # 反射・JSONを保つためtrimは無効。ランタイム・ネイティブDLLも単一実行ファイルへ含める。
+            & dotnet publish (Join-Path $root 'CvServer\CvServer.csproj') -c Release -r $rid --self-contained true -o $publishDir -p:PublishTrimmed=false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PrintEnable=false
             if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed: $rid" }
+            # サーバは実行時に exe と同じ場所の versions を読む。Windows は exe の FileVersion も照合する。
+            $versionsFile = Join-Path $publishDir 'versions'
+            if (-not (Test-Path -LiteralPath $versionsFile) -or ([IO.File]::ReadAllText($versionsFile).Trim() -ne $Version)) { throw "versions mismatch in publish output: $rid" }
+            if ($rid -like 'win-*') {
+                $info = (Get-Item -LiteralPath (Join-Path $publishDir 'CvServer.exe')).VersionInfo
+                $exeVersion = '{0}.{1}.{2}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart
+                if ($exeVersion -ne $Version) { throw "CvServer.exe FileVersion mismatch: $exeVersion" }
+            }
 
             # ローカルの認証情報を配布しない。設定は公開用雛形のみを同梱する。
             Get-ChildItem -LiteralPath $publishDir -Filter 'appsettings*.json' | Remove-Item -Force
             $settings = @{
-                ServerVersion = $Version
                 Database = @{ Provider = 'Sqlite' }
                 ConnectionStrings = @{ sqlite = 'server.db' }
                 WebAuthJwt = @{

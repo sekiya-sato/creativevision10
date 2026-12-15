@@ -50,6 +50,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Verify versions file
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # 製品版数はリポジトリ直下の versions だけで管理する。タグ・入力版数と一致しなければ停止する。
+          $sourceVersion = (Get-Content -LiteralPath versions -Raw).Trim()
+          if ($sourceVersion -cne $env:RELEASE_VERSION) {
+            throw "Release version $env:RELEASE_VERSION does not match versions $sourceVersion."
+          }
+
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         env:

@@ -98,7 +98,10 @@ public class UpdateService : IUpdateService {
 	}
 
 	public string GetCurrentVersion() { // x.x.x
-		return _configuration["Application:Version"] ?? string.Empty;
+		// 製品版数はビルド時に versions から exe の InformationalVersion へ書き込む（"+コミットID" は除く）
+		var info = System.Reflection.CustomAttributeExtensions
+			.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(UpdateService).Assembly)?.InformationalVersion;
+		return info?.Split('+')[0] ?? string.Empty;
 	}
 
 	public string GetFeedUrl() {

@@ -1,9 +1,12 @@
 ﻿param(
+    # 省略時はリポジトリ直下の versions の版数。
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '0.9.0'
+    [string]$Version
 )
 $ErrorActionPreference = 'Stop'
 try {
+    if (-not $Version) { $Version = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'versions')).Trim() }
+    if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid versions file.' }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $releaseDir = Join-Path $PSScriptRoot "Releases\$Version"
     $names = @("CvServer-$Version-win-x64.zip", "CvServer-$Version-linux-x64.zip", "CreativeVision10-$Version-win-x64-Portable.zip")
@@ -24,13 +27,29 @@ try {
                 if ($match.Groups[2].Value -ne '') { throw "Credential-like value found: $name" }
             }
             if ($name.StartsWith('CvServer-')) {
+                # サーバの版数は同梱の versions で照合する（Linux の実行ファイルには版数リソースがない）。
+                $versionsEntry = $zip.GetEntry('versions')
+                if ($null -eq $versionsEntry) { throw "Server versions missing: $name" }
+                $versionReader = [IO.StreamReader]::new($versionsEntry.Open())
+                try { $serverVersion = $versionReader.ReadToEnd().Trim() }
+                finally { $versionReader.Dispose() }
+                if ($serverVersion -ne $Version) { throw "Server version mismatch: $name" }
                 $settings = $content | ConvertFrom-Json
-                if ($settings.ServerVersion -ne $Version -or $settings.WebAuthJwt.SecretKey -ne '' -or $settings.ConnectionStrings.sqlite -ne 'server.db') { throw "Server settings mismatch: $name" }
+                if ($settings.WebAuthJwt.SecretKey -ne '' -or $settings.ConnectionStrings.sqlite -ne 'server.db') { throw "Server settings mismatch: $name" }
                 $urls += [string]$settings.Kestrel.Endpoints.Http.Url
             }
             else {
-                $actualVersion = [regex]::Match($content, '"Application"\s*:\s*\{[^}]*?"Version"\s*:\s*"([^"]*)"').Groups[1].Value
-                if ($actualVersion -ne $Version) { throw 'Client version mismatch.' }
+                # クライアントの版数は exe の FileVersion で照合する（設定には版数を持たない）。
+                $exeEntry = $zip.GetEntry('current/CreativeVision10.exe')
+                if ($null -eq $exeEntry) { throw 'Client executable missing.' }
+                $tempExe = Join-Path ([IO.Path]::GetTempPath()) ('cv10-client-' + [guid]::NewGuid().ToString('N') + '.exe')
+                try {
+                    [IO.Compression.ZipFileExtensions]::ExtractToFile($exeEntry, $tempExe)
+                    $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($tempExe)
+                    $actualVersion = '{0}.{1}.{2}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart
+                }
+                finally { Remove-Item -LiteralPath $tempExe -Force -ErrorAction SilentlyContinue }
+                if ($actualVersion -ne $Version) { throw "Client version mismatch: $actualVersion" }
                 $urls += [regex]::Match($content, '"ConnectionStrings"\s*:\s*\{[^}]*?"Url"\s*:\s*"([^"]*)"').Groups[1].Value
                 if ($content -match '"FeedUrl"\s*:\s*"[^"]+"') { throw 'Update feed must be unset.' }
             }

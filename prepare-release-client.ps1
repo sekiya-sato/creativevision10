@@ -17,12 +17,18 @@ try {
         $archive = Join-Path $PSScriptRoot "Releases\$Version\CvServer-$Version-$rid.zip"
         $zip = [IO.Compression.ZipFile]::OpenRead($archive)
         try {
+            # サーバの版数は設定ではなく同梱の versions で照合する。
+            $versionsEntry = $zip.GetEntry('versions')
+            if ($null -eq $versionsEntry) { throw "Server versions missing: $rid" }
+            $reader = [IO.StreamReader]::new($versionsEntry.Open())
+            try { $serverVersion = $reader.ReadToEnd().Trim() }
+            finally { $reader.Dispose() }
+            if ($serverVersion -ne $Version) { throw "Server version mismatch: $rid" }
             $entry = $zip.GetEntry('appsettings.json')
             if ($null -eq $entry) { throw "Server settings missing: $rid" }
             $reader = [IO.StreamReader]::new($entry.Open())
             try { $settings = $reader.ReadToEnd() | ConvertFrom-Json }
             finally { $reader.Dispose() }
-            if ($settings.ServerVersion -ne $Version) { throw "Server version mismatch: $rid" }
             $url = [string]$settings.Kestrel.Endpoints.Http.Url
             $uri = $null
             if (-not [uri]::TryCreate($url, [UriKind]::Absolute, [ref]$uri) -or $uri.Scheme -notin @('http', 'https') -or $uri.UserInfo) {

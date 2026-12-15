@@ -1,0 +1,14 @@
+﻿<Project>
+  <!-- 製品版数はリポジトリ直下の versions（1行 X.Y.Z）だけで管理する。Debug / Release とも同じ値を書き込む。 -->
+  <!-- Version / AssemblyVersion は既定の 1.0.0 のまま（JSON変換・参照DLLの版数を変えない）。exe の FileVersion / InformationalVersion だけに書き込む。 -->
+  <PropertyGroup>
+    <CvVersionFile>$(MSBuildThisFileDirectory)versions</CvVersionFile>
+    <CvVersion Condition="Exists('$(CvVersionFile)')">$([System.IO.File]::ReadAllText('$(CvVersionFile)').Trim())</CvVersion>
+    <FileVersion>$(CvVersion)</FileVersion>
+    <InformationalVersion>$(CvVersion)</InformationalVersion>
+  </PropertyGroup>
+  <Target Name="CvValidateVersion" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(CvVersionFile)')" Text="versions ファイルがありません: $(CvVersionFile)" />
+    <Error Condition="'$([System.Text.RegularExpressions.Regex]::IsMatch(`$(CvVersion)`, `^\d+\.\d+\.\d+$`))' != 'True'" Text="versions の版数は X.Y.Z 形式にしてください: '$(CvVersion)'" />
+  </Target>
+</Project>

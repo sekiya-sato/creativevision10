@@ -44,24 +44,27 @@ if not "%INSTALLED_VELOPACK_VERSION%"=="%VELOPACK_VERSION%" (
 	exit /b 1
 )
 
-REM 明示版数は出力だけへ設定し、ソース設定の自動増分・同期を行わない。
-if not "%RELEASE_VERSION%"=="" (
-	set "APP_VERSION=%RELEASE_VERSION%"
-	goto version_ready
+REM 製品版数はリポジトリ直下の versions だけで管理し、ビルド時に exe へ書き込まれる。
+REM 明示版数は versions と一致する場合だけ許可し、versions を自動増分しない。
+if "%RELEASE_VERSION%"=="" goto version_increment
+for /f "usebackq delims=" %%i in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%publish-velopack.version.ps1"`) do set "APP_VERSION=%%i"
+if "%APP_VERSION%"=="" (
+	echo [ERROR] Failed to read versions.
+	exit /b 1
 )
-REM appsettings.json の Application.Version をパッチ増分し、今回の配布バージョンとして受け取る。
-for /f "usebackq delims=" %%i in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%publish-velopack.version.ps1" -AppSettingsPath "%PROJECT_DIR%appsettings.json" -Increment`) do set "APP_VERSION=%%i"
+if not "%APP_VERSION%"=="%RELEASE_VERSION%" (
+	echo [ERROR] Release version %RELEASE_VERSION% does not match versions %APP_VERSION%.
+	exit /b 1
+)
+goto version_ready
+
+:version_increment
+REM versions をパッチ増分し、今回の配布バージョンとして受け取る。
+for /f "usebackq delims=" %%i in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%publish-velopack.version.ps1" -Increment`) do set "APP_VERSION=%%i"
 
 REM バージョン更新に失敗した場合は publish せずに停止する。
 if "%APP_VERSION%"=="" (
-	echo [ERROR] Failed to update Application.Version in appsettings.json.
-	exit /b 1
-)
-
-REM CvServer/appsettings.json の ServerVersion も同じ配布バージョンに合わせる。
-powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%publish-velopack.version.ps1" -AppSettingsPath "%~dp0CvServer\appsettings.json" -TopLevel -Key "ServerVersion" -SetVersion "%APP_VERSION%"
-if errorlevel 1 (
-	echo [ERROR] Failed to update ServerVersion in CvServer/appsettings.json.
+	echo [ERROR] Failed to update versions.
 	exit /b 1
 )
 
@@ -80,19 +83,15 @@ powershell -NoProfile -Command "$expected = [IO.Path]::GetFullPath((Join-Path $e
 if errorlevel 1 exit /b 1
 
 rem Do not use the /p:Version option. It modifies the AssemblyVersion, which triggers JSON conversion errors.
-rem Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-rem dotnet publish "%PROJECT_DIR%CvWpfclient.csproj" -c Release -r win-x64 --self-contained true -o "%PUBLISH_DIR%" /p:FileVersion=%APP_VERSION% /p:InformationalVersion=%APP_VERSION%
-REM AssemblyVersion は変更せず、FileVersion / InformationalVersion だけ配布版数へ合わせる。
+REM FileVersion / InformationalVersion は CvVersion.props が versions から設定する。AssemblyVersion は 1.0.0 のまま。
 REM 明示版数の公開時は単一実行ファイルとし、ランタイム・ネイティブDLLを同梱する。trimは無効、印刷無効。
 set "RELEASE_PUBLISH_OPTIONS="
 if not "%RELEASE_VERSION%"=="" set "RELEASE_PUBLISH_OPTIONS=/p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:PublishTrimmed=false /p:DebugType=None /p:DebugSymbols=false /p:PrintEnable=false"
-dotnet publish "%PROJECT_DIR%CvWpfclient.csproj" -c Release -r win-x64 --self-contained true -o "%PUBLISH_DIR%" /p:FileVersion=%APP_VERSION% /p:InformationalVersion=%APP_VERSION% %RELEASE_PUBLISH_OPTIONS%
+dotnet publish "%PROJECT_DIR%CvWpfclient.csproj" -c Release -r win-x64 --self-contained true -o "%PUBLISH_DIR%" %RELEASE_PUBLISH_OPTIONS%
 if errorlevel 1 exit /b 1
 
 REM GitHub向けの明示版数ではローカル環境設定を除外する。
 if not "%RELEASE_VERSION%"=="" (
-	powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%publish-velopack.version.ps1" -AppSettingsPath "%PUBLISH_DIR%\appsettings.json" -SetVersion "%APP_VERSION%"
-	if errorlevel 1 exit /b 1
 	powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0prepare-release-client.ps1" -Version "%APP_VERSION%" -PublishDir "%PUBLISH_DIR%"
 	if errorlevel 1 exit /b 1
 )
@@ -128,6 +127,6 @@ bash ~/bin/publish.sh
 if errorlevel 1 exit /b 1
 :finished
 
-REM 完了時に実際に使用した Application.Version を表示する。
+REM 完了時に実際に使用した版数を表示する。
 echo [INFO] Velopack finished task for creating package. Version=%APP_VERSION%
 endlocal

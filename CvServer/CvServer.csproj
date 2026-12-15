@@ -42,6 +42,10 @@
   <ItemGroup>
     <!-- AI照会の業務辞書（AiQuery:DictionaryPath の既定値）。要求ごとに読み込むので配置先で追記できる -->
     <None Update="AiQueryDictionary.md" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 製品版数。サーバは実行時に exe と同じ場所の versions を読む。単一実行ファイルへ含めず外置きにする -->
+    <None Include="$(CvVersionFile)" Link="versions" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
+
+  <Import Project="..\CvVersion.props" />
 
 </Project>
