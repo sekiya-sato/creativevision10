@@ -99,6 +99,7 @@ public partial class CoreService {
 							return result;
 						}
 						result.Errors = validation.Errors;
+						LogRejectedAiQuerySql($"AI作成{repairs + 1}回目", param.ConversationId, draft.Sql, validation.Errors);
 						if (++repairs > options.MaxRepair) {
 							// 最後のSQLとエラー（result.Errors）は保持して返す
 							return Fail("SQLを作成しましたが検査に通りませんでした。条件を見直すか、時間をおいて再度作成してください。");
@@ -146,7 +147,24 @@ public partial class CoreService {
 		LogDetailedRequest("パラメータ AiQueryValidateParam SQL={Sql}", () => [param.Sql]);
 		var result = new AiQuerySqlGuard(_db).Validate(param.Sql, param.Parameters);
 		_logger.LogInformation("AI照会 SQL検査 結果={IsValid} 参照表={Tables}", result.IsValid, string.Join(",", result.Tables));
+		if (!result.IsValid) {
+			LogRejectedAiQuerySql("SQL検査", null, param.Sql, result.Errors);
+		}
 		return CreateSuccessResponse(request.Flag, typeof(AiQueryValidateResult), Common.SerializeObject(result));
+	}
+
+	/// <summary>
+	/// 検査に通らなかったSQLを原因調査用に記録する（Diagnostics の詳細ログ設定に関係なく出す）。
+	/// 1行で読めるよう空白・改行を詰め、長いSQLは切り詰める。
+	/// </summary>
+	private void LogRejectedAiQuerySql(string source, string? conversationId, string? sql, IEnumerable<string> errors) {
+		const int maxLength = 4000;
+		var text = System.Text.RegularExpressions.Regex.Replace(sql ?? string.Empty, @"\s+", " ").Trim();
+		if (text.Length > maxLength) {
+			text = text[..maxLength] + "…";
+		}
+		_logger.LogWarning("AI照会 SQL検査不合格 元={Source} Conversation={Conversation} エラー={Errors} SQL={Sql}",
+			source, conversationId ?? string.Empty, string.Join(" / ", errors), text);
 	}
 
 	/// <summary>
