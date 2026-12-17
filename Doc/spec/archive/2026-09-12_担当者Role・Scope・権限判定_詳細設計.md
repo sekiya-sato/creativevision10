@@ -29,12 +29,12 @@
 
 | 参照箇所 | 内容 |
 |---|---|
-| [DefineDataTable.cs:27](CvBase/DefineDataTable.cs:27) | `TableTypes`登録 |
-| [UpdateDb.cs:46](CvBase/UpdateDb.cs:46) | マイグレーション`26_08_28_01` |
-| [MasterShainMenteView.xaml:341](CvWpfclient/Views/01Master/MasterShainMenteView.xaml:341) | 入力欄のみ（判定処理なし） |
-| [UpdateDbTests.cs:13](Tests/TestServer/UpdateDbTests.cs:13) | 件数アサートのみ |
+| [DefineDataTable.cs:27](../../../CvBase/DefineDataTable.cs) | `TableTypes`登録 |
+| [UpdateDb.cs:46](../../../CvBase/UpdateDb.cs) | マイグレーション`26_08_28_01` |
+| [MasterShainMenteView.xaml:341](../../../CvWpfclient/Views/01Master/MasterShainMenteView.xaml) | 入力欄のみ（判定処理なし） |
+| [UpdateDbTests.cs:13](../../../Tests/TestServer/UpdateDbTests.cs) | 件数アサートのみ |
 
-`EnumResponsibilityScope`（[BaseEnumClass.cs:231](CvBase/Share/BaseEnumClass.cs:231)）は`CorporateUser`の値変更（4→90、commit `96145dd7`）や外部Role相当の値追加まで経たが、これらも参照ゼロである。よって本設計は**加算的設計ではなく全面改定**とし、旧2列・旧2テーブル・旧2enumの改名・削除・初期データ差し替えを行う。
+`EnumResponsibilityScope`（[BaseEnumClass.cs:231](../../../CvBase/Share/BaseEnumClass.cs)）は`CorporateUser`の値変更（4→90、commit `96145dd7`）や外部Role相当の値追加まで経たが、これらも参照ゼロである。よって本設計は**加算的設計ではなく全面改定**とし、旧2列・旧2テーブル・旧2enumの改名・削除・初期データ差し替えを行う。
 
 ### 0.3 2段階リリース
 
@@ -47,13 +47,13 @@
 
 | 実体 | 位置 | 現状 |
 |---|---|---|
-| `MasterShain.ResponsibilityScope`/`Id_PermissionProfile` | [BaseDb1Master.cs:115](CvBase/BaseDb1Master.cs:115) | 0.2節のとおり参照ゼロ |
-| `SysPermissionProfile`/`Detail` | [BaseDb0Login.cs:153](CvBase/BaseDb0Login.cs:153) | 初期データのみ、判定なし |
-| `EnumLoginRole` | [BaseEnumClass.cs:198](CvBase/Share/BaseEnumClass.cs:198) | Standard/Shop/Warehouse/Honbu/Keiri |
-| `SysLogin.Id_Role` | [BaseDb0Login.cs:27](CvBase/BaseDb0Login.cs:27) | `EnumLoginRole`の数値を保持（[LoginService.cs:92](CvServer/Services/LoginService.cs:92)、[AppGlobal.cs:82](CvWpfclient/AppGlobal.cs:82)） |
-| `MenuData.AllowedRoles` | [MenuData.cs:28](CvWpfclient/Models/MenuData.cs:28) | 実設定は[MenuData.cs:101](CvWpfclient/Models/MenuData.cs:101)（店舗業務）と[MenuData.cs:114](CvWpfclient/Models/MenuData.cs:114)（倉庫業務）の2件のみ |
+| `MasterShain.ResponsibilityScope`/`Id_PermissionProfile` | [BaseDb1Master.cs:115](../../../CvBase/BaseDb1Master.cs) | 0.2節のとおり参照ゼロ |
+| `SysPermissionProfile`/`Detail` | [BaseDb0Login.cs:153](../../../CvBase/BaseDb0Login.cs) | 初期データのみ、判定なし |
+| `EnumLoginRole` | [BaseEnumClass.cs:198](../../../CvBase/Share/BaseEnumClass.cs) | Standard/Shop/Warehouse/Honbu/Keiri |
+| `SysLogin.Id_Role` | [BaseDb0Login.cs:27](../../../CvBase/BaseDb0Login.cs) | `EnumLoginRole`の数値を保持（[LoginService.cs:92](../../../CvServer/Services/LoginService.cs)、[AppGlobal.cs:82](../../../CvWpfclient/AppGlobal.cs)） |
+| `MenuData.AllowedRoles` | [MenuData.cs:28](../../../CvWpfclient/Models/MenuData.cs) | 実設定は[MenuData.cs:101](../../../CvWpfclient/Models/MenuData.cs)（店舗業務）と[MenuData.cs:114](../../../CvWpfclient/Models/MenuData.cs)（倉庫業務）の2件のみ |
 
-店舗業務・倉庫業務ショートカットは既存の標準業務メニューへのショートカットにすぎず（[MenuData.cs:99](CvWpfclient/Models/MenuData.cs:99)のコメント参照）、標準メニュー側からは同じ画面へ無条件に到達できる。`EnumLoginRole`は実効的なアクセス制御になったことが一度もない。
+店舗業務・倉庫業務ショートカットは既存の標準業務メニューへのショートカットにすぎず（[MenuData.cs:99](../../../CvWpfclient/Models/MenuData.cs)のコメント参照）、標準メニュー側からは同じ画面へ無条件に到達できる。`EnumLoginRole`は実効的なアクセス制御になったことが一度もない。
 
 認証はJWT（`ClaimTypes.SerialNumber = SysLogin.Id`）で行われ、これは0.1節の「システム権限」であり本設計の対象外。
 
@@ -63,13 +63,13 @@
 
 | 規約 | 実測 |
 |---|---|
-| PKは`long Id`（AutoIncrement）、業務コードは`Code`列 | [BaseDbDefinition.cs:10](CvBase/Share/BaseDbDefinition.cs:10) |
-| enumは数値列+`En*`ラッパ | [BaseDb1Master.cs:117](CvBase/BaseDb1Master.cs:117) |
-| `Master*`＝業務マスタ、`Sys*`＝システム管理 | [DefineDataTable.cs:104](CvBase/DefineDataTable.cs:104) |
-| 1:N子テーブルは「親名＋Detail」 | `SysPermissionProfileDetail`（[BaseDb0Login.cs:259](CvBase/BaseDb0Login.cs:259)） |
-| 新規テーブルは`TableTypes`へ登録、初期データは`CreateDefaultData` | [DefineDataTable.cs:27](CvBase/DefineDataTable.cs:27) |
-| 列追加/削除/改名は`UpdateDb.versions`に8桁バージョンで追記、SQLは1本の文字列 | 最新`26_09_10_01`（[UpdateDb.cs:61](CvBase/UpdateDb.cs:61)）。`DROP COLUMN`/`RENAME COLUMN`前例あり |
-| `MasterMeisho.Kubun`は`const string`定数、区分追加は低コスト | [BaseDb0System.cs:183-252](CvBase/BaseDb0System.cs:183)。`CHR`/`KIJ`/`C30`〜`C32`の追加前例あり |
+| PKは`long Id`（AutoIncrement）、業務コードは`Code`列 | [BaseDbDefinition.cs:10](../../../CvBase/Share/BaseDbDefinition.cs) |
+| enumは数値列+`En*`ラッパ | [BaseDb1Master.cs:117](../../../CvBase/BaseDb1Master.cs) |
+| `Master*`＝業務マスタ、`Sys*`＝システム管理 | [DefineDataTable.cs:104](../../../CvBase/DefineDataTable.cs) |
+| 1:N子テーブルは「親名＋Detail」 | `SysPermissionProfileDetail`（[BaseDb0Login.cs:259](../../../CvBase/BaseDb0Login.cs)） |
+| 新規テーブルは`TableTypes`へ登録、初期データは`CreateDefaultData` | [DefineDataTable.cs:27](../../../CvBase/DefineDataTable.cs) |
+| 列追加/削除/改名は`UpdateDb.versions`に8桁バージョンで追記、SQLは1本の文字列 | 最新`26_09_10_01`（[UpdateDb.cs:61](../../../CvBase/UpdateDb.cs)）。`DROP COLUMN`/`RENAME COLUMN`前例あり |
+| `MasterMeisho.Kubun`は`const string`定数、区分追加は低コスト | [BaseDb0System.cs:183-252](../../../CvBase/BaseDb0System.cs)。`CHR`/`KIJ`/`C30`〜`C32`の追加前例あり |
 
 ---
 
@@ -190,7 +190,7 @@ public enum EnumScopeKubun : int {
 
 ### 5.4 `SysPermissionProfile`/`SysPermissionProfileDetail`の改定
 
-`SysPermissionProfile`（[BaseDb0Login.cs:153](CvBase/BaseDb0Login.cs:153)）から`ResponsibilityScope`列と`IsDefault`列を削除する。残す列はCode/Name/Memo/IsActive/ProfileVersion。
+`SysPermissionProfile`（[BaseDb0Login.cs:153](../../../CvBase/BaseDb0Login.cs)）から`ResponsibilityScope`列と`IsDefault`列を削除する。残す列はCode/Name/Memo/IsActive/ProfileVersion。
 
 `SysPermissionProfileDetail`の構造（FunctionId/PermissionType/IsAllowed）は維持するが、`EnumPermissionType`を次の2値へ縮小する（値0は予約し使わない）。
 
@@ -205,11 +205,11 @@ public enum EnumPermissionType : int {
 
 ### 5.5 `DefineDataTable.TableTypes`への登録
 
-[DefineDataTable.cs:35](CvBase/DefineDataTable.cs:35)の`MasterShain`直後へ`MasterResponsibilityRole`/`MasterShainResponsibility`/`MasterShainResponsibilityScope`を追加する。初期データ投入（[DefineDataTable.cs:151](CvBase/DefineDataTable.cs:151)付近）へ`MasterResponsibilityRole.CreateDefaultData(db);`を追記する。
+[DefineDataTable.cs:35](../../../CvBase/DefineDataTable.cs)の`MasterShain`直後へ`MasterResponsibilityRole`/`MasterShainResponsibility`/`MasterShainResponsibilityScope`を追加する。初期データ投入（[DefineDataTable.cs:151](../../../CvBase/DefineDataTable.cs)付近）へ`MasterResponsibilityRole.CreateDefaultData(db);`を追記する。
 
 ### 5.6 `MasterSysman`への追加列（未登録FunctionIdの既定ポリシー）
 
-未登録FunctionIdの既定ポリシー（決定事項C-9）は`MasterSysman`（[BaseDb0System.cs:16](CvBase/BaseDb0System.cs:16)、[DefineDataTable.cs:31](CvBase/DefineDataTable.cs:31)でTableTypes登録済み）へ列を追加して持つ。`MasterConfig`はシステム設定の一元化という別用途で使われているため、業務権限の既定ポリシーはそちらに混ぜず`MasterSysman`（会社全体で1件しか無い設定行）に置く。列名・enumラッパは既存の`CostMethod`/`EnumCostMethod`（[BaseDb0System.cs:133](CvBase/BaseDb0System.cs:133)）と同じ流儀に揃える。
+未登録FunctionIdの既定ポリシー（決定事項C-9）は`MasterSysman`（[BaseDb0System.cs:16](../../../CvBase/BaseDb0System.cs)、[DefineDataTable.cs:31](../../../CvBase/DefineDataTable.cs)でTableTypes登録済み）へ列を追加して持つ。`MasterConfig`はシステム設定の一元化という別用途で使われているため、業務権限の既定ポリシーはそちらに混ぜず`MasterSysman`（会社全体で1件しか無い設定行）に置く。列名・enumラッパは既存の`CostMethod`/`EnumCostMethod`（[BaseDb0System.cs:133](../../../CvBase/BaseDb0System.cs)）と同じ流儀に揃える。
 
 ```csharp
 // MasterSysman へ追加(CvBase/BaseDb0System.cs)
@@ -230,7 +230,7 @@ public EnumPermissionDefaultMode EnPermissionDefaultMode {
 public enum EnumPermissionDefaultMode : int { Audit = 0, Warn = 1, Deny = 2 }
 ```
 
-初期データ（[DefineDataTable.cs:201](CvBase/DefineDataTable.cs:201)付近の`MasterSysman`生成）は変更不要。`int`の既定値0がそのまま`Audit`になるため、明示的な設定は不要。
+初期データ（[DefineDataTable.cs:201](../../../CvBase/DefineDataTable.cs)付近の`MasterSysman`生成）は変更不要。`int`の既定値0がそのまま`Audit`になるため、明示的な設定は不要。
 
 ---
 
@@ -286,7 +286,7 @@ public enum EnumPermissionDefaultMode : int { Audit = 0, Warn = 1, Deny = 2 }
 
 ### 7.1 `SCA`/`SCG`の新設（決定事項C-4）
 
-Area・CustomerGroupは、上代一括変更用の既存区分（`C31`地域・`C30`価格グループ）を流用せず、担当範囲専用の区分を新設する。価格区分と担当範囲は業務上一致するとは限らず、混同すると上代側の運用変更がScopeへ波及するため。`MasterMeisho.Kubun`は単純な`const string`定数（[BaseDb0System.cs:183](CvBase/BaseDb0System.cs:183)）で、`MasterMeishoMenteViewModel`はKubun一覧を`Kubun='IDX'`行から動的読み込みするため追加コストは低い。
+Area・CustomerGroupは、上代一括変更用の既存区分（`C31`地域・`C30`価格グループ）を流用せず、担当範囲専用の区分を新設する。価格区分と担当範囲は業務上一致するとは限らず、混同すると上代側の運用変更がScopeへ波及するため。`MasterMeisho.Kubun`は単純な`const string`定数（[BaseDb0System.cs:183](../../../CvBase/BaseDb0System.cs)）で、`MasterMeishoMenteViewModel`はKubun一覧を`Kubun='IDX'`行から動的読み込みするため追加コストは低い。
 
 ```csharp
 public const string KubunScopeArea = "SCA";
@@ -411,7 +411,7 @@ Role/Scope/権限プロファイルは**ログイン時に1回読み込む**。T
 
 ### 10.1 方針（決定済みC-7）
 
-FunctionId台帳を独立テーブルとして新設しない。唯一の定義元は`MenuData.CreateAll()`（[MenuData.cs:86](CvWpfclient/Models/MenuData.cs:86)）とし、`SysPermissionProfileDetail`は例外行（明示Allow/Deny）だけを持つ。
+FunctionId台帳を独立テーブルとして新設しない。唯一の定義元は`MenuData.CreateAll()`（[MenuData.cs:86](../../../CvWpfclient/Models/MenuData.cs)）とし、`SysPermissionProfileDetail`は例外行（明示Allow/Deny）だけを持つ。
 
 ### 10.2 導出式
 
@@ -529,13 +529,13 @@ POS/EC/倉庫等の外部システム連携主体は人間のRoleと分離する
 
 ### 15.3 `MasterSysman.PermissionDefaultMode`
 
-5.6節のとおり列を追加するのみで、初期データ生成コード（[DefineDataTable.cs:201](CvBase/DefineDataTable.cs:201)）の変更は不要（`int`既定値0がそのまま`Audit`になる）。
+5.6節のとおり列を追加するのみで、初期データ生成コード（[DefineDataTable.cs:201](../../../CvBase/DefineDataTable.cs)）の変更は不要（`int`既定値0がそのまま`Audit`になる）。
 
 ---
 
 ## 16. マイグレーションと影響範囲
 
-`26_09_12_01`から追記する（[UpdateDb.cs:61](CvBase/UpdateDb.cs:61)の直後）。新規テーブルは`DefineDataTable.InitializeAsync`のCREATE TABLE工程が`WriteVersionInfoAsync`より先に作る。
+`26_09_12_01`から追記する（[UpdateDb.cs:61](../../../CvBase/UpdateDb.cs)の直後）。新規テーブルは`DefineDataTable.InitializeAsync`のCREATE TABLE工程が`WriteVersionInfoAsync`より先に作る。
 
 ```csharp
 new (26_09_12_01,

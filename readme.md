@@ -25,6 +25,12 @@
 
 **2026/10/27 バージョン 0.9.1 をリリースしました。**（[リリースノート](Doc/spec/リリースノート_0.9.1.md)）
 
+**2026/11/25 バージョン 0.9.2 をリリースしました。**（[リリースノート](Doc/spec/リリースノート_0.9.2.md)）
+
+**2026/12/05 バージョン 0.9.3 をリリースしました。**（[リリースノート](Doc/spec/リリースノート_0.9.3.md)）
+
+配布物は [Releases](https://github.com/sekiya-sato/creativevision10/releases) から入手できます（Windows / Linux x64 サーバ、Windows x64 Portable クライアント）。公開手順は [Doc/spec/公開手順.md](Doc/spec/公開手順.md) にあります。
+
 (リリース予定は随時更新されます)
 
 AI が普及する中、既存の Web システムは OS やミドルウェアの脆弱性により、セキュリティリスクが高まっています。Creative Vision 10 は、オープンソースでありながら HTTP/2、gRPC による高パフォーマンスとセキュリティを重視した設計を行い、将来的な保守性と拡張性を確保しています。この最新の 3-tier アーキテクチャは、今後さらに普及していくでしょう。
@@ -74,6 +80,8 @@ AI が普及する中、既存の Web システムは OS やミドルウェア�
 `.NET 10 / C# 14` を前提とし、`protobuf-net.Grpc`、`CommunityToolkit.Mvvm`、`MaterialDesignThemes`、`NPoco`、`Newtonsoft.Json`、`NLog`、`Velopack` などを利用しています。
 
 NuGet パッケージのバージョンは `Directory.Packages.props` で集中管理し、依存関係の整合性を担保しています。
+
+製品の版数はリポジトリ直下の `versions`（1行 `X.Y.Z`）で一元管理し、ビルド時に `CvVersion.props` が `CvServer` / `CvWpfclient` の実行ファイルの版数へ書き込みます。`vX.Y.Z` タグを push すると GitHub Actions（`.github/workflows/release.yml`）が配布物を作成・検査し、GitHub Release を公開します。
 
 # 特徴・メリット (Creative Vision 10 の十のメリット)
 
