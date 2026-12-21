@@ -12,7 +12,6 @@ description: Investigate and fix cv10 CvServer/CvBaseSqlite database lifetime an
 ## 基本方針
 
 - まず影響度調査を行い、実装計画を出してから変更する。
-- architecture / dependency / impact-scope を扱うため、最初に `graphify-out/GRAPH_REPORT.md` を読む。built commit が HEAD とずれている場合は参考扱いにし、実ファイル確認を優先する。
 - `Program.cs`、`SchedulerService.cs`、`Tests/TestServer` の直接構築経路を一緒に確認する。DI 登録だけを変えて完了扱いにしない。
 - `.omo` は調査メモ置き場。`.omo` と `.sisyphus` は commit 対象にしない。
 - commit はユーザーが明示した場合のみ行う。
@@ -22,7 +21,6 @@ description: Investigate and fix cv10 CvServer/CvBaseSqlite database lifetime an
 ```powershell
 git status --short
 git rev-parse HEAD
-Get-Content graphify-out\GRAPH_REPORT.md -TotalCount 160
 rg -n "ExDatabase|AddScoped|AddSingleton|SchedulerService|CloneDb|ClearPools|ApplicationStopping|wal_checkpoint|journal_mode|Tests/TestServer" CvServer CvBaseSqlite Tests
 ```
 
