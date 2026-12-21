@@ -74,5 +74,6 @@ Doc/test/uat20*/
 Doc/test/uat-20*/
 .tmp*/
 .tmp*
+.codegraph/
 
 
