@@ -118,14 +118,7 @@ if not "%RELEASE_VERSION%"=="" (
 	powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'; New-Item -ItemType Directory -Force -Path $env:RELEASE_DIR | Out-Null; Copy-Item -LiteralPath (Join-Path $env:PACKAGE_DIR 'CreativeVision10-win-Portable.zip') -Destination (Join-Path $env:RELEASE_DIR ('CreativeVision10-' + $env:APP_VERSION + '-win-x64-Portable.zip'))"
 	if errorlevel 1 exit /b 1
 )
-REM TODO: Add scp copy process here.
-REM 作成した Velopack 生成物を公開先へ転送する。
-if "%LOCAL_ONLY%"=="--local" goto finished
-REM 明示版数での公開は手順書に従い、別サーバへ自動転送しない。
-if not "%RELEASE_VERSION%"=="" goto finished
-bash ~/bin/publish.sh
-if errorlevel 1 exit /b 1
-:finished
+REM 作成だけを行い、サーバへは転送しない（--local は互換のため受け付ける）。
 
 REM 完了時に実際に使用した版数を表示する。
 echo [INFO] Velopack finished task for creating package. Version=%APP_VERSION%
