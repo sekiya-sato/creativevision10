@@ -6,7 +6,7 @@
 
 **Creative Vision 10** は、そうした企業でも安心して導入できる、本格的な基幹業務ソリューションを目指しています。
 
-アーキテクチャには 3-tier system を採用し、データベース層は SQLite（標準）・PostgreSQL・MariaDB、アプリケーションサーバ層は HTTP/2.0 + gRPC、プレゼンテーション層は WPF + MVVM で構成しています。
+アーキテクチャには 3-tier system を採用し、データベース層は SQLite（標準）・PostgreSQL・MariaDB、アプリケーションサーバ層は HTTP/2.0 + gRPC、プレゼンテーション層は WPF + MVVM で構成しています。ハンディターミナル（HHT）の入力は、ブラウザ（Blazor WebAssembly）でも行えます。
 
 
 2000年代半ば、`CV.net` はクラサバ型の `dbMagic` から `Oracle + .NET 2.0 + Biz/Browser V4` へと開発プラットフォームを移し、3-tier 構成の最初のシステムとなりました。
@@ -28,6 +28,8 @@
 **2026/11/25 バージョン 0.9.2 をリリースしました。**（[リリースノート](Doc/spec/リリースノート_0.9.2.md)）
 
 **2026/12/05 バージョン 0.9.3 をリリースしました。**（[リリースノート](Doc/spec/リリースノート_0.9.3.md)）
+
+次の **バージョン 0.9.4** では、スマートフォンのカメラでバーコードを読めるブラウザ版 HHT ターミナルを追加します（未公開。[リリースノート案](Doc/spec/リリースノート_0.9.4.md)）。
 
 配布物は [Releases](https://github.com/sekiya-sato/creativevision10/releases) から入手できます（Windows / Linux x64 サーバ、Windows x64 Portable クライアント）。公開手順は [Doc/spec/公開手順.md](Doc/spec/公開手順.md) にあります。
 
@@ -66,6 +68,7 @@ AI が普及する中、既存の Web システムは OS やミドルウェア�
   - [CvServer (Layer 2)](#cvserver-layer-2)
   - [CvWpfclient (Layer 2)](#cvwpfclient-layer-2)
   - [CvWpfpos (Layer 2)](#cvwpfpos-layer-2)
+  - [CvHhtWasm (Layer 2)](#cvhhtwasm-layer-2)
   - [McpSql / McpOracle (開発支援ツール)](#mcpsql--mcporacle-開発支援ツール)
   - [Tests.\* (Layer 3)](#tests-layer-3)
 
@@ -75,7 +78,7 @@ AI が普及する中、既存の Web システムは OS やミドルウェア�
 
 契約定義（CodeShare）、共通ロジック（CvAsset / CvBase / CvDomainLogic）、DB 別実装（CvBaseSqlite / CvBasePostgre / CvBaseMariadb / CvBaseOracle）、印刷（CvPrints）、gRPC サーバ（CvServer）、WPF クライアント（CvWpfclient）、POS アプリ（CvWpfpos）、ブラウザ版 HHT ターミナル（CvHhtWasm）、開発支援用の MCP サーバ（McpSql / McpOracle）、テスト（Tests.*）で構成されています。
 
-依存方向は `CodeShare` / `CvAsset`（層0）→ `CvBase`（層1）→ `CvDomainLogic`（層1.5）→ `CvServer`（層2）、クライアントは 層0 → 層1 → `CvWpfclient` / `CvWpfpos`（層2）です。
+依存方向は `CodeShare` / `CvAsset`（層0）→ `CvBase`（層1）→ `CvDomainLogic`（層1.5）→ `CvServer`（層2）、クライアントは 層0 → 層1 → `CvWpfclient` / `CvWpfpos`（層2）です。`CvHhtWasm`（層2）は `CodeShare` だけを参照します。
 
 `.NET 10 / C# 14` を前提とし、`protobuf-net.Grpc`、`CommunityToolkit.Mvvm`、`MaterialDesignThemes`、`NPoco`、`Newtonsoft.Json`、`NLog`、`Velopack` などを利用しています。
 
@@ -111,7 +114,7 @@ HTTP/2 + gRPC への移行により、従来より高速で効率のよい通信
 
 漆. **業務機能の充実**
 
-アパレル販売管理に必要な実務機能が長年蓄積されており、オープンソース化しても業務で使える完成度を維持できます。店舗レジ用の POS アプリも同じサーバに接続して利用できます。
+アパレル販売管理に必要な実務機能が長年蓄積されており、オープンソース化しても業務で使える完成度を維持できます。店舗レジ用の POS アプリや、ブラウザ版 HHT ターミナルも同じサーバに接続して利用できます。
 
 標準機能が充実しているため、個別開発を最小限に抑えて導入できる可能性が高くなります。
 
@@ -133,7 +136,7 @@ SQLite・PostgreSQL・MariaDB の複数データベースに対応し、DB 間�
 ## CodeShare (Layer 0)
 
 - gRPC コントラクト（サービス / メッセージ）をコードファーストで定義します。
-- サーバ `CvServer` とクライアント `CvWpfclient` / `CvWpfpos` が参照し、型安全な通信を担保します。
+- サーバ `CvServer` とクライアント `CvWpfclient` / `CvWpfpos` / `CvHhtWasm` が参照し、型安全な通信を担保します。
 
 ## CvAsset (Layer 0)
 
@@ -181,6 +184,13 @@ SQLite・PostgreSQL・MariaDB の複数データベースに対応し、DB 間�
 
 - 店舗レジ用の WPF POS アプリです。`CvServer` の標準 CRUD 経路を利用し、売上入力、保留、商品検索、レシート一覧・再印字、精算（レジ別集計）などを提供します。
 - Epson のレシートプリンタ（ESC/POS）と客用表示機に対応しています。
+
+## CvHhtWasm (Layer 2)
+
+- ブラウザ（PC・iPhone・Android）で動く HHT（ハンディターミナル）です。Blazor WebAssembly で作り、`CvServer` が `/hht/` で配信します。
+- 売上・返品・入出庫・移動・仕入・発注・棚卸・卸売など 12 区分の入力と、カメラまたはキーボード接続スキャナによるバーコード読取りに対応しています。
+- 未送信データは端末内に保存し、通信が途切れても再送できます。伝票への変換は、従来どおり WPF の「HHTデータ更新」で行います。
+- カメラを使うには HTTPS と、端末が信頼する証明書が必要です。iPhone・Android の実機での動作は未確認です。
 
 ## McpSql / McpOracle (開発支援ツール)
 
