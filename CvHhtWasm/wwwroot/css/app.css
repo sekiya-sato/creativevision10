@@ -1,0 +1,76 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #2b3138; color: #111; font-family: "BIZ UDGothic", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; }
+#app { min-height: 100dvh; display: flex; justify-content: center; align-items: center; }
+.boot, .locked { color: #fff; padding: 24px; text-align: center; }
+#blazor-error-ui { display: none; position: fixed; inset: auto 0 0 0; padding: 12px; background: #b3261e; color: #fff; z-index: 10; }
+#blazor-error-ui a { color: #fff; }
+
+/* 端末の外装 */
+.device { width: 390px; height: min(780px, 100dvh); display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #454d57; border-radius: 26px; box-shadow: 0 10px 34px rgba(0, 0, 0, .5); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* 液晶 */
+.lcd { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: #f7f7f2; border-radius: 6px; overflow: hidden; font-size: 15px; }
+.title { display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; background: #ffc; font-weight: bold; border-bottom: 1px solid #cc9; }
+.title small { font-weight: normal; white-space: nowrap; }
+.body { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 4px; }
+.message { padding: 6px 8px; min-height: 48px; display: flex; align-items: center; background: #ddd; border-top: 1px solid #aaa; line-height: 1.3; }
+.message.error { background: #fde0de; color: #b00020; font-weight: bold; }
+
+.row { display: flex; width: 100%; align-items: stretch; margin: 0 0 3px; padding: 0; border: 0; background: none; text-align: left; color: inherit; }
+.row > span:first-child { flex: 0 0 76px; padding: 5px 6px; background: #cfc; }
+.row > span:last-child { flex: 1 1 0; min-width: 0; padding: 5px 6px; background: #fff; border: 1px solid #bbb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.active > span:last-child { background: #fff2b3; border-color: #c77700; box-shadow: inset 0 0 0 1px #c77700; }
+.row.info > span:last-child { background: #fdeaea; }
+.row.wrap > span:last-child { white-space: normal; }
+.caret::after { content: "▏"; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.item { padding: 9px 8px; border: 1px solid #bbb; background: #fff; color: inherit; text-align: left; border-radius: 3px; }
+.item.active { background: #1e5aa8; color: #fff; }
+.line { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; width: 100%; padding: 7px 6px; border: 0; border-bottom: 1px solid #ddd; background: none; color: inherit; text-align: left; }
+.line > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line > span:last-child { text-align: right; }
+.line.active { background: #1e5aa8; color: #fff; }
+.totals { display: flex; justify-content: space-between; padding: 5px 6px; background: #cfc; }
+.num { text-align: right; }
+.big { font-size: 26px; font-weight: bold; text-align: center; margin: 24px 0 8px; }
+.note { padding: 0 8px; line-height: 1.5; }
+
+.login { display: grid; gap: 8px; padding: 12px 8px; }
+.login label { display: grid; gap: 2px; }
+.login input { width: 100%; padding: 8px; font: inherit; font-size: 16px; border: 1px solid #999; border-radius: 3px; background: #fff; color: #111; } /* 16px未満だとiPhoneが拡大する */
+.login button { padding: 11px; border: 0; border-radius: 4px; background: #1e5aa8; color: #fff; font-weight: bold; }
+.login button:disabled { opacity: .5; }
+
+/* キーパッド */
+.fkeys, .pad { display: grid; gap: 6px; }
+.fkeys { grid-template-columns: repeat(4, 1fr); }
+.pad { grid-template-columns: repeat(5, 1fr); }
+.key { height: 46px; padding: 0; border: 0; border-radius: 8px; background: #e6e9ec; color: #111; font-size: 19px; box-shadow: 0 3px 0 #1d2125; }
+.key:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d2125; }
+.fkeys .key { height: 40px; font-size: 13px; background: #c9d6e4; }
+.key.scan { grid-column: span 5; background: #ffb300; font-weight: bold; }
+.key.scan:disabled { background: #8a8f95; color: #d5d8db; }
+.key.enter { background: #2e7d32; color: #fff; font-size: 15px; }
+.key.wide { grid-column: span 4; }
+.key.sub { background: #b9c0c7; font-size: 15px; }
+
+/* カメラ */
+.camera { position: relative; height: 252px; border-radius: 8px; overflow: hidden; background: #000; }
+.camera video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.guide { position: absolute; left: 7%; top: 30%; width: 86%; height: 40%; border: 2px solid #ffb300; border-radius: 6px; pointer-events: none; }
+.guide::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(255, 60, 60, .8); }
+.camera .tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 8px; }
+.camera .tools button { padding: 9px 14px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .92); color: #111; }
+
+@media (max-width: 480px) {
+	#app { align-items: stretch; }
+	.device { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; padding: max(6px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 640px) {
+	.key { height: 38px; }
+	.fkeys .key { height: 34px; }
+	.camera { height: 214px; }
+}

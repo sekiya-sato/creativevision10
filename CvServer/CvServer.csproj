@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+	<PackageReference Include="Grpc.AspNetCore.Web" />
 	<PackageReference Include="MailKit" />
 	<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
 	<PackageReference Include="NCrontab.Scheduler.AspNetCore" />
@@ -34,6 +35,8 @@
     <ProjectReference Include="..\CvBaseSqlite\CvBaseSqlite.csproj" />
     <ProjectReference Include="..\CvBase\CvBase.csproj" />
     <ProjectReference Include="..\CvDomainLogic\CvDomainLogic.csproj" />
+    <!-- 画面ファイルの配信だけに使う。アセンブリと依存パッケージ（Blazor）はサーバへ持ち込まない -->
+    <ProjectReference Include="..\CvHhtWasm\CvHhtWasm.csproj" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" />
     <ProjectReference Include="..\CvPrints\CvPrints.csproj" />
   </ItemGroup>
   <ItemGroup>

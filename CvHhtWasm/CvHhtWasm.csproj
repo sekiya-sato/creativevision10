@@ -1,0 +1,32 @@
+<!-- TreatAsLocalProperty: CvServer の発行時に渡される指定（win-x64・単一ファイル等）はサーバ用なので、ここの値を優先する -->
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly" TreatAsLocalProperty="RuntimeIdentifier;SelfContained;PublishSingleFile;IncludeNativeLibrariesForSelfExtract">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- protobuf-net と JSON が反射を使うため trim しない（publish-server.ps1 と同じ方針） -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- CvServer が /hht/ で配信する（wwwroot/index.html の base と合わせる） -->
+    <StaticWebAssetBasePath>hht</StaticWebAssetBasePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="Grpc.Net.Client.Web" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="ZXing.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CodeShare\CodeShare.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\CvVersion.props" />
+
+</Project>

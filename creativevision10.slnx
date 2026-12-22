@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Tests/">
+    <Project Path="Tests/TestHht/TestHht.csproj" />
     <Project Path="Tests/TestLogin/TestLogin.csproj" />
     <Project Path="Tests/TestServer/TestServer.csproj" />
     <Project Path="Tests/TestSqlDialect/TestSqlDialect.csproj" />
@@ -16,6 +17,7 @@
   <Project Path="CvBasePostgre/CvBasePostgre.csproj" />
   <Project Path="CvBaseSqlite/CvBaseSqlite.csproj" />
   <Project Path="CvDomainLogic/CvDomainLogic.csproj" />
+  <Project Path="CvHhtWasm/CvHhtWasm.csproj" />
   <Project Path="CvPrints/CvPrints.csproj" />
   <Project Path="CvServer/CvServer.csproj" />
   <Project Path="CvWpfclient/CvWpfclient.csproj" />

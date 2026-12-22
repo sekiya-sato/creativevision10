@@ -1,0 +1,276 @@
+@implements IDisposable
+@inject HhtTerminal T
+@inject BrowserInterop Browser
+@inject BarcodeDecoder Decoder
+
+@if (_locked) {
+	<p class="locked">別のタブでHHTターミナルを使用中です。<br />そのタブを閉じてから、この画面を再読み込みしてください。</p>
+}
+else if (_ready) {
+	<main class="device">
+		<section class="lcd">
+			<div class="title"><span>@Title</span><small>HT@(T.State.HhtNo.ToString("D3")) 未送信@(T.State.Records.Count)</small></div>
+			<div class="body">
+				@switch (T.Page) {
+					case HhtPage.Login:
+						<form class="login" @onsubmit="LoginAsync">
+							<label>HTNO（1～999）<input @bind="_hhtNo" inputmode="numeric" maxlength="3" autocomplete="off" /></label>
+							<label>ログインID<input @bind="_loginId" autocomplete="username" autocapitalize="off" /></label>
+							<label>パスワード<input @bind="_password" type="password" autocomplete="current-password" /></label>
+							<button type="submit" disabled="@T.Busy">ログイン</button>
+						</form>
+						break;
+					case HhtPage.Menu:
+						<div class="menu">
+							@for (var i = 0; i < HhtTypeDef.All.Count; i++) {
+								var index = i;
+								<button class="item @Active(index)" @onclick="() => T.SelectAsync(index)">@HhtTypeDef.All[index].Key @HhtTypeDef.All[index].Name</button>
+							}
+						</div>
+						break;
+					case HhtPage.Header:
+						@for (var i = 0; i < T.Type.Fields.Length; i++) {
+							var index = i;
+							var field = T.Type.Fields[index];
+							var current = index == T.FieldIndex;
+							<button class="row @(current ? "active" : "")" @onclick="() => T.SelectAsync(index)">
+								<span>@field.Label</span>
+								<span class="@(current ? "caret" : "")">@(current && T.Buffer.Length > 0 ? T.Buffer : T.DisplayOf(field))</span>
+							</button>
+						}
+						break;
+					case HhtPage.Detail:
+						<div class="row @(T.CanScan ? "active" : "")"><span>@(T.Stage == HhtStage.Jan2 ? "下段" : "JAN")</span><span class="@(T.CanScan ? "caret" : "")">@(T.CanScan ? T.Buffer : T.Jan)</span></div>
+						<div class="row info"><span>品番</span><span>@T.Item?.ProductCode</span></div>
+						<div class="row info wrap"><span>品名</span><span>@T.Item?.ProductName</span></div>
+						<div class="row info"><span>色/ｻｲｽﾞ</span><span>@(T.Item == null ? "" : $"{T.Item.ColorName} / {T.Item.SizeName}")</span></div>
+						<div class="row info"><span>上代</span><span class="num">@(T.Item is { Found: true } found ? found.UnitPrice.ToString("N0") : "")</span></div>
+						<div class="row @(T.Stage == HhtStage.Su ? "active" : "")"><span>数量</span><span class="num @(T.Stage == HhtStage.Su ? "caret" : "")">@SuText</span></div>
+						@if (T.Type.Price != HhtPrice.JodaiFixed) {
+							<div class="row @(T.Stage == HhtStage.Tanka ? "active" : "")"><span>単価</span><span class="num @(T.Stage == HhtStage.Tanka ? "caret" : "")">@TankaText</span></div>
+						}
+						<div class="totals">
+							<span>@(T.State.Continuous && T.Type.Price != HhtPrice.Manual ? "連続" : "通常") @(T.SlipRecords.Count())行</span>
+							<span>数計 @T.SlipRecords.Sum(x => x.Record.Su).ToString("N0")</span>
+							<span>金計 @T.SlipRecords.Sum(x => (long)x.Record.Su * x.Record.Tanka).ToString("N0")</span>
+						</div>
+						break;
+					case HhtPage.Pick:
+						<div class="row active"><span>絞込み</span><span class="caret">@T.Buffer</span></div>
+						@foreach (var (item, index) in Window(T.PickItems)) {
+							<button class="line @Active(index)" @onclick="() => T.SelectAsync(index)"><span>@item.Code</span><span>@item.Name</span><span></span></button>
+						}
+						break;
+					case HhtPage.List:
+						@foreach (var (item, index) in Window(T.State.Records)) {
+							<button class="line @Active(index)" @onclick="() => T.SelectAsync(index)">
+								<span>@(HhtTypeDef.All[item.Record.Type0 - 1].Name)</span><span>@item.Name</span><span>@(item.SendTried ? "確認待 " : "")×@item.Record.Su</span>
+							</button>
+						}
+						break;
+					case HhtPage.Send:
+						<p class="big">@T.State.Records.Count 件</p>
+						<p class="note">未送信データをサーバへ送ります。伝票への変換は、本部の「HHTデータ更新」で行います。</p>
+						@if (T.State.Records.Any(x => x.SendTried)) {
+							<p class="note">前回の送信結果が未確定の行があります。もう一度送信すると確定します。</p>
+						}
+						break;
+					case HhtPage.Settings:
+						<div class="menu" style="grid-template-columns:1fr">
+							<button class="item" @onclick='() => Char("1")'>1 バーコード段数: @(T.State.TwoStage ? "2段" : "1段")</button>
+							<button class="item" @onclick='() => Char("2")'>2 マスタ再取得（@(T.Masters.Count)件）</button>
+							<button class="item" @onclick='() => Char("3")'>3 ログアウト</button>
+						</div>
+						<p class="note">端末ID @T.State.TerminalId</p>
+						break;
+				}
+			</div>
+			<div class="message @(T.IsError ? "error" : "")" role="status">@(T.Busy ? "処理中…" : T.Message)</div>
+		</section>
+
+		@if (T.Page != HhtPage.Login) {
+			<div class="fkeys">
+				@for (var i = 0; i < 4; i++) {
+					var key = HhtKey.F1 + i;
+					<button class="key" @onclick="() => T.PressAsync(key)">@FunctionLabels[i]</button>
+				}
+			</div>
+			@if (_camera) {
+				<div class="camera">
+					<video @ref="_video" playsinline muted></video>
+					<div class="guide"></div>
+					<div class="tools">
+						@if (_torchAvailable) {
+							<button @onclick="ToggleTorchAsync">ライト</button>
+						}
+						<button @onclick="CloseCameraAsync">閉じる</button>
+					</div>
+				</div>
+			}
+			else {
+				<div class="pad">
+					<button class="key scan" disabled="@(!T.CanScan)" @onclick="OpenCameraAsync">SCAN（カメラ）</button>
+					@foreach (var (label, css, key) in Pad) {
+						<button class="key @css" @onclick="() => PadAsync(label, key)">@label</button>
+					}
+				</div>
+			}
+		}
+	</main>
+}
+
+@code {
+	private const int WindowSize = 60;
+	private static readonly (string Label, string Css, HhtKey Key)[] Pad = [
+		("7", "", HhtKey.Char), ("8", "", HhtKey.Char), ("9", "", HhtKey.Char), ("▲", "sub", HhtKey.Up), ("BS", "sub", HhtKey.Back),
+		("4", "", HhtKey.Char), ("5", "", HhtKey.Char), ("6", "", HhtKey.Char), ("▼", "sub", HhtKey.Down), ("ESC", "sub", HhtKey.Escape),
+		("1", "", HhtKey.Char), ("2", "", HhtKey.Char), ("3", "", HhtKey.Char), ("-", "sub", HhtKey.Char), (".", "sub", HhtKey.Char),
+		("0", "", HhtKey.Char), ("ENT", "enter wide", HhtKey.Enter),
+	];
+
+	private DotNetObjectReference<Terminal>? _self;
+	private ElementReference _video;
+	private ScanFilter _filter = new();
+	private bool _ready;
+	private bool _locked;
+	private bool _camera;
+	private int _cameraRun;
+	private bool _torchAvailable;
+	private bool _torch;
+	private string _hhtNo = string.Empty;
+	private string _loginId = string.Empty;
+	private string _password = string.Empty;
+
+	private string Title => T.Page switch {
+		HhtPage.Login => "ログイン",
+		HhtPage.Menu => "メインメニュー",
+		HhtPage.Header => $"{T.Type.Name}入力",
+		HhtPage.Detail => $"{T.Type.Name} 明細",
+		HhtPage.Pick => $"{T.CurrentField.Label}検索",
+		HhtPage.List => "未送信一覧",
+		HhtPage.Send => "データ送信",
+		_ => "設定",
+	};
+
+	private string[] FunctionLabels => T.Page switch {
+		HhtPage.Menu => ["F1 送信", "F2 一覧", "F3", "F4 設定"],
+		HhtPage.Header => ["F1", T.CurrentField.Masters.Length > 0 ? "F2 検索" : "F2", "F3", "F4 戻る"],
+		HhtPage.Detail => ["F1 連続", "F2 一覧", "F3 次伝票", "F4 終了"],
+		HhtPage.List => ["F1 削除", "F2", "F3", "F4 戻る"],
+		HhtPage.Send => ["F1 送信", "F2", "F3", "F4 戻る"],
+		_ => ["F1", "F2", "F3", "F4 戻る"],
+	};
+
+	private string SuText => T.Stage switch {
+		HhtStage.Su => T.Buffer.Length > 0 ? T.Buffer : "1",
+		HhtStage.Tanka => T.Su.ToString("N0"),
+		_ => "",
+	};
+
+	private string TankaText => T.Stage == HhtStage.Tanka && T.Buffer.Length > 0 ? T.Buffer : T.DefaultTanka > 0 ? T.DefaultTanka.ToString("N0") : "";
+
+	private string Active(int index) => index == T.Cursor ? "active" : "";
+
+	/// <summary>件数の多い一覧は、カーソルの前後だけを描画する。</summary>
+	private IEnumerable<(TItem Item, int Index)> Window<TItem>(IReadOnlyList<TItem> items) {
+		var start = Math.Max(0, Math.Min(T.Cursor - 3, items.Count - WindowSize));
+		return items.Skip(start).Take(WindowSize).Select((item, i) => (item, start + i));
+	}
+
+	protected override async Task OnInitializedAsync() {
+		T.Changed += OnChanged;
+		if (!await Browser.AcquireLockAsync()) {
+			_locked = true;
+			return;
+		}
+		await T.InitAsync();
+		_hhtNo = T.State.HhtNo > 0 ? T.State.HhtNo.ToString() : string.Empty;
+		_loginId = T.State.LastLoginId;
+		_self = DotNetObjectReference.Create(this);
+		await Browser.ListenKeysAsync(_self);
+		_ready = true;
+	}
+
+	private void OnChanged() => InvokeAsync(async () => {
+		// スキャンを受け付けない状態へ移ったらカメラを止める（照会中は待つ）
+		if (_camera && !T.Busy && !T.CanScan) await CloseCameraAsync();
+		StateHasChanged();
+	});
+
+	private async Task LoginAsync() {
+		var password = _password;
+		_password = string.Empty;
+		await T.LoginAsync(_loginId, password, _hhtNo);
+	}
+
+	private Task Char(string value) => T.PressAsync(HhtKey.Char, value[0]);
+
+	private Task PadAsync(string label, HhtKey key) => T.PressAsync(key, key == HhtKey.Char ? label[0] : '\0');
+
+	[JSInvokable]
+	public async Task OnKey(string name, string value) {
+		if (T.Page == HhtPage.Login) return;
+		var scanning = name == nameof(HhtKey.Enter) && T.CanScan;
+		await T.PressAsync(Enum.Parse<HhtKey>(name), value.Length == 1 ? value[0] : '\0');
+		if (scanning && T.IsError) await Browser.BeepAsync(false);
+	}
+
+	private async Task OpenCameraAsync() {
+		var run = ++_cameraRun;
+		_filter = new ScanFilter();
+		_camera = true;
+		_torch = _torchAvailable = false;
+		StateHasChanged();
+		await Task.Yield(); // video 要素の描画を待つ
+		var result = await Browser.StartCameraAsync(_video, _self!);
+		if (run != _cameraRun) return; // 起動待ちの間に閉じられたか、開き直された
+		if (result is "ok" or "torch") {
+			_torchAvailable = result == "torch";
+			return;
+		}
+		_camera = false;
+		T.ReportCameraError(result switch {
+			"insecure" => "カメラはHTTPSで開いたときだけ使えます",
+			"NotAllowedError" => "カメラの使用が許可されていません。ブラウザの設定で許可してください",
+			"NotFoundError" or "OverconstrainedError" => "使えるカメラがありません",
+			"NotReadableError" => "カメラを開始できません。別のアプリを閉じてください",
+			_ => $"カメラを開始できません（{result}）",
+		});
+	}
+
+	private async Task CloseCameraAsync() {
+		_cameraRun++;
+		_camera = false;
+		await Browser.StopCameraAsync();
+	}
+
+	private async Task ToggleTorchAsync() {
+		if (await Browser.SetTorchAsync(!_torch)) _torch = !_torch;
+	}
+
+	/// <summary>カメラの1コマ。確定したら端末へ1件のスキャンとして渡す。</summary>
+	[JSInvokable]
+	public async Task OnFrame(byte[] gray, int width, int height) {
+		if (!_camera || T.Busy) return;
+		var code = Decoder.Decode(gray, width, height);
+		if (!_filter.Accept(code, DateTime.UtcNow)) return;
+		await T.ScanAsync(code!);
+		_filter.Resume(DateTime.UtcNow);
+		await Browser.BeepAsync(!T.IsError);
+		// 見出しは1項目ごとに閉じる。明細は連続・2段・読み直しのあいだ開いたままにする
+		if (_camera && T.Page != HhtPage.Detail) await CloseCameraAsync();
+		StateHasChanged();
+	}
+
+	[JSInvokable]
+	public void OnCameraClosed() {
+		_cameraRun++;
+		_camera = false;
+		StateHasChanged();
+	}
+
+	public void Dispose() {
+		T.Changed -= OnChanged;
+		_self?.Dispose();
+	}
+}

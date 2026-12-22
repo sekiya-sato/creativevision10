@@ -5,7 +5,9 @@
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Google.Apis.Calendar.v3" Version="1.73.0.4073" />
+    <PackageVersion Include="Grpc.AspNetCore.Web" Version="2.85.0" />
     <PackageVersion Include="Grpc.Net.Client" Version="2.85.0" />
+    <PackageVersion Include="Grpc.Net.Client.Web" Version="2.85.0" />
     <PackageVersion Include="Grpc.Net.ClientFactory" Version="2.85.0" />
     <PackageVersion Include="IKVM" Version="8.16.3" />
     <PackageVersion Include="MailKit" Version="5.0.0" />
@@ -13,6 +15,8 @@
     <PackageVersion Include="MaterialDesignColors" Version="5.4.0" />
     <PackageVersion Include="MaterialDesignThemes" Version="5.4.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <!-- 10.0.15 は推移的に脆弱な Microsoft.Extensions.Validation 10.0.15（GHSA-rqwp-67g9-2w53 高）を要求するため 10.0.16 を使う -->
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.0" />
@@ -59,5 +63,6 @@
     <PackageVersion Include="CosineKitty.AstronomyEngine" Version="2.1.19" />
     <PackageVersion Include="tyme4net" Version="1.5.1" />
     <PackageVersion Include="Velopack" Version="1.2.161" />
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
 </Project>

@@ -73,7 +73,7 @@ AI が普及する中、既存の Web システムは OS やミドルウェア�
 
 本ソリューション（`creativevision10.slnx`）は、販売管理ドメインを gRPC ベースで分散実装するための統合環境です。
 
-契約定義（CodeShare）、共通ロジック（CvAsset / CvBase / CvDomainLogic）、DB 別実装（CvBaseSqlite / CvBasePostgre / CvBaseMariadb / CvBaseOracle）、印刷（CvPrints）、gRPC サーバ（CvServer）、WPF クライアント（CvWpfclient）、POS アプリ（CvWpfpos）、開発支援用の MCP サーバ（McpSql / McpOracle）、テスト（Tests.*）で構成されています。
+契約定義（CodeShare）、共通ロジック（CvAsset / CvBase / CvDomainLogic）、DB 別実装（CvBaseSqlite / CvBasePostgre / CvBaseMariadb / CvBaseOracle）、印刷（CvPrints）、gRPC サーバ（CvServer）、WPF クライアント（CvWpfclient）、POS アプリ（CvWpfpos）、ブラウザ版 HHT ターミナル（CvHhtWasm）、開発支援用の MCP サーバ（McpSql / McpOracle）、テスト（Tests.*）で構成されています。
 
 依存方向は `CodeShare` / `CvAsset`（層0）→ `CvBase`（層1）→ `CvDomainLogic`（層1.5）→ `CvServer`（層2）、クライアントは 層0 → 層1 → `CvWpfclient` / `CvWpfpos`（層2）です。
 
@@ -169,6 +169,7 @@ SQLite・PostgreSQL・MariaDB の複数データベースに対応し、DB 間�
 - 使用する DB は `appsettings.json` の `Database:Provider`（`Sqlite`（既定）/ `Postgres` / `MariaDb`）で選択します。
 - JSON シリアライズ設定（`JsonSerializerSettings`）を共通化し、`protobuf-net.Grpc` と併用しています。
 - `Microsoft.AspNetCore.Authentication.JwtBearer` による認証基盤を利用しています。
+- ブラウザ版 HHT ターミナル（`CvHhtWasm`）を `/hht/` で配信し、専用の gRPC-Web サービスを公開します。設定は [計画・設計](Doc/spec/2026-12-22_HHTターミナル_WebAssembly計画.md) の「配置」を参照してください。
 
 ## CvWpfclient (Layer 2)
 
@@ -189,6 +190,6 @@ SQLite・PostgreSQL・MariaDB の複数データベースに対応し、DB 間�
 ## Tests.* (Layer 3)
 
 - テスト用プロジェクトです。
-- `TestLogin`（ログイン）、`TestServer`（サーバ・業務ロジック）、`TestSqlDialect`（SQL 方言変換）で構成されています。
+- `TestLogin`（ログイン）、`TestServer`（サーバ・業務ロジック）、`TestSqlDialect`（SQL 方言変換）、`TestHht`（HHT ターミナル）で構成されています。
 - `TestServer` は `OutputType=Exe` のため、`dotnet test --filter` ではなく `TestServer.exe` を直接実行します。
 - 実画面を操作する UAT ツールは `Doc/test/UatVm`（POS は `Doc/test/UatPos`）にあります。

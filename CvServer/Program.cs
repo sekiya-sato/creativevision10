@@ -118,6 +118,7 @@ CvBase.Sql.SqlDialectOptions.EnableNullsFirst =
 	builder.Configuration.GetValue<bool>("Database:SqlRules:A04-NullsOrder");
 builder.Services.AddSingleton(AppGlobal.Shared);
 builder.Services.AddScoped<PointOfSaleService>();
+builder.Services.AddHhtTerminal();
 // AI照会のLLM接続（OpenAI互換）。タイムアウトは AiQuery:TimeoutSeconds で要求ごとに掛けるため HttpClient 側は無制限にする
 builder.Services.AddHttpClient<CvServer.Services.AiQuery.IAiQueryLlm, CvServer.Services.AiQuery.OpenAiCompatibleLlm>(client => client.Timeout = Timeout.InfiniteTimeSpan);
 builder.Services.AddScoped<IAutoExecMailSettingsLoader, AutoExecMailSettingsLoader>();
@@ -163,6 +164,7 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions {
 // Other(if need) : MVCコントローラの処理
 app.MapControllers();
  */
+app.UseHhtTerminal();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -172,6 +174,7 @@ app.MapGrpcService<CoreService>();
 app.MapGrpcService<SchedulerService>();
 app.MapGrpcService<SearchByPostalCodeService>();
 app.MapGrpcService<WeatherService>();
+app.MapHhtTerminal();
 var appInit = app.Services.GetRequiredService<AppGlobal>();
 using (var scope = app.Services.CreateScope()) {
 	var database = scope.ServiceProvider.GetRequiredService<ExDatabase>();
