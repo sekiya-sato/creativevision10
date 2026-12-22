@@ -30,7 +30,7 @@ public static class DenpyoNewButtonScenario {
 		await VerifyNyukinAsync(session);
 	}
 
-	static void EnsureRangeDialogAutoAnswered() {
+	internal static void EnsureRangeDialogAutoAnswered() {
 		if (_rangeDialogHookRegistered) return;
 		_rangeDialogHookRegistered = true;
 		EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
