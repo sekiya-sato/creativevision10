@@ -268,7 +268,6 @@ where d.Jan1 in ({placeholders}) or d.Jan2 in ({placeholders}) or d.Jan3 in ({pl
 	/// <summary>明細を組み立てる。行単位のエラーは "行=n" を含めて積み、その行を特定できるようにする</summary>
 	private List<Tran99Meisai> BuildMeisai(HhtSlipGroup group, HhtMasterCache cache, List<string> errors, MasterShain? shain) {
 		var meisai = new List<Tran99Meisai>(group.Rows.Count);
-		var sign = IsHenpin(group.Type0) ? -1 : 1;
 		var kakeRitsu = TryParseKakeRitsu(group.Type0, group.Rows[0].KakeRitsu);
 		var no = 0;
 
@@ -292,7 +291,8 @@ where d.Jan1 in ({placeholders}) or d.Jan2 in ({placeholders}) or d.Jan3 in ({pl
 				continue;
 			}
 
-			var su = row.Su * sign;
+			// 返品も数量・金額は正値で持つ。符号は区分から決まるヘッダ CalcFlag だけで表す（AGENTS.md §7.6）
+			var su = row.Su;
 			// 掛率が来る区分は 下代 = 上代 × 掛率。小数を保った掛率で計算し丸め誤差を作らない
 			var gedai = kakeRitsu > 0
 				? (int)Math.Round(sku.TankaJodai * kakeRitsu / 100m, MidpointRounding.AwayFromZero)

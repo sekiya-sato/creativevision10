@@ -123,19 +123,66 @@ public class HhtProcessUpdateTests {
 		Assert.AreEqual(650, meisai.Gedai, "下代 = 上代1000 × 掛率65.0%");
 	}
 
-	/// <summary>卸返品は返品区分になり、数量が負で計上される</summary>
+	/// <summary>
+	/// 返品は数量・金額を正値で保存し、符号はヘッダ CalcFlag=-1 だけで表す（AGENTS.md §7.6）。
+	/// 在庫は逐次更新・全件再集計とも、売上系の返品で増え、仕入返品で減る。
+	/// </summary>
 	[TestMethod]
-	public void UpdateVulcan2Tran_OroshiHenpin_NegatesQuantity() {
+	[DataRow(2, 3, DisplayName = "店舗返品は店舗在庫+3")]
+	[DataRow(10, 3, DisplayName = "卸返品は倉庫在庫+3")]
+	[DataRow(6, -3, DisplayName = "仕入返品は倉庫在庫-3")]
+	public void UpdateVulcan2Tran_Henpin_KeepsPositiveQuantityAndMovesStock(int type0, int expectedStock) {
+		var isTenpo = type0 == 2;
+		InsertVulcan(type0: type0, serial: 1, shop: isTenpo ? TenpoCode : SokoCode,
+			toriSaki: type0 switch { 10 => TokuiCode, 6 => ShiireCode, _ => "00000000" }, jan1: Jan1Ok, su: 3, tanka: 500);
+
+		var result = Run();
+
+		Assert.AreEqual(1, result.SlipCount);
+		(TranAllHeader slip, int kubun) = type0 switch {
+			2 => Pair(Db.Fetch<Tran01Tenuri>().Single(), x => x.Kubun),
+			10 => Pair(Db.Fetch<Tran00Uriage>().Single(), x => x.Kubun),
+			_ => Pair(Db.Fetch<Tran03Shiire>().Single(), x => x.Kubun),
+		};
+		Assert.AreEqual(20, kubun, "返品区分");
+		Assert.AreEqual(-1, slip.CalcFlag, "返品は CalcFlag=-1");
+		Assert.AreEqual(3, slip.SuTotal, "数量は正値で格納する");
+		Assert.AreEqual(1500, slip.KingakuTotal);
+		Assert.AreEqual(3 * TankaJodai, slip.JodaiTotal);
+		Assert.AreEqual(3, slip.Jmeisai!.Single().Su);
+		Assert.AreEqual(1500, slip.Jmeisai!.Single().Kingaku);
+
+		var idSoko = isTenpo ? _idTenpo : _idSoko;
+		Assert.AreEqual(expectedStock, Db.Fetch<SummaryRealStock>().Where(x => x.Id_Soko == idSoko).Sum(x => x.Su), "現在庫");
+		Assert.AreEqual(expectedStock, Db.Fetch<SummaryStock>().Where(x => x.Id_Soko == idSoko).Sum(x => x.Su), "月次在庫");
+
+		static (TranAllHeader, int) Pair<T>(T slip, Func<T, int> kubun) where T : TranAllHeader => (slip, kubun(slip));
+	}
+
+	/// <summary>卸返品の税額は正値で確定する</summary>
+	[TestMethod]
+	public void UpdateVulcan2Tran_OroshiHenpin_KeepsPositiveTax() {
 		InsertVulcan(type0: 10, serial: 1, shop: SokoCode, toriSaki: TokuiCode, jan1: Jan1Ok, su: 3, tanka: 500);
 
 		Run();
 
 		var slip = Db.Fetch<Tran00Uriage>().Single();
 		Assert.AreEqual((int)EnumUri00.Henpin, slip.Kubun);
-		Assert.AreEqual(-1, slip.CalcFlag, "返品は CalcFlag=-1");
-		Assert.AreEqual(-3, slip.SuTotal, "数量は負で格納する");
-		Assert.AreEqual(-1500, slip.KingakuTotal);
-		Assert.AreEqual(150, slip.Tax1, "税額は絶対値ベースで計算する");
+		Assert.AreEqual(150, slip.Tax1);
+		Assert.AreEqual(1650, slip.Total);
+	}
+
+	/// <summary>店舗売上と店舗返品を同じ実行で変換しても、どちらも計上される</summary>
+	[TestMethod]
+	public void UpdateVulcan2Tran_UriageAndHenpinInSameRun_BothConverted() {
+		InsertVulcan(type0: 1, serial: 1, shop: TenpoCode, denNo: "9990000000001", jan1: Jan1Ok, su: 5, tanka: 500);
+		InsertVulcan(type0: 2, serial: 2, shop: TenpoCode, denNo: "9990000000001", jan1: Jan1Ok, su: 2, tanka: 500);
+
+		var result = Run();
+
+		Assert.AreEqual(2, result.SlipCount);
+		Assert.AreEqual(2, result.SuccessRows);
+		Assert.AreEqual(-3, Db.Fetch<SummaryRealStock>().Single(x => x.Id_Soko == _idTenpo).Su, "売上5 − 返品2");
 	}
 
 	/// <summary>セールは区分11、プロパーは区分10になる</summary>
