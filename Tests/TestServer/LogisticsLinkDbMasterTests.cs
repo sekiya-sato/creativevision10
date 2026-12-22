@@ -60,7 +60,7 @@ public abstract class LogisticsTestBase {
 	protected virtual IEnumerable<System.Type> TableTypes => [
 		typeof(MasterConfig), typeof(MasterSysman), typeof(MasterShohin), typeof(MasterTokui), typeof(MasterShiire),
 		typeof(TranLogisticsBatch), typeof(TranLogisticsLine), typeof(SysSequence), typeof(SysHistAutoexec),
-		typeof(TranHaibun), typeof(Tran00Uriage), typeof(Tran03Shiire), typeof(Tran10IdoOut), typeof(Tran11IdoIn), typeof(Tran13Hachu),
+		typeof(TranHaibun), typeof(Tran00Uriage), typeof(Tran03Shiire), typeof(Tran10IdoOut), typeof(Tran11IdoIn), typeof(Tran12Jyuchu), typeof(Tran13Hachu),
 		typeof(Tran60Tana), typeof(SummaryStock), typeof(SummaryRealStock), typeof(DerivedShohinColSiz),
 		typeof(MasterShain), typeof(MasterMeisho), typeof(SummaryUriKake), typeof(SummaryKaiKake), typeof(Tran06Nyukin), typeof(Tran07Shiharai), typeof(Tran02Material), typeof(Tran05Ido),
 	];

@@ -78,7 +78,12 @@ public class ShippingDb(ExDatabase db) {
 		if (rows.Count == 0) {
 			return [];
 		}
-		var tokuiById = LoadTokui(rows.Select(x => x.Id_Tenpo));
+		// 伝票・明細の V*/コード/名称は伝票時点の現行マスタから写す（取置の売上変換と同じ読み方）
+		var masters = new ReservationDb(_db);
+		var tokuiById = masters.FetchByIds<MasterTokui>(rows.SelectMany(x => new[] { x.Id_Tenpo, x.Id_Soko }));
+		var shohinById = masters.FetchByIds<MasterShohin>(rows.Select(x => x.Id_Shohin));
+		var skuByKey = masters.LoadSkus(rows.Select(x => x.Id_Shohin));
+		var shain = idShain > 0 ? masters.FetchByIds<MasterShain>([idShain]).GetValueOrDefault(idShain) : null;
 		// MasterSysman(税率)・商品Id→消費税区分は明細をまとめて処理する前に一括で読む(TranTaxRebuildDb.LoadShohinTaxIdsと同じ考え方)。
 		var sysman = _db.FetchDialect<MasterSysman>("where Id = 1").FirstOrDefault() ?? new MasterSysman();
 		var taxIdByShohin = new TranTaxRebuildDb(_db).LoadShohinTaxIds();
@@ -90,22 +95,34 @@ public class ShippingDb(ExDatabase db) {
 			var shipped = group.Where(x => x.JitsuSu > 0).ToList();
 			long slipId = 0;
 			if (shipped.Count > 0) {
-				var meisai = shipped.Select((h, i) => new Tran99Meisai {
-					No = i + 1,
-					Id_Shohin = h.Id_Shohin,
-					Id_Col = h.Id_Col,
-					Id_Siz = h.Id_Siz,
-					Su = h.JitsuSu,
-					Tanka = h.Tanka,
-					Kingaku = (long)h.JitsuSu * h.Tanka,
-					Jodai = h.Jodai,
-					Gedai = h.Gedai,
+				var meisai = shipped.Select((h, i) => {
+					var shohin = shohinById.GetValueOrDefault(h.Id_Shohin);
+					var sku = skuByKey.GetValueOrDefault((h.Id_Shohin, h.Id_Col, h.Id_Siz));
+					return new Tran99Meisai {
+						No = i + 1,
+						Id_Shohin = h.Id_Shohin,
+						Code_Shohin = shohin?.Code ?? string.Empty,
+						Mei_Shohin = shohin?.Name ?? string.Empty,
+						JanCode = h.JanCode,
+						Id_Col = h.Id_Col,
+						Code_Col = sku?.Code_Col ?? string.Empty,
+						Mei_Col = sku?.Mei_Col ?? string.Empty,
+						Id_Siz = h.Id_Siz,
+						Code_Siz = sku?.Code_Siz ?? string.Empty,
+						Mei_Siz = sku?.Mei_Siz ?? string.Empty,
+						Su = h.JitsuSu,
+						Tanka = h.Tanka,
+						Kingaku = (long)h.JitsuSu * h.Tanka,
+						Jodai = h.Jodai,
+						Gedai = h.Gedai,
+					};
 				}).ToList();
 				var tokui = tokuiById.GetValueOrDefault(group.Key.Id_Tenpo);
+				var soko = tokuiById.GetValueOrDefault(group.Key.Id_Soko);
 				var tenType = tokui?.TenType ?? 0;
 				slipId = IsShukka(tenType)
-					? CreateUriage(group.Key, meisai, idShain, denDay, tokui, sysman, taxIdByShohin)
-					: CreateIdoOut(group.Key, meisai, idShain, denDay);
+					? CreateUriage(group.Key, meisai, idShain, shain, denDay, soko, tokui, sysman, taxIdByShohin)
+					: CreateIdoOut(group.Key, meisai, idShain, shain, denDay, soko, tokui);
 				created.Add(slipId);
 				// 生成した伝票の在庫を反映する。バッチ処理なので gRPC を往復せず直接呼ぶ
 				summaryDb.CalcTran2SummaryStock(
@@ -123,6 +140,9 @@ public class ShippingDb(ExDatabase db) {
 		}
 		// 引当は EndFlag が変わったキーぶんを引き直す
 		summaryDb.CalcHaibun2Reserve(rows.Select(ReserveKey.From).ToHashSet());
+		// 出荷売上を画面から登録したとき（WriteEffectRunner）と同じく、全数を出荷した受注を完了にする
+		new CompletionDb(_db).CalcJuchuEndFlag(rows
+			.Where(x => x.Kubun == (int)EnumHaibun.Juchu).Select(x => (long)x.RelateNo1));
 		return created;
 	}
 
@@ -246,8 +266,8 @@ public class ShippingDb(ExDatabase db) {
 	/// 税額を確定する。請求単位の税額はここでは確定せず、課税対象額を請求計算へ渡す。
 	/// </summary>
 	private long CreateUriage(HaibunHeaderKey key,
-		List<Tran99Meisai> meisai, long idShain, string denDay,
-		MasterTokui? tokui, MasterSysman sysman, Dictionary<long, long> taxIdByShohin) {
+		List<Tran99Meisai> meisai, long idShain, MasterShain? shain, string denDay,
+		MasterTokui? soko, MasterTokui? tokui, MasterSysman sysman, Dictionary<long, long> taxIdByShohin) {
 		foreach (var m in meisai) {
 			m.Id_Tax = m.Id_Shohin > 0 && taxIdByShohin.TryGetValue(m.Id_Shohin, out var found)
 				? found
@@ -260,14 +280,19 @@ public class ShippingDb(ExDatabase db) {
 			DenDay = denDay,
 			KakeDay = denDay,
 			Id_Soko = key.Id_Soko,
+			VSoko = ToView(soko),
 			Id_Tokui = key.Id_Tenpo,
+			VTokui = ToView(tokui),
 			Id_Shain = idShain,
+			VShain = ToView(shain),
 			// 出荷売上の RelateNo1 は受注Id（受注残の消化・自動完了に使う規約）。受注配分(区分2)以外の配分は
 			// RelateNo1 に発注Id等を持つので、そのまま入れると無関係な受注の残を減らしてしまう（Step 4 レビュー指摘）
 			RelateNo1 = key.Kubun == (int)EnumHaibun.Juchu ? key.RelateNo1 : 0,
 			IsPay = 1,
 			SuTotal = meisai.Sum(x => x.Su),
 			KingakuTotal = meisai.Sum(x => x.Kingaku),
+			JodaiTotal = meisai.Sum(x => (long)x.Su * x.Jodai),
+			GedaiTotal = meisai.Sum(x => (long)x.Su * x.Gedai),
 			Jmeisai = meisai,
 			Memo = "配分出荷",
 			TaxCalcUnit = tokui?.TaxCalcUnit ?? 0,
@@ -285,14 +310,20 @@ public class ShippingDb(ExDatabase db) {
 	}
 
 	private long CreateIdoOut(HaibunHeaderKey key,
-		List<Tran99Meisai> meisai, long idShain, string denDay) {
+		List<Tran99Meisai> meisai, long idShain, MasterShain? shain, string denDay,
+		MasterTokui? soko, MasterTokui? ido) {
 		var slip = new Tran10IdoOut {
 			DenDay = denDay,
 			Id_Soko = key.Id_Soko,
+			VSoko = ToView(soko),
 			Id_Ido = key.Id_Tenpo,
+			VIdo = ToView(ido),
 			Id_Shain = idShain,
+			VShain = ToView(shain),
 			SuTotal = meisai.Sum(x => x.Su),
 			KingakuTotal = meisai.Sum(x => x.Kingaku),
+			JodaiTotal = meisai.Sum(x => (long)x.Su * x.Jodai),
+			GedaiTotal = meisai.Sum(x => (long)x.Su * x.Gedai),
 			Jmeisai = meisai,
 			Memo = "配分出荷",
 		};
@@ -300,13 +331,8 @@ public class ShippingDb(ExDatabase db) {
 		return slip.Id;
 	}
 
-	/// <summary>出荷先(店舗)のMasterTokuiを一括で読む。店種区分(TenType)と税計算単位・端数処理のスナップショットに使う。</summary>
-	private Dictionary<long, MasterTokui> LoadTokui(IEnumerable<long> tenpoIds) {
-		var ids = tenpoIds.Where(x => x > 0).Distinct().ToList();
-		if (ids.Count == 0) {
-			return [];
-		}
-		return _db.FetchDialect<MasterTokui>($"where Id in ({string.Join(",", ids)})")
-			.ToDictionary(x => x.Id);
-	}
+	/// <summary>伝票時点の Id・コード・名称（マスタに無ければ空）</summary>
+	private static CodeNameView ToView(MasterTokui? m) => m == null ? new CodeNameView() : new CodeNameView(m.Id, m.Code, m.Name);
+
+	private static CodeNameView ToView(MasterShain? m) => m == null ? new CodeNameView() : new CodeNameView(m.Id, m.Code, m.Name);
 }

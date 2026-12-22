@@ -226,7 +226,7 @@ public class ReservationDb(ExDatabase db) {
 			? d.AddDays(1).ToString("yyyyMMdd", CultureInfo.InvariantCulture)
 			: fallback;
 
-	Dictionary<long, T> FetchByIds<T>(IEnumerable<long> ids) where T : BaseDbClass {
+	internal Dictionary<long, T> FetchByIds<T>(IEnumerable<long> ids) where T : BaseDbClass {
 		var list = ids.Where(x => x > 0).Distinct().ToList();
 		if (list.Count == 0) {
 			return [];
@@ -235,7 +235,7 @@ public class ReservationDb(ExDatabase db) {
 	}
 
 	/// <summary>明細の色・サイズのコードと名称（伝票時点の値として明細へ写す）</summary>
-	Dictionary<(long, long, long), DerivedShohinColSiz> LoadSkus(IEnumerable<long> shohinIds) {
+	internal Dictionary<(long, long, long), DerivedShohinColSiz> LoadSkus(IEnumerable<long> shohinIds) {
 		var list = shohinIds.Where(x => x > 0).Distinct().ToList();
 		if (list.Count == 0) {
 			return [];

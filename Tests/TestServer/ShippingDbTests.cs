@@ -113,6 +113,70 @@ public class ShippingDbTests {
 		Assert.AreEqual(0, row.RelateNo2, "伝票が無いので関連No2は0のまま");
 	}
 
+	/// <summary>伝票の合計（上代・下代）と、倉庫・出荷先・社員・商品・色・サイズの伝票時点の名称が入る（出荷売上・移動出庫とも）</summary>
+	[TestMethod]
+	[DataRow(1, DisplayName = "卸先=出荷売上")]
+	[DataRow(6, DisplayName = "直営店=移動出庫")]
+	public void CreateShippingSlips_FillsTotalsAndNames(int tenType) {
+		CreateTokui(id: 1, tenType: 0);
+		CreateTokui(id: 5, tenType: tenType);
+		var shohin = new MasterShohin { Code = "S10", Name = "商品10" };
+		Db.Insert(shohin);
+		var shain = new MasterShain { Code = "E1", Name = "社員1" };
+		Db.Insert(shain);
+		Db.Insert(new DerivedShohinColSiz {
+			Id_Shohin = shohin.Id, RowIdx = 1, Code = "S10", Id_Col = 100, Code_Col = "01", Mei_Col = "赤", Id_Siz = 1000, Code_Siz = "2", Mei_Siz = "M", Jan1 = "4900000000001",
+		});
+		var id = InsertConfirmed(idShohin: shohin.Id, su: 3, jitsuSu: 2, shortSu: 1);
+		Db.Execute("update TranHaibun set Jodai=1500, Gedai=600, JanCode='4900000000001' where Id=@0", id);
+
+		var created = new ShippingDb(Db).CreateShippingSlips([id], "20260901", shain.Id);
+
+		TranAllHeader slip;
+		CodeNameView soko, saki;
+		if (tenType == 1) {
+			var u = Db.Fetch<Tran00Uriage>("where Id=@0", created[0]).Single();
+			(slip, soko, saki) = (u, u.VSoko, u.VTokui);
+		}
+		else {
+			var o = Db.Fetch<Tran10IdoOut>("where Id=@0", created[0]).Single();
+			(slip, soko, saki) = (o, o.VSoko, o.VIdo);
+		}
+		Assert.AreEqual(3000, slip.JodaiTotal, "上代1500 × 実数2（欠品は含めない）");
+		Assert.AreEqual(1200, slip.GedaiTotal, "下代600 × 実数2");
+		Assert.AreEqual((1L, "T1", "得意先1"), (soko.Sid, soko.Cd, soko.Mei));
+		Assert.AreEqual((5L, "T5", "得意先5"), (saki.Sid, saki.Cd, saki.Mei));
+		Assert.AreEqual((shain.Id, "E1", "社員1"), (slip.VShain.Sid, slip.VShain.Cd, slip.VShain.Mei));
+		var m = slip.Jmeisai!.Single();
+		Assert.AreEqual(("S10", "商品10", "4900000000001"), (m.Code_Shohin, m.Mei_Shohin, m.JanCode));
+		Assert.AreEqual(("01", "赤", "2", "M"), (m.Code_Col, m.Mei_Col, m.Code_Siz, m.Mei_Siz));
+	}
+
+	/// <summary>受注配分は、受注の全数を出荷した時点で受注が完了になる（一部出荷・欠品では完了にしない）</summary>
+	[TestMethod]
+	public void CreateShippingSlips_JuchuCompletesOnlyWhenFullyShipped() {
+		CreateTokui(id: 5, tenType: 1);
+		var juchu = InsertJuchu(su: 5);
+		var shipping = new ShippingDb(Db);
+
+		shipping.CreateShippingSlips([InsertConfirmed(10, kubun: EnumHaibun.Juchu, relateNo1: juchu, su: 4, jitsuSu: 3, shortSu: 1)], "20260901", idShain: 9);
+		Assert.AreEqual(0, EndFlagOf(juchu), "5点中3点の出荷では未完了のまま");
+
+		shipping.CreateShippingSlips([InsertConfirmed(10, kubun: EnumHaibun.Juchu, relateNo1: juchu, su: 2, jitsuSu: 2)], "20260902", idShain: 9);
+		Assert.AreEqual(1, EndFlagOf(juchu), "残り2点を出荷すると完了になる");
+	}
+
+	/// <summary>受注配分以外の RelateNo1（発注Id等）と同じIdの受注は完了にしない</summary>
+	[TestMethod]
+	public void CreateShippingSlips_NonJuchuAllocation_DoesNotCompleteOrder() {
+		CreateTokui(id: 5, tenType: 1);
+		var juchu = InsertJuchu(su: 3);
+
+		new ShippingDb(Db).CreateShippingSlips([InsertConfirmed(10, kubun: EnumHaibun.Hatsukai, relateNo1: juchu)], "20260901", idShain: 9);
+
+		Assert.AreEqual(0, EndFlagOf(juchu));
+	}
+
 	/// <summary>キー列の定義とSQL展開が食い違わないことを確認する</summary>
 	[TestMethod]
 	public void HaibunHeaderKey_KeyColumns_MatchesSqlAndRow() {
@@ -143,11 +207,25 @@ public class ShippingDbTests {
 		Db.CreateTable(typeof(Tran10IdoOut), true, false);
 		Db.CreateTable(typeof(MasterTokui), true, false);
 		Db.CreateTable(typeof(MasterShohin), true, false);
+		Db.CreateTable(typeof(MasterShain), true, false);
+		Db.CreateTable(typeof(DerivedShohinColSiz), true, false);
+		Db.CreateTable(typeof(Tran12Jyuchu), true, false);
 		Db.CreateTable(typeof(SummaryStock), true, false);
 		Db.CreateTable(typeof(SummaryRealStock), true, false);
 		Db.Execute("CREATE UNIQUE INDEX SummaryStock_unq1 ON SummaryStock (SumMonth, Id_Soko, Id_Shohin, Id_Col, Id_Siz)");
 		Db.Execute("CREATE UNIQUE INDEX SummaryRealStock_unq1 ON SummaryRealStock (Id_Soko, Id_Shohin, Id_Col, Id_Siz)");
 	}
+
+	private long InsertJuchu(int su) {
+		var juchu = new Tran12Jyuchu {
+			DenDay = "20260810", Id_Tokui = 5, SuTotal = su,
+			Jmeisai = [new Tran99Meisai { No = 1, Id_Shohin = 10, Id_Col = 100, Id_Siz = 1000, Su = su }],
+		};
+		Db.Insert(juchu);
+		return juchu.Id;
+	}
+
+	private int EndFlagOf(long juchuId) => Db.Fetch<Tran12Jyuchu>("where Id=@0", juchuId).Single().EndFlag;
 
 	private void CreateTokui(long id, int tenType) {
 		var tokui = new MasterTokui { Code = $"T{id}", Name = $"得意先{id}", TenType = tenType };

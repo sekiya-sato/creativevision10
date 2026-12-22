@@ -1749,6 +1749,10 @@ public class SummaryDbTests {
 	private ExDatabaseSqlite PrepareShippingTables() {
 		var db = PrepareAllStockTables();
 		db.CreateTable(typeof(MasterTokui), true, false);
+		// 配分確定は伝票の名称と受注の完了判定にも使う
+		db.CreateTable(typeof(MasterShain), true, false);
+		db.CreateTable(typeof(DerivedShohinColSiz), true, false);
+		db.CreateTable(typeof(Tran12Jyuchu), true, false);
 		return db;
 	}
 
