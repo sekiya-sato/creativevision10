@@ -246,6 +246,8 @@ public partial class ShopUriageInputViewModel : Helpers.BaseTranInputViewModel<T
 	// Apply/Sync はセール区分の強制(forceSale)がヘッダ正規化前に確定する固有制御のため VM に温存する。
 
 	protected override object CreateInsertParam() {
+		// 倉庫が空のままだと在庫が減らない。新規だけ店舗を入れる（倉庫が空の旧データの修正では在庫を動かさない）
+		if (CurrentEdit.Id_Soko == 0 && CurrentEdit.Id_Tenpo > 0) SetSokoToTenpo();
 		bool headerIsSale = IsHeaderSaleKubun(CurrentEdit.Kubun);
 		CurrentEdit.Kubun = NormalizeHeaderKubun(CurrentEdit.Kubun);
 		SyncMeisaiToCurrentEdit(headerIsSale);
@@ -596,8 +598,18 @@ order by h.DenDay desc, h.Id desc, cast({M}'$.No') as int)
 	async Task DoSelectTenpo() {
 		var tokui = ShowSelectDialog<MasterTokui>(typeof(MasterTokui), "TenType>=0", "Code", startPos: CurrentEdit.Id_Tenpo);
 		if (tokui == null) return;
+		await ApplyTenpoAsync(tokui);
+	}
+
+	/// <summary>
+	/// 店舗を伝票へ反映する。店舗売上は店舗自身の在庫から出すため、倉庫も店舗に合わせる。
+	/// 店舗と別の倉庫を選んである伝票は、その倉庫を変えない。
+	/// </summary>
+	async Task ApplyTenpoAsync(MasterTokui tokui) {
+		var followsTenpo = CurrentEdit.Id_Soko == 0 || CurrentEdit.Id_Soko == CurrentEdit.Id_Tenpo;
 		CurrentEdit.Id_Tenpo = tokui.Id;
 		CurrentEdit.VTenpo = new CodeNameView { Sid = tokui.Id, Cd = tokui.Code ?? "", Mei = tokui.Name ?? "" };
+		if (followsTenpo) SetSokoToTenpo();
 
 		// 選択ダイアログはCode/Nameしか返さないため、端数処理はIdで1件取得し直す。
 		var fullTenpo = await AppGlobal.LogicGetMasterById<MasterTokui>(tokui.Id);
@@ -615,9 +627,15 @@ order by h.DenDay desc, h.Id desc, cast({M}'$.No') as int)
 		UpdateHeaderTotals();
 	}
 
+	void SetSokoToTenpo() {
+		CurrentEdit.Id_Soko = CurrentEdit.Id_Tenpo;
+		CurrentEdit.VSoko = Common.CloneObject(CurrentEdit.VTenpo);
+	}
+
 	[RelayCommand]
 	void DoSelectSoko() {
-		var tokui = ShowSelectDialog<MasterTokui>(typeof(MasterTokui), "TenType=0", "Code", startPos: CurrentEdit.Id_Soko);
+		// 店舗売上は店舗の在庫から出すため、倉庫のほか店舗も選べる
+		var tokui = ShowSelectDialog<MasterTokui>(typeof(MasterTokui), "TenType IN (0,3,6)", "Code", startPos: CurrentEdit.Id_Soko);
 		if (tokui == null) return;
 		CurrentEdit.Id_Soko = tokui.Id;
 		CurrentEdit.VSoko = new CodeNameView { Sid = tokui.Id, Cd = tokui.Code ?? "", Mei = tokui.Name ?? "" };

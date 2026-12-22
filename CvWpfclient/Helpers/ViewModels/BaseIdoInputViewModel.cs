@@ -384,9 +384,12 @@ order by h.DenDay desc, h.Id desc, cast({M}'$.No') as int)
 		meisai.JanCode = row.Source.Jan1;
 	}
 
+	/// <summary>出庫元・移動先に選べる在庫場所（倉庫・売仕店・直営店）</summary>
+	const string IdoPlaceWhere = "TenType IN (0,3,6)";
+
 	[RelayCommand]
 	void DoSelectIdo() {
-		var ido = ShowSelectDialog<MasterTokui>(typeof(MasterTokui), "TenType=0", "Code", startPos: CurrentEdit.Id_Ido);
+		var ido = ShowSelectDialog<MasterTokui>(typeof(MasterTokui), IdoPlaceWhere, "Code", startPos: CurrentEdit.Id_Ido);
 		if (ido == null) return;
 		CurrentEdit.Id_Ido = ido.Id;
 		CurrentEdit.VIdo = new CodeNameView { Sid = ido.Id, Cd = ido.Code ?? "", Mei = ido.Name ?? "" };
@@ -394,7 +397,7 @@ order by h.DenDay desc, h.Id desc, cast({M}'$.No') as int)
 
 	[RelayCommand]
 	void DoSelectSoko() {
-		var tokui = ShowSelectDialog<MasterTokui>(typeof(MasterTokui), "TenType=0", "Code", startPos: CurrentEdit.Id_Soko);
+		var tokui = ShowSelectDialog<MasterTokui>(typeof(MasterTokui), IdoPlaceWhere, "Code", startPos: CurrentEdit.Id_Soko);
 		if (tokui == null) return;
 		CurrentEdit.Id_Soko = tokui.Id;
 		CurrentEdit.VSoko = new CodeNameView { Sid = tokui.Id, Cd = tokui.Code ?? "", Mei = tokui.Name ?? "" };
