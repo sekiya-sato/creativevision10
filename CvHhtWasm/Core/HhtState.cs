@@ -26,8 +26,18 @@ public sealed class HhtState {
 	public string LastLoginId { get; set; } = string.Empty;
 	public string LastTanto { get; set; } = string.Empty;
 	public string LastShop { get; set; } = string.Empty;
+	/// <summary>自店コード。設定すると、どの業務でも店舗・倉庫の初期値にする。空なら前回の店舗を使う</summary>
+	public string OwnShop { get; set; } = string.Empty;
 	/// <summary>2段バーコード（上段・下段）を読むか</summary>
 	public bool TwoStage { get; set; }
 	public bool Continuous { get; set; }
+	/// <summary>数量のマイナス入力を許可するか</summary>
+	public bool AllowMinus { get; set; } = true;
 	public List<HhtStoredRecord> Records { get; set; } = [];
+	/// <summary>前回送信済みのデータ。強制再送信のために、次の登録を始めるまで残す</summary>
+	public List<HhtStoredRecord> Sent { get; set; } = [];
+	/// <summary>前回送信した日時（表示用）</summary>
+	public string SentAt { get; set; } = string.Empty;
+	/// <summary>前回送信したときのHTNO。その後HTNOを変えても、再送信は元の番号で行う</summary>
+	public int SentHhtNo { get; set; }
 }

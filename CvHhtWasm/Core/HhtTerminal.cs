@@ -5,11 +5,17 @@ using System.Text.Json;
 
 namespace CvHhtWasm.Core;
 
-public enum HhtPage { Login, Menu, Header, Detail, Pick, List, Send, Settings }
+public enum HhtPage { Login, Menu, Header, PriceCalc, Detail, Refer, Edit, Pick, List, Send, Delete, Confirm, Settings, OwnShop }
 
-public enum HhtKey { Char, Enter, Back, Escape, Up, Down, F1, F2, F3, F4 }
+public enum HhtKey { Char, Enter, Back, Escape, Up, Down, F1, F2, F3, F4, F5, F6 }
 
 public enum HhtStage { Jan1, Jan2, Su, Tanka }
+
+/// <summary>売価計算。Off は値引率(%)、Uniform は均一価格を Value に持つ</summary>
+public enum HhtCalc { None, Off, Uniform }
+
+/// <summary>確認画面。ENTで実行し、F3で中止する</summary>
+public sealed record HhtConfirm(string Title, string[] Lines, Func<Task> Execute, HhtPage Return);
 
 /// <summary>
 /// HHTターミナルの状態遷移。描画とブラウザ機能には依存しない。
@@ -19,6 +25,8 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	private const string StateKey = "cvhht.state";
 	private const string MasterKey = "cvhht.masters";
 	private const int JanMinLength = 8;
+	/// <summary>削除処理で「全棚番」を表す値。棚番としては入力させない</summary>
+	private const string AllTana = "99999999";
 	private static readonly TimeSpan LookupTimeout = TimeSpan.FromSeconds(8);
 	private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(60);
 	/// <summary>行数が多いときもサーバの登録が終わるまで待つ</summary>
@@ -35,6 +43,8 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	private string _jan1 = string.Empty;
 	private string _jan2 = string.Empty;
 	private int _su;
+	private HhtCalc _calcInput;
+	private bool _pickOwnShop;
 
 	public event Action? Changed;
 
@@ -53,8 +63,45 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	public int DefaultTanka { get; private set; }
 	public int Cursor { get; private set; }
 	public bool ConfirmDelete { get; private set; }
+	public int MenuPage { get; private set; }
+	public HhtCalc Calc { get; private set; }
+	public int CalcValue { get; private set; }
+	public HhtConfirm? Confirm { get; private set; }
+	/// <summary>削除処理で棚番の入力を待っているか</summary>
+	public bool DeleteTana { get; private set; }
+
+	public IReadOnlyList<HhtMenuItem> MenuItems => HhtMenuItem.Pages[MenuPage];
+
+	/// <summary>情報参照・修正の対象。同じ区分で、顧客・伝票NO・棚番が今の見出しと同じ未送信データ</summary>
+	public IReadOnlyList<HhtStoredRecord> EditRows => [.. State.Records.Where(x => x.Record.Type0 == Type.Type && x.Record.DenNo == SlipKey)];
+	public HhtStoredRecord? EditRow => EditRows.ElementAtOrDefault(Cursor);
+
+	/// <summary>合計数量。売上・返品は日付、棚卸は棚番、ほかは伝票NOが同じ未送信データを数える</summary>
+	public int TotalSu => State.Records
+		.Where(x => x.Record.Type0 == Type.Type && (Type.Type is 1 or 2 ? x.Record.DenDay == ValueOf(HhtField.DenDay) : x.Record.DenNo == SlipKey))
+		.Sum(x => x.Record.Su);
+
+	/// <summary>同じ日付・店舗で未送信の客数の累計</summary>
+	public int TotalKyakusu => State.Records
+		.Where(x => x.Record.Type0 == HhtRecordRule.TypeKyakusu && x.Record.DenDay == ValueOf(HhtField.DenDay) && x.Record.Shop == ValueOf(HhtField.Shop))
+		.Sum(x => int.Parse(x.Record.DenNo, CultureInfo.InvariantCulture));
+
+	/// <summary>削除処理で選べる区分（未送信データがあるもの）と件数。Type=null は全部</summary>
+	public IReadOnlyList<(HhtTypeDef? Type, int Count)> DeleteItems => State.Records.Count == 0 ? [] : [
+		.. State.Records.GroupBy(x => x.Record.Type0).OrderBy(x => x.Key).Select(x => ((HhtTypeDef?)HhtTypeDef.All[x.Key - 1], x.Count())),
+		(null, State.Records.Count)];
+
+	public int CountOf(HhtTypeDef type) => State.Records.Count(x => x.Record.Type0 == type.Type);
+
+	/// <summary>顧客・伝票NO・棚番・客数。レイアウト上は同じ列（DenNo）を使う</summary>
+	private string SlipKey => FirstValue(HhtField.DenNo, HhtField.Customer, HhtField.Tana, HhtField.Kyakusu);
 
 	public HhtFieldDef CurrentField => Type.Fields[FieldIndex];
+	/// <summary>検索画面で選んでいる項目</summary>
+	public HhtFieldDef PickField => _pickOwnShop ? HhtTypeDef.OwnShop : CurrentField;
+	/// <summary>自店のコードと名称。未設定なら空</summary>
+	public string OwnShopText => State.OwnShop.Length == 0 ? string.Empty
+		: $"{State.OwnShop} {Masters.FirstOrDefault(x => x.Code == State.OwnShop && HhtTypeDef.OwnShop.Masters.Contains(x.Kubun))?.Name}".TrimEnd();
 	public string Jan => _jan2.Length > 0 ? $"{_jan1}/{_jan2}" : _jan1;
 	public int Su => _su;
 	public IEnumerable<HhtStoredRecord> SlipRecords => State.Records.Where(x => x.Record.Slip == _slip);
@@ -63,11 +110,12 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	public bool CanScan => Page switch {
 		HhtPage.Header => CurrentField.Scannable,
 		HhtPage.Detail => Stage is HhtStage.Jan1 or HhtStage.Jan2,
+		HhtPage.OwnShop => true,
 		_ => false,
 	};
 
 	public IReadOnlyList<HhtMasterItem> PickItems => Page != HhtPage.Pick ? [] :
-		[.. Masters.Where(x => CurrentField.Masters.Contains(x.Kubun)
+		[.. Masters.Where(x => PickField.Masters.Contains(x.Kubun)
 			&& (x.Code.Contains(Buffer, StringComparison.OrdinalIgnoreCase) || x.Name.Contains(Buffer, StringComparison.OrdinalIgnoreCase)))];
 
 	#region 入力の受付
@@ -83,7 +131,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	public Task SelectAsync(int index) => EnqueueAsync(() => {
 		switch (Page) {
 			case HhtPage.Menu:
-				BeginSlip(HhtTypeDef.All[index], keepHeader: false);
+				SelectMenu(MenuItems[index]);
 				break;
 			case HhtPage.Header:
 				MoveField(index);
@@ -95,6 +143,9 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				Cursor = index;
 				ConfirmDelete = false;
 				break;
+			case HhtPage.Delete when !DeleteTana:
+				Cursor = index;
+				return HandleKeyAsync(HhtKey.Enter, '\0');
 		}
 		return Task.CompletedTask;
 	});
@@ -160,11 +211,17 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	private Task HandleKeyAsync(HhtKey key, char value) => Page switch {
 		HhtPage.Menu => Sync(() => OnMenuKey(key, value)),
 		HhtPage.Header => OnHeaderKeyAsync(key, value),
+		HhtPage.PriceCalc => Sync(() => OnPriceCalcKey(key, value)),
 		HhtPage.Detail => OnDetailKeyAsync(key, value),
-		HhtPage.Pick => Sync(() => OnPickKey(key, value)),
+		HhtPage.Refer => Sync(() => OnReferKey(key)),
+		HhtPage.Edit => OnEditKeyAsync(key, value),
+		HhtPage.Delete => Sync(() => OnDeleteKey(key, value)),
+		HhtPage.Confirm => OnConfirmKeyAsync(key),
+		HhtPage.Pick => OnPickKeyAsync(key, value),
 		HhtPage.List => OnListKeyAsync(key),
 		HhtPage.Send => OnSendKeyAsync(key),
 		HhtPage.Settings => OnSettingsKeyAsync(key, value),
+		HhtPage.OwnShop => OnOwnShopKeyAsync(key, value),
 		_ => Task.CompletedTask,
 	};
 
@@ -178,6 +235,10 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		var maxLength = Page switch {
 			HhtPage.Header => CurrentField.MaxLength,
 			HhtPage.Detail => Stage switch { HhtStage.Su => 5, HhtStage.Tanka => 7, _ => 13 },
+			HhtPage.PriceCalc => _calcInput == HhtCalc.Off ? 2 : 7,
+			HhtPage.Edit => 5,
+			HhtPage.OwnShop => HhtTypeDef.OwnShop.MaxLength,
+			HhtPage.Delete => 8,
 			_ => 20,
 		};
 		// 桁あふれを切り捨てると、数量欄へ流れ込んだバーコードの先頭が数量になってしまう。確定時に全体を捨てる
@@ -216,6 +277,25 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		ConfirmDelete = false;
 		ClearBuffer();
 		Info(message);
+	}
+
+	private void Ask(string title, string[] lines, HhtPage returnTo, Func<Task> execute) {
+		Go(HhtPage.Confirm, "OK:ENT　中止:F3");
+		Confirm = new HhtConfirm(title, lines, execute, returnTo);
+	}
+
+	private async Task OnConfirmKeyAsync(HhtKey key) {
+		if (Confirm is not { } confirm) return;
+		if (key is HhtKey.F3 or HhtKey.F4 or HhtKey.Escape) {
+			Confirm = null;
+			Go(confirm.Return, "中止しました");
+		}
+		else if (key == HhtKey.Enter) {
+			// 実行中の失敗表示や再ログインの戻り先が確認画面にならないよう、先に画面を戻す
+			Confirm = null;
+			Go(confirm.Return);
+			await confirm.Execute();
+		}
 	}
 
 	#endregion
@@ -290,7 +370,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	}
 
 	private async Task OnSettingsKeyAsync(HhtKey key, char value) {
-		if (key == HhtKey.Escape) {
+		if (key is HhtKey.Escape or HhtKey.F4) {
 			Go(HhtPage.Menu);
 			return;
 		}
@@ -301,21 +381,71 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				Info(State.TwoStage ? "2段バーコードを読みます" : "1段バーコードを読みます");
 				break;
 			case '2':
-				try {
-					await LoadMastersAsync();
-					Info($"マスタを{Masters.Count}件取得しました");
-				}
-				catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated) {
-					RequireLogin();
-				}
-				catch (RpcException) {
-					Fail("マスタを取得できません");
-				}
+				await ReceiveMastersAsync();
 				break;
 			case '3':
 				_token = string.Empty;
 				Go(HhtPage.Login, "ログアウトしました");
 				break;
+			case '4':
+				State.AllowMinus = !State.AllowMinus;
+				await SaveStateAsync();
+				Info(State.AllowMinus ? "マイナス数量を入力できます" : "マイナス数量を入力できません");
+				break;
+			case '5':
+				GoOwnShop();
+				break;
+		}
+	}
+
+	private void GoOwnShop() => Go(HhtPage.OwnShop, "自店コードを入力（BSで解除）");
+
+	/// <summary>自店コードの設定。伝票の見出しで店舗を変えても、ここで設定した値は変わらない</summary>
+	private async Task OnOwnShopKeyAsync(HhtKey key, char value) {
+		switch (key) {
+			case HhtKey.Char:
+				Append(value);
+				break;
+			case HhtKey.Back when Buffer.Length > 0:
+				Buffer = Buffer[..^1];
+				_overflow = false;
+				break;
+			case HhtKey.Back when State.OwnShop.Length > 0:
+				await SetOwnShopAsync(string.Empty);
+				break;
+			case HhtKey.F2:
+				_pickOwnShop = true;
+				Go(HhtPage.Pick, "コードか名称で絞り込み");
+				break;
+			case HhtKey.Enter:
+				if (TakeBuffer() is not string input) return;
+				if (input.Length == 0) Go(HhtPage.Settings);
+				else if (FindMaster(HhtTypeDef.OwnShop, input, out var error) is { } item) await SetOwnShopAsync(item.Code);
+				else Fail(error);
+				break;
+			case HhtKey.Escape or HhtKey.F4:
+				Go(HhtPage.Settings);
+				break;
+		}
+	}
+
+	private async Task SetOwnShopAsync(string code) {
+		var before = State.OwnShop;
+		State.OwnShop = code;
+		if (!await TrySaveAsync(() => State.OwnShop = before, "端末に保存できません。変更していません")) return;
+		Go(HhtPage.Settings, code.Length > 0 ? $"自店を {OwnShopText} に設定しました" : "自店の設定を解除しました");
+	}
+
+	private async Task ReceiveMastersAsync() {
+		try {
+			await LoadMastersAsync();
+			Info($"マスタを{Masters.Count}件受信しました");
+		}
+		catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated) {
+			RequireLogin();
+		}
+		catch (RpcException) {
+			Fail("マスタを受信できません");
 		}
 	}
 
@@ -333,10 +463,10 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				Cursor = Math.Max(0, Cursor - 1);
 				break;
 			case HhtKey.Down:
-				Cursor = Math.Min(HhtTypeDef.All.Count - 1, Cursor + 1);
+				Cursor = Math.Min(MenuItems.Count - 1, Cursor + 1);
 				break;
 			case HhtKey.Enter:
-				BeginSlip(HhtTypeDef.All[Cursor], keepHeader: false);
+				SelectMenu(MenuItems[Cursor]);
 				break;
 			case HhtKey.F1:
 				GoSend();
@@ -347,9 +477,58 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 			case HhtKey.F4:
 				Go(HhtPage.Settings, "番号を選択してください");
 				break;
-			case HhtKey.Char when HhtTypeDef.All.FirstOrDefault(x => x.Key == char.ToUpperInvariant(value)) is { } type:
-				BeginSlip(type, keepHeader: false);
+			case HhtKey.F5 or HhtKey.F6:
+				MenuPage = (MenuPage + 1) % HhtMenuItem.Pages.Count;
+				Cursor = 0;
 				break;
+			case HhtKey.Char when MenuItems.FirstOrDefault(x => x.Key == value) is { } item:
+				SelectMenu(item);
+				break;
+		}
+	}
+
+	private void SelectMenu(HhtMenuItem item) {
+		switch (item.Action) {
+			case HhtMenuAction.Send:
+				GoSend();
+				break;
+			case HhtMenuAction.Receive:
+				Ask("マスター受信", State.Records.Count > 0 ? ["未送信の登録データがあります。", "マスターを受信しますか？"] : ["マスターを受信しますか？"], HhtPage.Menu, ReceiveMastersAsync);
+				break;
+			case HhtMenuAction.Delete:
+				if (State.Records.Count > 0) Go(HhtPage.Delete, "削除する業務を選択してください");
+				else if (State.Sent.Count > 0) AskDeleteSent(() => Task.CompletedTask);
+				else Fail("登録データはありません");
+				break;
+			// 前回送信済みデータは、次の登録を始めるときに確認してから消す（それまでは強制再送信できる）
+			case HhtMenuAction.Input when State.Records.Count == 0 && State.Sent.Count > 0:
+				AskDeleteSent(() => Sync(() => BeginSlip(item.Type!, keepHeader: false)));
+				break;
+			case HhtMenuAction.Input:
+				BeginSlip(item.Type!, keepHeader: false);
+				break;
+		}
+	}
+
+	private void AskDeleteSent(Func<Task> next) =>
+		Ask("前回送信済みデータ", [$"{State.SentAt} 送信 {State.Sent.Count}件", "本部で取り込んだことを確認してください。", "削除しますか？"], HhtPage.Menu, async () => {
+			var sent = State.Sent;
+			State.Sent = [];
+			if (!await TrySaveAsync(() => State.Sent = sent, "端末に保存できません。削除していません")) return;
+			Info("前回送信済みデータを削除しました");
+			await next();
+		});
+
+	/// <summary>状態を保存する。失敗したら変更を戻して理由を表示する。</summary>
+	private async Task<bool> TrySaveAsync(Action rollback, string failure) {
+		try {
+			await SaveStateAsync();
+			return true;
+		}
+		catch (Exception) {
+			rollback();
+			Fail(failure);
+			return false;
 		}
 	}
 
@@ -361,9 +540,10 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		}
 		else {
 			_values.Clear();
+			(Calc, CalcValue) = (HhtCalc.None, 0);
 			_values[HhtField.DenDay] = DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
 			_values[HhtField.HanKubun] = "0";
-			foreach (var (field, code) in new[] { (HhtField.Tanto, State.LastTanto), (HhtField.Shop, State.LastShop) }) {
+			foreach (var (field, code) in new[] { (HhtField.Tanto, State.LastTanto), (HhtField.Shop, State.OwnShop.Length > 0 ? State.OwnShop : State.LastShop) }) {
 				var def = type.Fields.First(x => x.Id == field);
 				if (FindMaster(def, code, out _) is { } item) _values[field] = item.Code;
 			}
@@ -381,7 +561,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		if (field.Masters.Length > 0) return $"{value} {Masters.FirstOrDefault(x => x.Code == value && field.Masters.Contains(x.Kubun))?.Name}";
 		return field.Id switch {
 			HhtField.DenDay or HhtField.NouhinDay => $"{value[..4]}/{value[4..6]}/{value[6..]}",
-			HhtField.HanKubun => $"{value} {Type.KubunNames[value[0] - '0']}",
+			HhtField.HanKubun => $"{value[0] - '0' + Type.KubunBase} {Type.KubunNames[value[0] - '0']}",
 			HhtField.Rate => (int.Parse(value, CultureInfo.InvariantCulture) / 10m).ToString("0.0", CultureInfo.InvariantCulture),
 			_ => value,
 		};
@@ -391,8 +571,9 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		FieldIndex = Math.Clamp(index, 0, Type.Fields.Length - 1);
 		ClearBuffer();
 		Info(CurrentField.Id switch {
-			HhtField.HanKubun => string.Join(" ", Type.KubunNames.Select((name, i) => $"{i}:{name}")),
-			HhtField.DenDay or HhtField.NouhinDay => $"{CurrentField.Label}を年月日8桁で入力",
+			HhtField.HanKubun => string.Join(" ", Type.KubunNames.Select((name, i) => $"{i + Type.KubunBase}:{name}")),
+			HhtField.DenDay or HhtField.NouhinDay => $"{CurrentField.Label}を入力（YYMMDD または YYYYMMDD）",
+			HhtField.Kyakusu => $"客数を入力［累計 {TotalKyakusu:N0}］",
 			HhtField.Rate => "掛率を入力（例 65.0）",
 			_ => $"{CurrentField.Label}を入力{(CurrentField.Required ? "" : "（省略可）")}",
 		});
@@ -418,6 +599,10 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				break;
 			case HhtKey.F2 when CurrentField.Masters.Length > 0:
 				Go(HhtPage.Pick, "コードか名称で絞り込み");
+				break;
+			case HhtKey.F3 when Type.HasPriceCalc:
+				_calcInput = HhtCalc.None;
+				Go(HhtPage.PriceCalc, "売価計算の方法を選択してください");
 				break;
 			case HhtKey.Escape when Buffer.Length > 0:
 				ClearBuffer();
@@ -455,12 +640,17 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 			Fail("移動元と移動先が同じです");
 			return;
 		}
+		if (NouhinDayError() is string dayError) {
+			MoveField(Array.FindIndex(Type.Fields, x => x.Id == HhtField.NouhinDay));
+			Fail(dayError);
+			return;
+		}
 		State.LastTanto = ValueOf(HhtField.Tanto);
 		State.LastShop = ValueOf(HhtField.Shop);
 		if (Type.Type == HhtRecordRule.TypeKyakusu) {
 			_jan1 = _jan2 = string.Empty;
 			if (await RegisterAsync(1, 0, $"客数 {int.Parse(ValueOf(HhtField.Kyakusu), CultureInfo.InvariantCulture)}人")) {
-				var message = Message;
+				var message = $"{Message}　累計 {TotalKyakusu:N0}人";
 				Go(HhtPage.Menu, message);
 			}
 			return;
@@ -469,6 +659,9 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		ResetDetail();
 		Info("バーコードを読んでください");
 	}
+
+	private string? NouhinDayError() =>
+		ValueOf(HhtField.NouhinDay) is { Length: > 0 } day && string.CompareOrdinal(day, ValueOf(HhtField.DenDay)) < 0 ? "納品日が発注日より前です" : null;
 
 	/// <returns>誤りの内容。設定できたら null</returns>
 	private string? SetField(HhtFieldDef field, string input) {
@@ -479,10 +672,13 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		}
 		switch (field.Id) {
 			case HhtField.DenDay or HhtField.NouhinDay:
+				if (input.Length == 6) input = $"20{input}";
 				if (!HhtRecordRule.IsYmd(input)) return "日付が不正です";
 				break;
 			case HhtField.HanKubun:
-				if (input[0] - '0' >= Type.KubunNames.Length) return "区分が不正です";
+				var kubun = input[0] - '0' - Type.KubunBase;
+				if (kubun < 0 || kubun >= Type.KubunNames.Length) return "区分が不正です";
+				input = kubun.ToString(CultureInfo.InvariantCulture);
 				break;
 			case HhtField.Rate:
 				if (!decimal.TryParse(input, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var rate)
@@ -493,6 +689,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				if (!input.All(char.IsAsciiDigit)) return $"{field.Label}は数字で入力してください";
 				if (field.Id == HhtField.Kyakusu && input.Trim('0').Length == 0) return "客数を入力してください";
 				input = input.PadLeft(8, '0');
+				if (field.Id == HhtField.Tana && input == AllTana) return $"棚番 {AllTana} は使えません";
 				break;
 		}
 		_values[field.Id] = input;
@@ -511,7 +708,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		return codes.Count == 1 ? codes[0] : null;
 	}
 
-	private void OnPickKey(HhtKey key, char value) {
+	private async Task OnPickKeyAsync(HhtKey key, char value) {
 		switch (key) {
 			case HhtKey.Char:
 				Append(value);
@@ -528,9 +725,18 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				Cursor = Math.Min(Math.Max(0, PickItems.Count - 1), Cursor + 1);
 				break;
 			case HhtKey.Enter when PickItems.ElementAtOrDefault(Cursor) is { } item:
+				if (_pickOwnShop) {
+					_pickOwnShop = false;
+					await SetOwnShopAsync(item.Code);
+					break;
+				}
 				_values[CurrentField.Id] = item.Code;
 				Go(HhtPage.Header);
 				MoveField(FieldIndex + 1);
+				break;
+			case HhtKey.Escape or HhtKey.F4 when _pickOwnShop:
+				_pickOwnShop = false;
+				GoOwnShop();
 				break;
 			case HhtKey.Escape or HhtKey.F4:
 				Go(HhtPage.Header);
@@ -538,6 +744,59 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				break;
 		}
 	}
+
+	/// <summary>売価計算の方法（1:なし 2:値引 3:均一）と、値引率または均一価格を受け付ける</summary>
+	private void OnPriceCalcKey(HhtKey key, char value) {
+		switch (key) {
+			case HhtKey.Char when _calcInput == HhtCalc.None && value is >= '1' and <= '3':
+				if (value == '1') {
+					(Calc, CalcValue) = (HhtCalc.None, 0);
+					ReturnToHeader();
+					break;
+				}
+				_calcInput = value == '2' ? HhtCalc.Off : HhtCalc.Uniform;
+				Info(_calcInput == HhtCalc.Off ? "値引率（%）を入力してください" : "均一価格を入力してください");
+				break;
+			case HhtKey.Char when _calcInput != HhtCalc.None && char.IsAsciiDigit(value):
+				Append(value);
+				break;
+			case HhtKey.Back when Buffer.Length > 0:
+				Buffer = Buffer[..^1];
+				_overflow = false;
+				break;
+			case HhtKey.Enter when _calcInput != HhtCalc.None:
+				if (TakeBuffer() is not string input) return;
+				if (!int.TryParse(input, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number == 0) {
+					Fail(_calcInput == HhtCalc.Off ? "値引率は1～99で入力してください" : "均一価格を入力してください");
+					return;
+				}
+				(Calc, CalcValue) = (_calcInput, number);
+				ReturnToHeader();
+				break;
+			case HhtKey.Escape or HhtKey.F3 or HhtKey.F4:
+				ReturnToHeader();
+				break;
+		}
+	}
+
+	private void ReturnToHeader() {
+		Go(HhtPage.Header);
+		MoveField(FieldIndex);
+	}
+
+	public HhtCalc CalcInput => _calcInput;
+
+	public string CalcText => Calc switch {
+		HhtCalc.Off => $"{CalcValue}%OFF",
+		HhtCalc.Uniform => $"均一 {CalcValue:N0}",
+		_ => "なし",
+	};
+
+	private int ApplyCalc(int price) => Calc switch {
+		HhtCalc.Off => (int)Math.Round(price * (100 - CalcValue) / 100m, MidpointRounding.AwayFromZero),
+		HhtCalc.Uniform => CalcValue,
+		_ => price,
+	};
 
 	#endregion
 
@@ -554,8 +813,8 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 
 	private async Task OnDetailKeyAsync(HhtKey key, char value) {
 		switch (key) {
-			case HhtKey.Char when Stage == HhtStage.Su && value == '-':
-				Buffer = Buffer.StartsWith('-') ? Buffer[1..] : "-" + Buffer;
+			case HhtKey.Char when Stage == HhtStage.Su && value is '-' or '.':
+				ToggleSign();
 				break;
 			case HhtKey.Char when Stage is HhtStage.Jan1 or HhtStage.Jan2 || char.IsAsciiDigit(value):
 				Append(value);
@@ -573,11 +832,24 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				await SaveStateAsync();
 				Info(State.Continuous ? "連続: 読取りだけで数量1を登録" : "連続を解除しました");
 				break;
-			case HhtKey.F2:
-				ResetDetail();
-				GoList();
+			case HhtKey.F2 when Stage == HhtStage.Su:
+				// 売価登録。上代をそのまま使う区分でも、この明細だけ売価を入力できる
+				if (TakeBuffer() is string su && TrySetSu(su)) GoTanka();
 				break;
-			case HhtKey.F3:
+			case HhtKey.F2 or HhtKey.F3 when Stage != HhtStage.Jan1:
+				Fail("入力中の明細を確定するか、ESCで取り消してください");
+				break;
+			case HhtKey.F2 or HhtKey.F3:
+				var rows = EditRows.Count;
+				if (rows == 0) {
+					ClearBuffer();
+					Fail($"同じ{(Type.Type is 1 or 2 ? "顧客" : Type.TotalKeyName)}の登録データはありません");
+					break;
+				}
+				Go(key == HhtKey.F2 ? HhtPage.Refer : HhtPage.Edit, key == HhtKey.F2 ? "▲▼で前後の明細" : EditGuide);
+				Cursor = rows - 1;
+				break;
+			case HhtKey.F5:
 				BeginSlip(Type, keepHeader: true);
 				break;
 			case HhtKey.F4:
@@ -626,17 +898,9 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				await LookupAsync();
 				break;
 			case HhtStage.Su:
-				_su = 1;
-				if (input.Length > 0 && (!int.TryParse(input, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _su) || _su == 0)) {
-					Fail("数量を入力してください");
-					return;
-				}
-				if (Type.Price == HhtPrice.JodaiFixed) {
-					await RegisterDetailAsync(DefaultTanka);
-					return;
-				}
-				Stage = HhtStage.Tanka;
-				Info(DefaultTanka > 0 ? "単価を確認してください" : "単価を入力してください");
+				if (!TrySetSu(input)) return;
+				if (Type.Price == HhtPrice.JodaiFixed) await RegisterDetailAsync(DefaultTanka);
+				else GoTanka();
 				break;
 			case HhtStage.Tanka:
 				if (input.Length == 0 && DefaultTanka == 0) {
@@ -644,6 +908,113 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 					return;
 				}
 				await RegisterDetailAsync(input.Length == 0 ? DefaultTanka : int.Parse(input, CultureInfo.InvariantCulture));
+				break;
+		}
+	}
+
+	private void GoTanka() {
+		Stage = HhtStage.Tanka;
+		Info(DefaultTanka > 0 ? "単価を確認してください" : "単価を入力してください");
+	}
+
+	private bool TrySetSu(string input) {
+		if (!TryParseSu(input.Length == 0 ? "1" : input, out var su)) return false;
+		_su = su;
+		return true;
+	}
+
+	private bool TryParseSu(string input, out int su) {
+		if (int.TryParse(input, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out su) && su != 0) return true;
+		Fail("数量を入力してください");
+		return false;
+	}
+
+	/// <summary>数量の符号を切り替える（仕様書の「・」キー。「-」も同じ）</summary>
+	private void ToggleSign() {
+		if (Buffer.StartsWith('-')) Buffer = Buffer[1..];
+		else if (State.AllowMinus) Buffer = "-" + Buffer;
+		else Fail("マイナス数量は入力できない設定です");
+	}
+
+	private void ReturnToDetail() {
+		Go(HhtPage.Detail);
+		ResetDetail();
+		Info("バーコードを読んでください");
+	}
+
+	private void MoveEditRow(int step) {
+		Cursor = Math.Clamp(Cursor + step, 0, Math.Max(0, EditRows.Count - 1));
+		ClearBuffer();
+	}
+
+	/// <summary>情報参照（表示だけ）</summary>
+	private void OnReferKey(HhtKey key) {
+		if (key == HhtKey.Up) MoveEditRow(-1);
+		else if (key == HhtKey.Down) MoveEditRow(1);
+		else if (key is HhtKey.Enter or HhtKey.Escape or HhtKey.F2 or HhtKey.F4) ReturnToDetail();
+	}
+
+	private const string EditGuide = "▲▼で選択　数量を入力してENT　F1:削除";
+
+	/// <summary>修正／削除。変えられるのは符号と数量だけ</summary>
+	private async Task OnEditKeyAsync(HhtKey key, char value) {
+		if (EditRow is not { } row) {
+			ReturnToDetail();
+			return;
+		}
+		if (ConfirmDelete) {
+			ConfirmDelete = false;
+			if (key != HhtKey.Enter) {
+				Info("削除をやめました");
+				return;
+			}
+			var index = State.Records.IndexOf(row);
+			State.Records.RemoveAt(index);
+			if (!await TrySaveAsync(() => State.Records.Insert(index, row), "端末に保存できません。削除していません")) return;
+			if (EditRows.Count == 0) ReturnToDetail();
+			else MoveEditRow(0);
+			Info("削除しました");
+			return;
+		}
+		switch (key) {
+			case HhtKey.Up:
+				MoveEditRow(-1);
+				Info(EditGuide);
+				break;
+			case HhtKey.Down:
+				MoveEditRow(1);
+				Info(EditGuide);
+				break;
+			case HhtKey.Escape when Buffer.Length > 0:
+				ClearBuffer();
+				break;
+			case HhtKey.Escape or HhtKey.F3 or HhtKey.F4:
+				ReturnToDetail();
+				break;
+			case HhtKey.Back when Buffer.Length > 0:
+				Buffer = Buffer[..^1];
+				_overflow = false;
+				break;
+			case HhtKey.Char or HhtKey.F1 when row.SendTried:
+				Fail("送信結果が未確定のため変更できません。再送してください");
+				break;
+			case HhtKey.Char when value is '-' or '.':
+				if (Buffer.Length == 0) Buffer = row.Record.Su.ToString(CultureInfo.InvariantCulture);
+				ToggleSign();
+				break;
+			case HhtKey.Char when char.IsAsciiDigit(value):
+				Append(value);
+				break;
+			case HhtKey.F1:
+				ClearBuffer();
+				ConfirmDelete = true;
+				Info("削除しますか？ ENT:はい ESC:いいえ");
+				break;
+			case HhtKey.Enter:
+				if (TakeBuffer() is not { Length: > 0 } input || !TryParseSu(input, out var su)) return;
+				var before = row.Record.Su;
+				row.Record.Su = su;
+				if (await TrySaveAsync(() => row.Record.Su = before, "端末に保存できません。変更していません")) Info($"数量を {before} から {su} に変更しました");
 				break;
 		}
 	}
@@ -669,6 +1040,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 			catch (RpcException) {
 				Item = new HhtItemReply();
 				Stage = HhtStage.Su;
+				DefaultTanka = Type.HasPriceCalc && Calc == HhtCalc.Uniform ? CalcValue : 0;
 				Fail("未照合（サーバに接続できません）。数量を入力");
 				return;
 			}
@@ -685,6 +1057,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 			HhtPrice.Manual => 0,
 			HhtPrice.JodaiRate when ValueOf(HhtField.Rate) is { Length: > 0 } rate =>
 				(int)Math.Round(item.UnitPrice * int.Parse(rate, CultureInfo.InvariantCulture) / 1000m, MidpointRounding.AwayFromZero),
+			HhtPrice.Jodai => ApplyCalc(item.UnitPrice),
 			_ => item.UnitPrice,
 		};
 		// 単価0の売上を黙って登録しないよう、上代が引けない商品は連続でも確認へ回す
@@ -720,7 +1093,7 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 			Shop = ValueOf(HhtField.Shop),
 			Tanto = ValueOf(HhtField.Tanto),
 			HanKubun = Type.KubunNames.Length == 0 ? 9 : ValueOf(HhtField.HanKubun)[0] - '0',
-			DenNo = FirstValue(HhtField.DenNo, HhtField.Customer, HhtField.Tana, HhtField.Kyakusu),
+			DenNo = SlipKey,
 			Jan1 = _jan1,
 			Jan2 = _jan2,
 			Su = su,
@@ -803,7 +1176,69 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		}
 	}
 
-	private void GoSend() => Go(HhtPage.Send, State.Records.Count == 0 ? "未送信データはありません" : "ENTで送信します");
+	private void OnDeleteKey(HhtKey key, char value) {
+		switch (key) {
+			case HhtKey.Escape or HhtKey.F3 or HhtKey.F4:
+				DeleteTana = false;
+				Go(HhtPage.Menu);
+				break;
+			case HhtKey.Char when DeleteTana && char.IsAsciiDigit(value):
+				Append(value);
+				break;
+			case HhtKey.Back when DeleteTana && Buffer.Length > 0:
+				Buffer = Buffer[..^1];
+				_overflow = false;
+				break;
+			case HhtKey.Enter when DeleteTana:
+				if (TakeBuffer() is not string input) return;
+				if (input.Length == 0) {
+					Fail($"棚番を入力してください（{AllTana}で全件）");
+					return;
+				}
+				var tana = input.PadLeft(8, '0');
+				// 棚番を省略した行は空白で持つ。0 を入力すると、その行を選べる
+				AskDelete($"棚卸削除　棚番 {(tana == AllTana ? "全件" : tana)}",
+					x => x.Record.Type0 == 7 && (tana == AllTana || x.Record.DenNo.PadLeft(8, '0') == tana));
+				break;
+			case HhtKey.Up when !DeleteTana:
+				Cursor = Math.Max(0, Cursor - 1);
+				break;
+			case HhtKey.Down when !DeleteTana:
+				Cursor = Math.Min(DeleteItems.Count - 1, Cursor + 1);
+				break;
+			case HhtKey.Enter:
+				if (DeleteItems[Cursor].Type is not { } type) {
+					AskDelete("全業務の削除", _ => true);
+				}
+				else if (type.Type == 7) {
+					DeleteTana = true;
+					Info($"棚番を入力してください（{AllTana}で全件）");
+				}
+				else {
+					AskDelete($"{type.Name}削除", x => x.Record.Type0 == type.Type);
+				}
+				break;
+		}
+	}
+
+	private void AskDelete(string title, Func<HhtStoredRecord, bool> match) {
+		var matched = State.Records.Where(match).ToList();
+		var targets = matched.Where(x => !x.SendTried).ToHashSet();
+		if (targets.Count == 0) {
+			Fail(matched.Count == 0 ? "該当する登録データはありません" : "送信結果が未確定のため削除できません。再送してください");
+			return;
+		}
+		DeleteTana = false;
+		string[] kept = matched.Count > targets.Count ? [$"送信結果が未確定の{matched.Count - targets.Count}件は残します。"] : [];
+		Ask(title, [$"{targets.Count}件を削除します。", .. kept, "削除を行いますか？"], HhtPage.Menu, async () => {
+			var before = State.Records;
+			State.Records = [.. before.Where(x => !targets.Contains(x))];
+			if (await TrySaveAsync(() => State.Records = before, "端末に保存できません。削除していません")) Info($"{targets.Count}件を削除しました");
+		});
+	}
+
+	private void GoSend() => Go(HhtPage.Send, State.Records.Count > 0 ? "ENTで送信します"
+		: State.Sent.Count > 0 ? "ENTで前回送信済みデータを強制再送信します" : "未送信データはありません");
 
 	private async Task OnSendKeyAsync(HhtKey key) {
 		if (key is HhtKey.Escape or HhtKey.F4) Go(HhtPage.Menu);
@@ -813,7 +1248,8 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 	private async Task SendAsync() {
 		var targets = State.Records.ToList();
 		if (targets.Count == 0) {
-			Fail("未送信データはありません");
+			if (State.Sent.Count > 0) await ResendAsync();
+			else Fail("未送信データはありません");
 			return;
 		}
 		// 送信前に「結果未確定」を保存する。応答前に画面が閉じられても、送った行を訂正させない
@@ -849,8 +1285,9 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 		switch (reply.Result) {
 			case HhtSendResult.Ok:
 				State.Records.RemoveAll(targets.Contains);
+				(State.Sent, State.SentAt, State.SentHhtNo) = (targets, DateTime.Now.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture), State.HhtNo);
 				await SaveStateAsync();
-				Info($"送信完了 {targets.Count}件{(reply.AlreadyReceived > 0 ? $"（うち受信済み{reply.AlreadyReceived}件）" : "")}");
+				Go(HhtPage.Menu, $"送信完了 {targets.Count}件{AlreadyText(reply)}");
 				break;
 			case HhtSendResult.SerialConflict:
 				newlyTried.ForEach(x => x.SendTried = false);
@@ -864,6 +1301,33 @@ public sealed class HhtTerminal(IHhtTerminalService service, IHhtStorage storage
 				Fail(reply.Message);
 				break;
 		}
+	}
+
+	private static string AlreadyText(HhtSendReply reply) => reply.AlreadyReceived > 0 ? $"（うち受信済み{reply.AlreadyReceived}件）" : "";
+
+	/// <summary>
+	/// 前回送信済みデータの強制再送信。サーバに残っている行は受信済みとして扱われ、二重に登録されない。
+	/// 採番し直すと別の行として登録されてしまうので、番号が重なったときは再送信しない。
+	/// </summary>
+	private async Task ResendAsync() {
+		HhtSendReply reply;
+		try {
+			reply = await service.SendRecordsAsync(new HhtSendRequest {
+				HhtNo = State.SentHhtNo,
+				TerminalId = State.TerminalId,
+				Records = [.. State.Sent.Select(x => x.Record)],
+			}, Options(SendTimeout));
+		}
+		catch (RpcException ex) when (ex.StatusCode == StatusCode.Unauthenticated) {
+			RequireLogin();
+			return;
+		}
+		catch (RpcException) {
+			Fail("送信結果を確認できません。もう一度送信してください（二重登録にはなりません）");
+			return;
+		}
+		if (reply.Result == HhtSendResult.Ok) Go(HhtPage.Menu, $"強制再送信完了 {State.Sent.Count}件{AlreadyText(reply)}");
+		else Fail($"{reply.Message}。再送信していません");
 	}
 
 	/// <summary>

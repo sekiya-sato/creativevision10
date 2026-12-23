@@ -18,7 +18,7 @@ export function acquireLock() {
 // ---- キーボード（スキャナ接続を含む） ----
 const specialKeys = {
 	Enter: 'Enter', Backspace: 'Back', Escape: 'Escape', ArrowUp: 'Up', ArrowDown: 'Down',
-	F1: 'F1', F2: 'F2', F3: 'F3', F4: 'F4',
+	F1: 'F1', F2: 'F2', F3: 'F3', F4: 'F4', F5: 'F5', F6: 'F6',
 };
 
 export function listenKeys(target) {

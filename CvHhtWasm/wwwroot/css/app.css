@@ -27,6 +27,8 @@ button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color:
 @keyframes blink { 50% { opacity: 0; } }
 
 .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.menu.single { grid-template-columns: 1fr; }
+.page { display: flex; justify-content: space-between; gap: 8px; margin: 6px 2px 0; font-size: 13px; }
 .item { padding: 9px 8px; border: 1px solid #bbb; background: #fff; color: inherit; text-align: left; border-radius: 3px; }
 .item.active { background: #1e5aa8; color: #fff; }
 .line { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; width: 100%; padding: 7px 6px; border: 0; border-bottom: 1px solid #ddd; background: none; color: inherit; text-align: left; }
@@ -34,6 +36,8 @@ button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color:
 .line > span:last-child { text-align: right; }
 .line.active { background: #1e5aa8; color: #fff; }
 .totals { display: flex; justify-content: space-between; padding: 5px 6px; background: #cfc; }
+.totals + .totals { margin-top: 2px; }
+.row.gap { margin-top: 6px; }
 .num { text-align: right; }
 .big { font-size: 26px; font-weight: bold; text-align: center; margin: 24px 0 8px; }
 .note { padding: 0 8px; line-height: 1.5; }
@@ -46,11 +50,13 @@ button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color:
 
 /* キーパッド */
 .fkeys, .pad { display: grid; gap: 6px; }
-.fkeys { grid-template-columns: repeat(4, 1fr); }
+.fkeys { grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .pad { grid-template-columns: repeat(5, 1fr); }
 .key { height: 46px; padding: 0; border: 0; border-radius: 8px; background: #e6e9ec; color: #111; font-size: 19px; box-shadow: 0 3px 0 #1d2125; }
 .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d2125; }
-.fkeys .key { height: 40px; font-size: 13px; background: #c9d6e4; }
+.fkeys .key { height: 40px; font-size: 12px; line-height: 1.25; white-space: nowrap; background: #c9d6e4; }
+.fkeys .key small { display: block; font-size: 10px; }
+.fkeys .key:disabled { background: #8a8f95; color: #d5d8db; }
 .key.scan { grid-column: span 5; background: #ffb300; font-weight: bold; }
 .key.scan:disabled { background: #8a8f95; color: #d5d8db; }
 .key.enter { background: #2e7d32; color: #fff; font-size: 15px; }
@@ -68,6 +74,12 @@ button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color:
 @media (max-width: 480px) {
 	#app { align-items: stretch; }
 	.device { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; padding: max(6px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom)); }
+}
+/* ブラウザのバーが出た iPhone 15 以降・Android（高さ 650～700px 前後）で、明細の合計まで収める */
+@media (max-height: 740px) {
+	div.row > span:first-child, div.row > span:last-child { padding: 1px 6px; } /* 見出しの行（button）はタップするので詰めない */
+	.totals { padding: 1px 6px; }
+	.message { min-height: 36px; padding: 4px 8px; }
 }
 @media (max-height: 640px) {
 	.key { height: 38px; }

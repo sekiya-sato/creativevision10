@@ -71,8 +71,8 @@ public class HhtTerminalTests {
 	private async Task<HhtTerminal> StartSaleAsync() {
 		var t = await StartAsync();
 		await t.PressAsync(HhtKey.Char, '1');
-		await TypeAsync(t, "12");
 		await TypeAsync(t, "1");
+		await TypeAsync(t, "12");
 		await TypeAsync(t, "");
 		await TypeAsync(t, "");
 		Assert.AreEqual(HhtPage.Detail, t.Page, t.Message);
@@ -83,6 +83,28 @@ public class HhtTerminalTests {
 		await t.ScanAsync(Jan);
 		await TypeAsync(t, su);
 		await TypeAsync(t, tanka);
+	}
+
+	private static async Task MenuAsync(HhtTerminal t, char key, int page = 1) {
+		for (var i = 0; t.Page != HhtPage.Menu && i < 5; i++) await t.PressAsync(HhtKey.F4);
+		Assert.AreEqual(HhtPage.Menu, t.Page, t.Message);
+		if (t.MenuPage != page - 1) await t.PressAsync(HhtKey.F6);
+		await t.PressAsync(HhtKey.Char, key);
+	}
+
+	/// <summary>見出しを順に埋めて明細（客数はメニュー）まで進む</summary>
+	private static async Task FillHeaderAsync(HhtTerminal t, string denNo = "") {
+		for (var i = 0; t.Page == HhtPage.Header && i < 10; i++) {
+			await TypeAsync(t, t.CurrentField.Id switch {
+				HhtField.Tanto => "12",
+				HhtField.Shop => "0001",
+				HhtField.Kyakusu => "5",
+				HhtField.ToriSaki => t.CurrentField.Masters[0] switch { "SOK" => "0002", "SIR" => "501", _ => "9001" },
+				HhtField.DenNo or HhtField.Tana => denNo,
+				_ => "",
+			});
+			Assert.IsFalse(t.IsError, $"{t.Type.Name}: {t.Message}");
+		}
 	}
 
 	private static async Task SendAsync(HhtTerminal t) {
@@ -217,6 +239,7 @@ public class HhtTerminalTests {
 		var t = await StartSaleAsync();
 		await AddAsync(t);
 		await SendAsync(t);
+		Assert.AreEqual(HhtPage.Menu, t.Page);
 		_service.LastSerial = 5; // 同じHTNOの別端末が後から送った
 		var again = await StartAsync();
 		Assert.AreEqual(42, again.State.NextSerial);
@@ -242,6 +265,7 @@ public class HhtTerminalTests {
 		var t = await StartSaleAsync();
 		await AddAsync(t);
 		await AddAsync(t, "5");
+		await t.PressAsync(HhtKey.F4);
 		await t.PressAsync(HhtKey.F2);
 		await t.PressAsync(HhtKey.F1);
 		await t.PressAsync(HhtKey.Escape);
@@ -250,19 +274,21 @@ public class HhtTerminalTests {
 		await t.PressAsync(HhtKey.Enter);
 		Assert.AreEqual(1, t.State.Records.Single().Record.Su);
 		await t.PressAsync(HhtKey.Escape);
-		Assert.AreEqual(HhtPage.Detail, t.Page);
+		Assert.AreEqual(HhtPage.Menu, t.Page);
 	}
 
 	[TestMethod]
 	public async Task 卸売_掛率から単価を求め前0付きで送る() {
 		var t = await StartAsync();
-		await t.PressAsync(HhtKey.Char, '9');
-		await TypeAsync(t, "12");
+		await MenuAsync(t, '1', page: 2);
 		await TypeAsync(t, "0002");
-		await TypeAsync(t, "1");
-		await TypeAsync(t, "123");
+		await TypeAsync(t, "12");
 		await TypeAsync(t, "9001");
 		await TypeAsync(t, "65.5");
+		await TypeAsync(t, "0");
+		Assert.IsTrue(t.IsError, "卸売の区分は 1:プロパー 2:セール");
+		await TypeAsync(t, "2");
+		await TypeAsync(t, "123");
 		await t.ScanAsync(Jan);
 		await TypeAsync(t, "");
 		await TypeAsync(t, "");
@@ -277,38 +303,43 @@ public class HhtTerminalTests {
 	[TestMethod]
 	public async Task 客数_明細なしで1行登録する() {
 		var t = await StartAsync();
-		await t.PressAsync(HhtKey.Char, 'C');
-		await TypeAsync(t, "12");
+		await MenuAsync(t, '6', page: 2);
 		await TypeAsync(t, "0001");
+		await TypeAsync(t, "12");
 		await TypeAsync(t, "0");
 		Assert.IsTrue(t.IsError);
 		await TypeAsync(t, "35");
 		var record = t.State.Records.Single().Record;
 		Assert.AreEqual((12, "00000035", 9, ""), (record.Type0, record.DenNo, record.HanKubun, record.Jan1));
 		Assert.AreEqual(HhtPage.Menu, t.Page);
+
+		await MenuAsync(t, '6', page: 2);
+		await TypeAsync(t, "5");
+		Assert.Contains("累計 40人", t.Message);
 	}
 
 	[TestMethod]
 	public async Task 移動_同じ倉庫とあいまいなコードを拒否する() {
 		var t = await StartAsync();
-		await t.PressAsync(HhtKey.Char, 'B');
-		await TypeAsync(t, "12");
+		await t.PressAsync(HhtKey.Char, '9');
 		await TypeAsync(t, "0003");
 		Assert.IsTrue(t.IsError);
 		Assert.Contains("複数", t.Message);
 		await TypeAsync(t, "03");
-		await TypeAsync(t, "");
-		await TypeAsync(t, "");
+		await TypeAsync(t, "12");
 		await TypeAsync(t, "03");
+		await TypeAsync(t, "");
 		await TypeAsync(t, "");
 		Assert.IsTrue(t.IsError);
 		Assert.AreEqual(HhtPage.Header, t.Page);
-		await t.PressAsync(HhtKey.Up);
+		await t.SelectAsync(3);
 		await TypeAsync(t, "003");
+		await TypeAsync(t, "");
 		await TypeAsync(t, "");
 		await t.ScanAsync(Jan);
 		await TypeAsync(t, "2");
 		Assert.AreEqual(("03", "003", 1990), (t.State.Records[0].Record.Shop, t.State.Records[0].Record.ToriSaki, t.State.Records[0].Record.Tanka));
+		Assert.AreEqual((11, 9), (t.State.Records[0].Record.Type0, t.State.Records[0].Record.HanKubun), "移動に買取・委託の区分は無い");
 	}
 
 	[TestMethod]
@@ -327,7 +358,7 @@ public class HhtTerminalTests {
 	public async Task 次伝票_見出しを引き継ぎ伝票を分ける() {
 		var t = await StartSaleAsync();
 		await AddAsync(t);
-		await t.PressAsync(HhtKey.F3);
+		await t.PressAsync(HhtKey.F5);
 		for (var i = 0; t.Page == HhtPage.Header && i < 10; i++) await TypeAsync(t, "");
 		await AddAsync(t);
 		Assert.AreNotEqual(t.State.Records[0].Record.Slip, t.State.Records[1].Record.Slip);
@@ -337,27 +368,282 @@ public class HhtTerminalTests {
 	[TestMethod]
 	public async Task 全12区分_登録した行は共通の検査に通る() {
 		var t = await StartAsync();
-		foreach (var type in HhtTypeDef.All) {
-			await t.PressAsync(HhtKey.Char, type.Key);
-			for (var i = 0; t.Page == HhtPage.Header && i < 10; i++) {
-				await TypeAsync(t, t.CurrentField.Id switch {
-					HhtField.Tanto => "12",
-					HhtField.Shop => "0001",
-					HhtField.Kyakusu => "5",
-					HhtField.ToriSaki => t.CurrentField.Masters[0] switch { "SOK" => "0002", "SIR" => "501", _ => "9001" },
-					_ => "",
-				});
-				Assert.IsFalse(t.IsError, $"{type.Name}: {t.Message}");
+		for (var page = 1; page <= HhtMenuItem.Pages.Count; page++) {
+			foreach (var (key, _, _, type) in HhtMenuItem.Pages[page - 1].Where(x => x.Type != null)) {
+				await MenuAsync(t, key, page);
+				Assert.AreEqual(type, t.Type);
+				await FillHeaderAsync(t);
+				if (type!.Type != HhtRecordRule.TypeKyakusu) {
+					await t.ScanAsync(Jan);
+					await TypeAsync(t, "1");
+					if (type.Price != HhtPrice.JodaiFixed) await TypeAsync(t, "100");
+				}
+				Assert.AreEqual(type.Type, t.State.Records[^1].Record.Type0, t.Message);
+				Assert.IsNull(HhtRecordRule.Validate(t.State.Records[^1].Record));
 			}
-			if (type.Type != HhtRecordRule.TypeKyakusu) {
-				await t.ScanAsync(Jan);
-				await TypeAsync(t, "1");
-				if (type.Price != HhtPrice.JodaiFixed) await TypeAsync(t, "100");
-			}
-			while (t.Page != HhtPage.Menu) await t.PressAsync(HhtKey.F4);
-			Assert.AreEqual(type.Type, t.State.Records[^1].Record.Type0, t.Message);
-			Assert.IsNull(HhtRecordRule.Validate(t.State.Records[^1].Record));
 		}
+		CollectionAssert.AreEquivalent(Enumerable.Range(1, 12).ToArray(), t.State.Records.Select(x => x.Record.Type0).ToArray());
 		Assert.HasCount(12, t.State.Records);
+	}
+
+	[TestMethod]
+	public async Task 入庫_区分は1から入力し送信値は0から() {
+		var t = await StartAsync();
+		await t.PressAsync(HhtKey.Char, '3');
+		await TypeAsync(t, "0001");
+		await TypeAsync(t, "12");
+		await TypeAsync(t, "0002");
+		await TypeAsync(t, "");
+		Assert.AreEqual(HhtField.HanKubun, t.CurrentField.Id);
+		Assert.AreEqual("1 買取", t.DisplayOf(t.CurrentField));
+		await TypeAsync(t, "2");
+		await TypeAsync(t, "");
+		await t.ScanAsync(Jan);
+		await TypeAsync(t, "");
+		Assert.AreEqual(1, t.State.Records.Single().Record.HanKubun, "委託=1");
+	}
+
+	[TestMethod]
+	public async Task 売価計算_値引と均一を単価の初期値にする() {
+		var t = await StartSaleAsync();
+		await t.PressAsync(HhtKey.Escape);
+		await t.PressAsync(HhtKey.F3);
+		await t.PressAsync(HhtKey.Char, '2');
+		await TypeAsync(t, "0");
+		Assert.IsTrue(t.IsError);
+		await TypeAsync(t, "30");
+		Assert.AreEqual("30%OFF", t.CalcText);
+		await TypeAsync(t, "");
+		await AddAsync(t);
+		Assert.AreEqual(1393, t.State.Records[^1].Record.Tanka);
+
+		// 次伝票では引き継ぎ、メニューから入り直すと「なし」に戻る
+		await t.PressAsync(HhtKey.F5);
+		Assert.AreEqual(HhtCalc.Off, t.Calc);
+		await t.PressAsync(HhtKey.F3);
+		await t.PressAsync(HhtKey.Char, '3');
+		await TypeAsync(t, "1000");
+		await FillHeaderAsync(t);
+		await AddAsync(t);
+		Assert.AreEqual(1000, t.State.Records[^1].Record.Tanka);
+		await MenuAsync(t, '1');
+		Assert.AreEqual(HhtCalc.None, t.Calc);
+	}
+
+	[TestMethod]
+	public async Task 売価登録_上代固定の区分でもF2で売価を入れられる() {
+		var t = await StartAsync();
+		await t.PressAsync(HhtKey.Char, '7');
+		await FillHeaderAsync(t, "12");
+		await t.ScanAsync(Jan);
+		await t.PressAsync(HhtKey.Char, '4');
+		await t.PressAsync(HhtKey.F2);
+		Assert.AreEqual(HhtStage.Tanka, t.Stage);
+		await TypeAsync(t, "1500");
+		Assert.AreEqual((4, 1500), (t.State.Records.Single().Record.Su, t.State.Records.Single().Record.Tanka));
+		await t.ScanAsync(Jan);
+		await TypeAsync(t, "");
+		Assert.AreEqual((1, 1990), (t.State.Records[^1].Record.Su, t.State.Records[^1].Record.Tanka));
+		Assert.AreEqual(5, t.TotalSu);
+	}
+
+	[TestMethod]
+	public async Task 修正削除_同じ棚番の行だけを対象に符号と数量を変える() {
+		var t = await StartAsync();
+		await t.PressAsync(HhtKey.Char, '7');
+		await FillHeaderAsync(t, "11");
+		await t.PressAsync(HhtKey.F3);
+		Assert.IsTrue(t.IsError, "登録が無い");
+		await AddTanaAsync("7");
+		await t.PressAsync(HhtKey.F5);
+		await TypeAsync(t, "12");
+		await AddTanaAsync("2");
+		await AddTanaAsync("3");
+
+		await t.PressAsync(HhtKey.F2);
+		Assert.AreEqual((HhtPage.Refer, 3), (t.Page, t.EditRow!.Record.Su));
+		await TypeAsync(t, "9");
+		Assert.AreEqual(HhtPage.Detail, t.Page);
+
+		await t.PressAsync(HhtKey.F3);
+		Assert.HasCount(2, t.EditRows);
+		await t.PressAsync(HhtKey.Char, '.');
+		await t.PressAsync(HhtKey.Enter);
+		await t.PressAsync(HhtKey.Up);
+		await TypeAsync(t, "8");
+		CollectionAssert.AreEqual(new[] { 7, 8, -3 }, t.State.Records.Select(x => x.Record.Su).ToArray());
+		Assert.AreEqual(5, t.TotalSu);
+
+		_storage.Full = true;
+		await TypeAsync(t, "6");
+		Assert.IsTrue(t.IsError);
+		Assert.AreEqual(8, t.EditRow!.Record.Su, "保存できなければ元の数量");
+		_storage.Full = false;
+
+		await t.PressAsync(HhtKey.F1);
+		await t.PressAsync(HhtKey.Enter);
+		CollectionAssert.AreEqual(new[] { 7, -3 }, t.State.Records.Select(x => x.Record.Su).ToArray());
+		t.EditRow!.SendTried = true;
+		await TypeAsync(t, "1");
+		Assert.AreEqual(-3, t.EditRow!.Record.Su, "送信結果が未確定の行は変えない");
+
+		async Task AddTanaAsync(string su) {
+			await t.ScanAsync(Jan);
+			await TypeAsync(t, su);
+		}
+	}
+
+	[TestMethod]
+	public async Task マイナス禁止の設定では_符号を付けられない() {
+		var t = await StartSaleAsync();
+		t.State.AllowMinus = false;
+		await t.ScanAsync(Jan);
+		await t.PressAsync(HhtKey.Char, '-');
+		Assert.IsTrue(t.IsError);
+		Assert.AreEqual(string.Empty, t.Buffer);
+	}
+
+	[TestMethod]
+	public async Task 日付6桁と_納品日と棚番の検査() {
+		var t = await StartAsync();
+		await t.PressAsync(HhtKey.Char, '8');
+		await t.SelectAsync(0);
+		await TypeAsync(t, "261223");
+		Assert.AreEqual("20261223", t.ValueOf(HhtField.DenDay));
+		await TypeAsync(t, "0001");
+		await TypeAsync(t, "12");
+		await TypeAsync(t, "501");
+		await TypeAsync(t, "261222");
+		await TypeAsync(t, "");
+		Assert.AreEqual((true, HhtField.NouhinDay), (t.IsError, t.CurrentField.Id));
+
+		await MenuAsync(t, '7');
+		await t.SelectAsync(3);
+		Assert.AreEqual(HhtField.Tana, t.CurrentField.Id);
+		await TypeAsync(t, "99999999");
+		Assert.IsTrue(t.IsError);
+	}
+
+	[TestMethod]
+	public async Task 削除処理_業務と棚番で選び_未確定の行は残す() {
+		var t = await StartAsync();
+		await MenuAsync(t, '8', page: 2);
+		Assert.AreEqual((HhtPage.Menu, true), (t.Page, t.IsError));
+		foreach (var tana in new[] { "1", "2" }) {
+			await MenuAsync(t, '7');
+			await FillHeaderAsync(t, tana);
+			await t.ScanAsync(Jan);
+			await TypeAsync(t, "");
+		}
+		await MenuAsync(t, '1');
+		await FillHeaderAsync(t);
+		await AddAsync(t);
+		await AddAsync(t);
+		t.State.Records[^1].SendTried = true;
+
+		await MenuAsync(t, '8', page: 2);
+		CollectionAssert.AreEqual(new[] { 2, 2, 4 }, t.DeleteItems.Select(x => x.Count).ToArray());
+		await t.SelectAsync(1);
+		await TypeAsync(t, "2");
+		await t.PressAsync(HhtKey.F3);
+		Assert.HasCount(4, t.State.Records, "中止");
+		await MenuAsync(t, '8', page: 2);
+		await t.SelectAsync(1);
+		await TypeAsync(t, "2");
+		await t.PressAsync(HhtKey.Enter);
+		Assert.HasCount(3, t.State.Records);
+		Assert.AreEqual("00000001", t.State.Records[0].Record.DenNo);
+
+		await MenuAsync(t, '8', page: 2);
+		await t.SelectAsync(2);
+		await t.PressAsync(HhtKey.Enter);
+		Assert.IsTrue(t.State.Records.Single().SendTried);
+	}
+
+	[TestMethod]
+	public async Task 強制再送信_同じ内容と番号で送り_次の登録前に確認して消す() {
+		var t = await StartSaleAsync();
+		await AddAsync(t);
+		await SendAsync(t);
+		Assert.HasCount(1, t.State.Sent);
+
+		// 再起動してHTNOを変えても、元のHTNOで再送信する
+		t = await StartAsync(login: false);
+		await t.LoginAsync("user", "pass", "8");
+		_service.OnSend = _ => new HhtSendReply { AlreadyReceived = 1 };
+		await SendAsync(t);
+		Assert.IsFalse(t.IsError, t.Message);
+		Assert.AreEqual(_service.Sent[0].Records[0], _service.Sent[1].Records[0]);
+		Assert.AreEqual((7, 7), (_service.Sent[0].HhtNo, _service.Sent[1].HhtNo));
+
+		// 番号が重なっても採番し直さない
+		_service.OnSend = _ => new HhtSendReply { Result = HhtSendResult.SerialConflict, ConflictSerials = [1], UsedSerials = [1] };
+		await SendAsync(t);
+		Assert.IsTrue(t.IsError);
+		Assert.AreEqual(1, t.State.Sent.Single().Record.Serial);
+
+		await MenuAsync(t, '1');
+		Assert.AreEqual(HhtPage.Confirm, t.Page);
+		await t.PressAsync(HhtKey.F3);
+		Assert.AreEqual((HhtPage.Menu, 1), (t.Page, t.State.Sent.Count));
+		await MenuAsync(t, '1');
+		await t.PressAsync(HhtKey.Enter);
+		Assert.AreEqual((HhtPage.Header, 0), (t.Page, t.State.Sent.Count));
+	}
+
+	[TestMethod]
+	public async Task マスター受信_確認してから取り直す() {
+		var t = await StartAsync();
+		await MenuAsync(t, '7', page: 2);
+		Assert.AreEqual(HhtPage.Confirm, t.Page);
+		await t.PressAsync(HhtKey.Enter);
+		Assert.AreEqual(HhtPage.Menu, t.Page);
+		Assert.Contains("受信しました", t.Message);
+	}
+
+	[TestMethod]
+	public async Task 自店コード_再起動後も初期値にし_伝票で変えても戻る() {
+		var t = await StartAsync();
+		await t.PressAsync(HhtKey.F4);
+		await t.PressAsync(HhtKey.Char, '5');
+		await TypeAsync(t, "9999");
+		Assert.IsTrue(t.IsError, "マスタに無いコードは記憶しない");
+		await t.ScanAsync("0002");
+		Assert.AreEqual((HhtPage.Settings, "0002 支店"), (t.Page, t.OwnShopText));
+
+		t = await StartAsync();
+		await MenuAsync(t, '1');
+		Assert.AreEqual("0002", t.ValueOf(HhtField.Shop));
+		await t.SelectAsync(1);
+		await FillHeaderAsync(t); // 店舗を 0001 に変えて登録する
+		await AddAsync(t);
+		Assert.AreEqual("0001", t.State.Records.Single().Record.Shop);
+		foreach (var key in new[] { '1', '7', '9' }) {
+			await MenuAsync(t, key);
+			Assert.AreEqual("0002", t.ValueOf(HhtField.Shop), "次の伝票は自店に戻る");
+		}
+
+		// 解除すると、前回の店舗を使う従来の動きに戻る
+		await t.PressAsync(HhtKey.F4);
+		await t.PressAsync(HhtKey.F4);
+		await t.PressAsync(HhtKey.Char, '5');
+		await t.PressAsync(HhtKey.Back);
+		Assert.AreEqual(string.Empty, t.State.OwnShop);
+		await MenuAsync(t, '1');
+		Assert.AreEqual("0001", t.ValueOf(HhtField.Shop));
+	}
+
+	[TestMethod]
+	public async Task 自店コード_検索から選べて_見出しの検索と混ざらない() {
+		var t = await StartAsync();
+		await t.PressAsync(HhtKey.F4);
+		await t.PressAsync(HhtKey.Char, '5');
+		await t.PressAsync(HhtKey.F2);
+		await TypeAsync(t, "0002");
+		Assert.AreEqual("0002", t.State.OwnShop);
+		await MenuAsync(t, '5');
+		await t.SelectAsync(3);
+		await t.PressAsync(HhtKey.F2);
+		Assert.AreEqual("SIR", t.PickItems.Single().Kubun);
 	}
 }

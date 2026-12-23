@@ -22,11 +22,14 @@ else if (_ready) {
 						break;
 					case HhtPage.Menu:
 						<div class="menu">
-							@for (var i = 0; i < HhtTypeDef.All.Count; i++) {
+							@for (var i = 0; i < T.MenuItems.Count; i++) {
 								var index = i;
-								<button class="item @Active(index)" @onclick="() => T.SelectAsync(index)">@HhtTypeDef.All[index].Key @HhtTypeDef.All[index].Name</button>
+								var item = T.MenuItems[index];
+								var count = item.Type == null ? 0 : T.CountOf(item.Type);
+								<button class="item @Active(index)" @onclick="() => T.SelectAsync(index)">@item.Key.@item.Name@(count > 0 ? $"_{count}" : "")</button>
 							}
 						</div>
+						<p class="page"><span>@(T.OwnShopText.Length > 0 ? $"自店 {T.OwnShopText}" : "")</span><span>@(T.MenuPage + 1)/@HhtMenuItem.Pages.Count</span></p>
 						break;
 					case HhtPage.Header:
 						@for (var i = 0; i < T.Type.Fields.Length; i++) {
@@ -38,6 +41,19 @@ else if (_ready) {
 								<span class="@(current ? "caret" : "")">@(current && T.Buffer.Length > 0 ? T.Buffer : T.DisplayOf(field))</span>
 							</button>
 						}
+						@if (T.Type.HasPriceCalc) {
+							<div class="row info"><span>売価計算</span><span>@T.CalcText</span></div>
+						}
+						break;
+					case HhtPage.PriceCalc:
+						<div class="menu single">
+							<button class="item" @onclick='() => Char("1")'>1 なし</button>
+							<button class="item @(T.CalcInput == HhtCalc.Off ? "active" : "")" @onclick='() => Char("2")'>2 値引（%OFF）</button>
+							<button class="item @(T.CalcInput == HhtCalc.Uniform ? "active" : "")" @onclick='() => Char("3")'>3 均一</button>
+						</div>
+						@if (T.CalcInput != HhtCalc.None) {
+							<div class="row active gap"><span>@(T.CalcInput == HhtCalc.Off ? "値引率%" : "均一価格")</span><span class="num caret">@T.Buffer</span></div>
+						}
 						break;
 					case HhtPage.Detail:
 						<div class="row @(T.CanScan ? "active" : "")"><span>@(T.Stage == HhtStage.Jan2 ? "下段" : "JAN")</span><span class="@(T.CanScan ? "caret" : "")">@(T.CanScan ? T.Buffer : T.Jan)</span></div>
@@ -46,7 +62,7 @@ else if (_ready) {
 						<div class="row info"><span>色/ｻｲｽﾞ</span><span>@(T.Item == null ? "" : $"{T.Item.ColorName} / {T.Item.SizeName}")</span></div>
 						<div class="row info"><span>上代</span><span class="num">@(T.Item is { Found: true } found ? found.UnitPrice.ToString("N0") : "")</span></div>
 						<div class="row @(T.Stage == HhtStage.Su ? "active" : "")"><span>数量</span><span class="num @(T.Stage == HhtStage.Su ? "caret" : "")">@SuText</span></div>
-						@if (T.Type.Price != HhtPrice.JodaiFixed) {
+						@if (T.Type.Price != HhtPrice.JodaiFixed || T.Stage == HhtStage.Tanka) {
 							<div class="row @(T.Stage == HhtStage.Tanka ? "active" : "")"><span>単価</span><span class="num @(T.Stage == HhtStage.Tanka ? "caret" : "")">@TankaText</span></div>
 						}
 						<div class="totals">
@@ -54,6 +70,35 @@ else if (_ready) {
 							<span>数計 @T.SlipRecords.Sum(x => x.Record.Su).ToString("N0")</span>
 							<span>金計 @T.SlipRecords.Sum(x => (long)x.Record.Su * x.Record.Tanka).ToString("N0")</span>
 						</div>
+						<div class="totals"><span>合計数量（@(T.Type.TotalKeyName)）</span><span>@T.TotalSu.ToString("N0")</span></div>
+						break;
+					case HhtPage.Refer or HhtPage.Edit when T.EditRow is { } edit:
+						<div class="row info"><span>日付</span><span>@($"{edit.Record.DenDay[..4]}/{edit.Record.DenDay[4..6]}/{edit.Record.DenDay[6..]}")</span></div>
+					<div class="row info"><span>@SlipKeyLabel</span><span>@edit.Record.DenNo</span></div>
+						<div class="row info"><span>JAN</span><span>@edit.Record.Jan1@(edit.Record.Jan2.Length > 0 ? $"/{edit.Record.Jan2}" : "")</span></div>
+						<div class="row info wrap"><span>品名</span><span>@edit.Name</span></div>
+						<div class="row @(T.Page == HhtPage.Edit ? "active" : "info")"><span>数量</span><span class="num @(T.Page == HhtPage.Edit ? "caret" : "")">@(T.Buffer.Length > 0 ? T.Buffer : edit.Record.Su.ToString("N0"))</span></div>
+						<div class="row info"><span>単価</span><span class="num">@edit.Record.Tanka.ToString("N0")</span></div>
+						<div class="totals"><span>@(T.Page == HhtPage.Edit ? "修正" : "参照") @(T.Cursor + 1)/@T.EditRows.Count@(edit.SendTried ? " 確認待" : "")</span><span>合計数量（@(T.Type.TotalKeyName)） @T.TotalSu.ToString("N0")</span></div>
+						break;
+					case HhtPage.Delete:
+						@if (T.DeleteTana) {
+							<div class="row active"><span>棚番</span><span class="caret">@T.Buffer</span></div>
+						}
+						else {
+							<div class="menu single">
+								@for (var i = 0; i < T.DeleteItems.Count; i++) {
+									var index = i;
+									var (type, count) = T.DeleteItems[index];
+									<button class="item @Active(index)" @onclick="() => T.SelectAsync(index)">@(type?.Name ?? "全部") @(count)件</button>
+								}
+							</div>
+						}
+						break;
+					case HhtPage.Confirm when T.Confirm is { } confirm:
+						@foreach (var line in confirm.Lines) {
+							<p class="note">@line</p>
+						}
 						break;
 					case HhtPage.Pick:
 						<div class="row active"><span>絞込み</span><span class="caret">@T.Buffer</span></div>
@@ -69,17 +114,29 @@ else if (_ready) {
 						}
 						break;
 					case HhtPage.Send:
-						<p class="big">@T.State.Records.Count 件</p>
+						@if (T.State.Records.Count == 0 && T.State.Sent.Count > 0) {
+						<p class="big">強制再送信 @T.State.Sent.Count 件</p>
+						<p class="note">@T.State.SentAt に送信したデータ（HT@(T.State.SentHhtNo.ToString("D3"))）を、もう一度送ります。サーバに残っている行は二重に登録されません。</p>
+						<p class="note">本部で削除した行は、もう一度登録されます。</p>
+						break;
+					}
+					<p class="big">@T.State.Records.Count 件</p>
 						<p class="note">未送信データをサーバへ送ります。伝票への変換は、本部の「HHTデータ更新」で行います。</p>
 						@if (T.State.Records.Any(x => x.SendTried)) {
 							<p class="note">前回の送信結果が未確定の行があります。もう一度送信すると確定します。</p>
 						}
 						break;
-					case HhtPage.Settings:
-						<div class="menu" style="grid-template-columns:1fr">
+					case HhtPage.OwnShop:
+					<div class="row active"><span>自店</span><span class="caret">@(T.Buffer.Length > 0 ? T.Buffer : T.OwnShopText)</span></div>
+					<p class="note">どの業務でも、店舗・倉庫の初期値になります。伝票ごとに変えても、この設定は変わりません。</p>
+					break;
+				case HhtPage.Settings:
+						<div class="menu single">
 							<button class="item" @onclick='() => Char("1")'>1 バーコード段数: @(T.State.TwoStage ? "2段" : "1段")</button>
 							<button class="item" @onclick='() => Char("2")'>2 マスタ再取得（@(T.Masters.Count)件）</button>
 							<button class="item" @onclick='() => Char("3")'>3 ログアウト</button>
+						<button class="item" @onclick='() => Char("4")'>4 マイナス数量: @(T.State.AllowMinus ? "入力できる" : "入力できない")</button>
+						<button class="item" @onclick='() => Char("5")'>5 自店コード: @(T.OwnShopText.Length > 0 ? T.OwnShopText : "未設定（前回の店舗を使う）")</button>
 						</div>
 						<p class="note">端末ID @T.State.TerminalId</p>
 						break;
@@ -90,9 +147,10 @@ else if (_ready) {
 
 		@if (T.Page != HhtPage.Login) {
 			<div class="fkeys">
-				@for (var i = 0; i < 4; i++) {
+				@for (var i = 0; i < 6; i++) {
 					var key = HhtKey.F1 + i;
-					<button class="key" @onclick="() => T.PressAsync(key)">@FunctionLabels[i]</button>
+					var label = FunctionLabels.ElementAtOrDefault(i) ?? "";
+					<button class="key" disabled="@(label.Length == 0)" @onclick="() => T.PressAsync(key)"><small>@key</small>@label</button>
 				}
 			</div>
 			@if (_camera) {
@@ -145,21 +203,33 @@ else if (_ready) {
 		HhtPage.Login => "ログイン",
 		HhtPage.Menu => "メインメニュー",
 		HhtPage.Header => $"{T.Type.Name}入力",
+		HhtPage.PriceCalc => "売価計算",
 		HhtPage.Detail => $"{T.Type.Name} 明細",
-		HhtPage.Pick => $"{T.CurrentField.Label}検索",
+		HhtPage.Refer => $"{T.Type.Name} 情報参照",
+		HhtPage.Edit => $"{T.Type.Name} 修正/削除",
+		HhtPage.Delete => T.DeleteTana ? "棚卸削除" : "削除処理",
+		HhtPage.Confirm => T.Confirm?.Title ?? "",
+		HhtPage.Pick => $"{T.PickField.Label}検索",
 		HhtPage.List => "未送信一覧",
 		HhtPage.Send => "データ送信",
+		HhtPage.OwnShop => "自店コード",
 		_ => "設定",
 	};
 
+	/// <summary>F1～F6 の名前。空のキーは押せない</summary>
 	private string[] FunctionLabels => T.Page switch {
-		HhtPage.Menu => ["F1 送信", "F2 一覧", "F3", "F4 設定"],
-		HhtPage.Header => ["F1", T.CurrentField.Masters.Length > 0 ? "F2 検索" : "F2", "F3", "F4 戻る"],
-		HhtPage.Detail => ["F1 連続", "F2 一覧", "F3 次伝票", "F4 終了"],
-		HhtPage.List => ["F1 削除", "F2", "F3", "F4 戻る"],
-		HhtPage.Send => ["F1 送信", "F2", "F3", "F4 戻る"],
-		_ => ["F1", "F2", "F3", "F4 戻る"],
+		HhtPage.Menu => ["送信", "一覧", "", "設定", "前頁", "次頁"],
+		HhtPage.Header => ["", T.CurrentField.Masters.Length > 0 ? "検索" : "", T.Type.HasPriceCalc ? "売価計算" : "", "戻る"],
+		HhtPage.Detail when T.Stage == HhtStage.Jan1 => ["連続", "参照", "修正", "終了", "次伝票"],
+		HhtPage.Detail => ["連続", T.Stage == HhtStage.Su ? "売価" : "", "", "終了", "次伝票"],
+		HhtPage.Edit or HhtPage.List => ["削除", "", "", "戻る"],
+		HhtPage.Send => ["送信", "", "", "戻る"],
+		HhtPage.Confirm => ["", "", "中止"],
+		HhtPage.OwnShop => ["", "検索", "", "戻る"],
+		_ => ["", "", "", "戻る"],
 	};
+
+	private string SlipKeyLabel => T.Type.Fields.FirstOrDefault(x => x.Id is HhtField.Customer or HhtField.Tana or HhtField.DenNo)?.Label ?? "";
 
 	private string SuText => T.Stage switch {
 		HhtStage.Su => T.Buffer.Length > 0 ? T.Buffer : "1",
@@ -205,14 +275,21 @@ else if (_ready) {
 
 	private Task Char(string value) => T.PressAsync(HhtKey.Char, value[0]);
 
-	private Task PadAsync(string label, HhtKey key) => T.PressAsync(key, key == HhtKey.Char ? label[0] : '\0');
+	private async Task PadAsync(string label, HhtKey key) {
+		await T.PressAsync(key, key == HhtKey.Char ? label[0] : '\0');
+		if (key == HhtKey.Enter) await BeepOnErrorAsync();
+	}
+
+	/// <summary>マスタ未登録などで次へ進めないときはブザーを鳴らす</summary>
+	private async Task BeepOnErrorAsync() {
+		if (T.IsError) await Browser.BeepAsync(false);
+	}
 
 	[JSInvokable]
 	public async Task OnKey(string name, string value) {
 		if (T.Page == HhtPage.Login) return;
-		var scanning = name == nameof(HhtKey.Enter) && T.CanScan;
 		await T.PressAsync(Enum.Parse<HhtKey>(name), value.Length == 1 ? value[0] : '\0');
-		if (scanning && T.IsError) await Browser.BeepAsync(false);
+		if (name == nameof(HhtKey.Enter)) await BeepOnErrorAsync();
 	}
 
 	private async Task OpenCameraAsync() {
