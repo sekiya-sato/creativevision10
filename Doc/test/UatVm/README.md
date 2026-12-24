@@ -66,7 +66,7 @@ dotnet build Doc/test/UatVm/UatVm.csproj
 - 締日変更検査で警告が出た場合や、警告・エラーのダイアログが出た場合は FAIL とし、2回目以降へ進まない。
 
 ```bash
-./Doc/test/UatVm/bin/Debug/net10.0-windows10.0.19041/UatVm.exe resummaryall --manage-server --url http://127.0.0.1:5017 --sqlite C:/gitroot/new2022/cv10/CvServer/server-user52.db
+./Doc/test/UatVm/bin/Debug/net10.0-windows10.0.19041/UatVm.exe resummaryall --manage-server --url http://127.0.0.1:5017 --sqlite <複製DBの絶対パス>
 ```
 
 ### 総合テスト（totalflow）

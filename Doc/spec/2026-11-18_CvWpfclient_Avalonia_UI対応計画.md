@@ -58,7 +58,7 @@ WPF の XAML を一括変換するだけでは対応できない。画面・テ�
 | Velopack による起動時処理・更新 | 新exe用の配布・更新経路を検証する | [App.xaml.cs](../../CvWpfclient/App.xaml.cs)、[UpdateService.cs](../../CvWpfclient/Services/UpdateService.cs) |
 | UatVm は WPF と現行クライアントを参照 | シナリオ・期待値は活用できるが、実行基盤の流用には改修が必要 | [UatVm.csproj](../test/UatVm/UatVm.csproj)、[README](../test/UatVm/README.md) |
 
-graphify の [GRAPH_REPORT](../../graphify-out/GRAPH_REPORT.md) は生成元 `f2572d9c` で調査対象HEADと一致する。依存関係の概要を参照し、表の事実は実ファイルで確認した。
+依存関係の概要は、調査時に graphify の索引（生成元 `f2572d9c`、2026-12-21 に廃止）を参照し、表の事実は実ファイルで確認した。
 
 ## 3. 対応範囲と維持する契約
 
