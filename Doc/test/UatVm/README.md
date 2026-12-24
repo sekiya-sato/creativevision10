@@ -69,6 +69,14 @@ dotnet build Doc/test/UatVm/UatVm.csproj
 ./Doc/test/UatVm/bin/Debug/net10.0-windows10.0.19041/UatVm.exe resummaryall --manage-server --url http://127.0.0.1:5017 --sqlite C:/gitroot/new2022/cv10/CvServer/server-user52.db
 ```
 
+### 総合テスト（totalflow）
+
+伝票を入力画面から登録・訂正・削除し、在庫・掛・請求・支払を照合する。ケースと期待値は [build_cases.py](../totalflow/build_cases.py)、手順と判断が必要な項目は[総合テスト仕様書](../2026-12-24_総合テスト仕様書_伝票・在庫・掛・請求支払.md)。環境の作成から実行まで次の1本で行う。1つの試験用DBで実行できるのは1回だけ（スクリプトは毎回作り直す）。
+
+```powershell
+.\Doc\test\totalflow\Run-TotalFlow.ps1
+```
+
 ## 3. 証跡
 
 `Doc/test/UatVm/out/<scenario>-<日時>.jsonl` に1行1事象で出る。`boot.log`は起動段階の記録。

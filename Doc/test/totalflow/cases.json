@@ -1,0 +1,9139 @@
+{
+ "prefix": "UATVM-TF-",
+ "shohin": [
+  {
+   "key": "A",
+   "name": "ジャケット 10%",
+   "brand": "B1",
+   "item": "I1",
+   "tax": 1,
+   "jodai": 19800,
+   "genka": 7920,
+   "isZaiko": 1
+  },
+  {
+   "key": "B",
+   "name": "パンツ 10%",
+   "brand": "B2",
+   "item": "I2",
+   "tax": 1,
+   "jodai": 12100,
+   "genka": 4840,
+   "isZaiko": 1
+  },
+  {
+   "key": "C",
+   "name": "食品ギフト 8%",
+   "brand": "B3",
+   "item": "I3",
+   "tax": 2,
+   "jodai": 2158,
+   "genka": 863,
+   "isZaiko": 1
+  },
+  {
+   "key": "D",
+   "name": "商品券 0%",
+   "brand": "B4",
+   "item": "I4",
+   "tax": 3,
+   "jodai": 5500,
+   "genka": 2200,
+   "isZaiko": 1
+  },
+  {
+   "key": "E",
+   "name": "飲料 8%",
+   "brand": "B1",
+   "item": "I2",
+   "tax": 2,
+   "jodai": 3000,
+   "genka": 1200,
+   "isZaiko": 1
+  },
+  {
+   "key": "F",
+   "name": "在庫管理外品 10%",
+   "brand": "B2",
+   "item": "I1",
+   "tax": 1,
+   "jodai": 880,
+   "genka": 300,
+   "isZaiko": 0
+  },
+  {
+   "key": "G",
+   "name": "シャツ 10%",
+   "brand": "B3",
+   "item": "I1",
+   "tax": 1,
+   "jodai": 9999,
+   "genka": 5999,
+   "isZaiko": 1
+  },
+  {
+   "key": "H",
+   "name": "小物 10%",
+   "brand": "B4",
+   "item": "I3",
+   "tax": 1,
+   "jodai": 1333,
+   "genka": 667,
+   "isZaiko": 1
+  },
+  {
+   "key": "N",
+   "name": "非課税品",
+   "brand": "B4",
+   "item": "I1",
+   "tax": 0,
+   "jodai": 3000,
+   "genka": 1200,
+   "isZaiko": 1
+  }
+ ],
+ "places": [
+  {
+   "key": "W1",
+   "tenType": 0
+  },
+  {
+   "key": "W2",
+   "tenType": 0
+  },
+  {
+   "key": "W9",
+   "tenType": 0
+  },
+  {
+   "key": "S1",
+   "tenType": 6
+  },
+  {
+   "key": "S2",
+   "tenType": 3
+  },
+  {
+   "key": "S9",
+   "tenType": 6
+  }
+ ],
+ "tokui": [
+  {
+   "key": "T1",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 0,
+   "rounding": 2,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "T2",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 1,
+   "rounding": 0,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "T3",
+   "shime": [
+    10,
+    20,
+    99
+   ],
+   "unit": 0,
+   "rounding": 1,
+   "payMonth": 1,
+   "payDay": 10
+  },
+  {
+   "key": "T4",
+   "shime": [
+    20,
+    0,
+    0
+   ],
+   "unit": 1,
+   "rounding": 2,
+   "payMonth": 4,
+   "payDay": 30
+  },
+  {
+   "key": "T5",
+   "shime": [
+    0,
+    0,
+    0
+   ],
+   "unit": 0,
+   "rounding": 0,
+   "payMonth": 1,
+   "payDay": 0
+  },
+  {
+   "key": "T6",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 0,
+   "rounding": 2,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "T7",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 1,
+   "rounding": 0,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "T8",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 0,
+   "rounding": 2,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "T9",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 1,
+   "rounding": 0,
+   "payMonth": 1,
+   "payDay": 99
+  }
+ ],
+ "shiire": [
+  {
+   "key": "V1",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 0,
+   "rounding": 2,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "V2",
+   "shime": [
+    20,
+    0,
+    0
+   ],
+   "unit": 1,
+   "rounding": 0,
+   "payMonth": 2,
+   "payDay": 15
+  },
+  {
+   "key": "V3",
+   "shime": [
+    10,
+    20,
+    99
+   ],
+   "unit": 0,
+   "rounding": 1,
+   "payMonth": 0,
+   "payDay": 25
+  },
+  {
+   "key": "V6",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 0,
+   "rounding": 2,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "V7",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 1,
+   "rounding": 0,
+   "payMonth": 1,
+   "payDay": 99
+  },
+  {
+   "key": "V9",
+   "shime": [
+    99,
+    0,
+    0
+   ],
+   "unit": 0,
+   "rounding": 2,
+   "payMonth": 1,
+   "payDay": 99
+  }
+ ],
+ "material": [
+  {
+   "key": "M1",
+   "tax": 1
+  },
+  {
+   "key": "M2",
+   "tax": 2
+  }
+ ],
+ "bills": [
+  {
+   "ym": "202610",
+   "shime": 10
+  },
+  {
+   "ym": "202610",
+   "shime": 20
+  },
+  {
+   "ym": "202610",
+   "shime": 99
+  },
+  {
+   "ym": "202611",
+   "shime": 10
+  },
+  {
+   "ym": "202611",
+   "shime": 20
+  },
+  {
+   "ym": "202611",
+   "shime": 99
+  }
+ ],
+ "steps": [
+  {
+   "id": "SO1",
+   "phase": "F1",
+   "kind": "juchu",
+   "day": "20261002",
+   "what": "受注・関連なし・4ブランド",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 6,
+     "tanka": 11880,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": 5,
+     "tanka": 7260,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 12,
+     "tanka": 1295,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 9,
+     "tanka": 799,
+     "kin": null
+    }
+   ],
+   "tori": "T1",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261002",
+   "expect": {
+    "su": 32,
+    "kin": 130311,
+    "taxable": [
+     114771,
+     15540,
+     0
+    ],
+    "tax": [
+     11477,
+     1243,
+     0
+    ],
+    "total": 143031,
+    "flag": 1
+   }
+  },
+  {
+   "id": "SO2",
+   "phase": "F1",
+   "kind": "juchu",
+   "day": "20261002",
+   "what": "受注・分納と超過出荷用",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A2",
+     "su": 4,
+     "tanka": 11880,
+     "kin": null
+    },
+    {
+     "sku": "D1",
+     "su": 3,
+     "tanka": 5500,
+     "kin": null
+    },
+    {
+     "sku": "G1",
+     "su": 5,
+     "tanka": 5999,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261002",
+   "expect": {
+    "su": 12,
+    "kin": 94015,
+    "taxable": [
+     77515,
+     0,
+     16500
+    ],
+    "tax": [
+     7752,
+     0,
+     0
+    ],
+    "total": 101767,
+    "flag": 1
+   }
+  },
+  {
+   "id": "SO3",
+   "phase": "F1",
+   "kind": "juchu",
+   "day": "20261003",
+   "what": "追加受注(11)",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B2",
+     "su": 3,
+     "tanka": 7260,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 2,
+     "tanka": 3000,
+     "kin": null
+    }
+   ],
+   "tori": "T2",
+   "soko": "W1",
+   "kubun": 11,
+   "isPay": 1,
+   "kake": "20261003",
+   "expect": {
+    "su": 5,
+    "kin": 27780,
+    "taxable": [
+     21780,
+     6000,
+     0
+    ],
+    "tax": [
+     2178,
+     480,
+     0
+    ],
+    "total": 30438,
+    "flag": 1
+   }
+  },
+  {
+   "id": "SO4",
+   "phase": "F1",
+   "kind": "juchu",
+   "day": "20261003",
+   "what": "受注・他の得意先から参照される",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 2,
+     "tanka": 800,
+     "kin": null
+    }
+   ],
+   "tori": "T1",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261003",
+   "expect": {
+    "su": 2,
+    "kin": 1600,
+    "taxable": [
+     1600,
+     0,
+     0
+    ],
+    "tax": [
+     160,
+     0,
+     0
+    ],
+    "total": 1760,
+    "flag": 1
+   }
+  },
+  {
+   "id": "PO1",
+   "phase": "F1",
+   "kind": "hachu",
+   "day": "20261001",
+   "what": "発注・関連なし・4ブランド",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 30,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "A2",
+     "su": 30,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": 25,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 40,
+     "tanka": 863,
+     "kin": null
+    },
+    {
+     "sku": "D1",
+     "su": 20,
+     "tanka": 2200,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 30,
+     "tanka": 667,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261001",
+   "expect": {
+    "su": 175,
+    "kin": 694730,
+    "taxable": [
+     616210,
+     34520,
+     44000
+    ],
+    "tax": [
+     61621,
+     2761,
+     0
+    ],
+    "total": 759112,
+    "flag": 1
+   }
+  },
+  {
+   "id": "PO2",
+   "phase": "F1",
+   "kind": "hachu",
+   "day": "20261001",
+   "what": "追加発注(11)",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B2",
+     "su": 20,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "G1",
+     "su": 20,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "G2",
+     "su": 10,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 5,
+     "tanka": 861,
+     "kin": null
+    }
+   ],
+   "tori": "V2",
+   "soko": "W1",
+   "kubun": 11,
+   "isPay": 1,
+   "kake": "20261001",
+   "expect": {
+    "su": 55,
+    "kin": 281075,
+    "taxable": [
+     276770,
+     4305,
+     0
+    ],
+    "tax": [
+     27677,
+     344,
+     0
+    ],
+    "total": 309096,
+    "flag": 1
+   }
+  },
+  {
+   "id": "PU1",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261005",
+   "what": "仕入・関連あり・分納1回目",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 30,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "A2",
+     "su": 10,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": 25,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 40,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W1",
+   "rel": "PO1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261005",
+   "expect": {
+    "su": 105,
+    "kin": 472320,
+    "taxable": [
+     437800,
+     34520,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 472320,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 0
+  },
+  {
+   "id": "PU2",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261008",
+   "what": "仕入・関連あり・分納2回目で全納",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A2",
+     "su": 20,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "D1",
+     "su": 20,
+     "tanka": 2200,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 30,
+     "tanka": 667,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W1",
+   "rel": "PO1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261008",
+   "expect": {
+    "su": 70,
+    "kin": 222410,
+    "taxable": [
+     178410,
+     0,
+     44000
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 222410,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  },
+  {
+   "id": "PU3",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261010",
+   "what": "仕入・関連なし・税4種混在・10日締の当日",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "C2",
+     "su": 13,
+     "tanka": 861,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 15,
+     "tanka": 1200,
+     "kin": null
+    },
+    {
+     "sku": "D2",
+     "su": 7,
+     "tanka": 2200,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": 21,
+     "tanka": 663,
+     "kin": null
+    },
+    {
+     "sku": "F1",
+     "su": 11,
+     "tanka": 300,
+     "kin": null
+    }
+   ],
+   "tori": "V3",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261010",
+   "expect": {
+    "su": 67,
+    "kin": 61816,
+    "taxable": [
+     17223,
+     29193,
+     15400
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 61816,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PU4",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261011",
+   "what": "仕入・関連なし・10日締の翌日",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "C2",
+     "su": 7,
+     "tanka": 859,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": 13,
+     "tanka": 661,
+     "kin": null
+    }
+   ],
+   "tori": "V3",
+   "soko": "W2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261011",
+   "expect": {
+    "su": 20,
+    "kin": 14606,
+    "taxable": [
+     8593,
+     6013,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 14606,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PU5",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261015",
+   "what": "仕入・関連あり・1SKUだけ超過入荷",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B2",
+     "su": 20,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "G1",
+     "su": 21,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "G2",
+     "su": 10,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 5,
+     "tanka": 861,
+     "kin": null
+    }
+   ],
+   "tori": "V2",
+   "soko": "W1",
+   "rel": "PO2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261015",
+   "expect": {
+    "su": 56,
+    "kin": 287074,
+    "taxable": [
+     282769,
+     4305,
+     0
+    ],
+    "tax": [
+     28277,
+     344,
+     0
+    ],
+    "total": 315695,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  },
+  {
+   "id": "PR1",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261016",
+   "what": "仕入返品・関連あり（完了後）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 2,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 3,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W1",
+   "kubun": 20,
+   "rel": "PO1",
+   "isPay": 1,
+   "kake": "20261016",
+   "expect": {
+    "su": 5,
+    "kin": 18429,
+    "taxable": [
+     15840,
+     2589,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 18429,
+    "flag": -1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  },
+  {
+   "id": "PR2",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261020",
+   "what": "仕入返品・関連なし・20日締の当日",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G2",
+     "su": 3,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "B2",
+     "su": 1,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 861,
+     "kin": null
+    }
+   ],
+   "tori": "V2",
+   "soko": "W1",
+   "kubun": 20,
+   "isPay": 1,
+   "kake": "20261020",
+   "expect": {
+    "su": 5,
+    "kin": 23698,
+    "taxable": [
+     22837,
+     861,
+     0
+    ],
+    "tax": [
+     2284,
+     69,
+     0
+    ],
+    "total": 26051,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PU6",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261021",
+   "what": "仕入・20日締の翌日（翌月分）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 7,
+     "tanka": 659,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 3,
+     "tanka": 857,
+     "kin": null
+    }
+   ],
+   "tori": "V2",
+   "soko": "W2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261021",
+   "expect": {
+    "su": 10,
+    "kin": 7184,
+    "taxable": [
+     4613,
+     2571,
+     0
+    ],
+    "tax": [
+     461,
+     206,
+     0
+    ],
+    "total": 7851,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PN1",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261025",
+   "what": "仕入値引・数量0で金額だけ・10%と8%",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 0,
+     "tanka": 0,
+     "kin": 3001
+    },
+    {
+     "sku": "C1",
+     "su": 0,
+     "tanka": 0,
+     "kin": 503
+    }
+   ],
+   "tori": "V1",
+   "soko": "W1",
+   "kubun": 30,
+   "isPay": 1,
+   "kake": "20261025",
+   "expect": {
+    "su": 0,
+    "kin": 3504,
+    "taxable": [
+     3001,
+     503,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 3504,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PS1",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261027",
+   "what": "消化仕入（在庫は動かない）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 4,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "A2",
+     "su": 1,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 2,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W2",
+   "kubun": 15,
+   "isPay": 1,
+   "kake": "20261027",
+   "expect": {
+    "su": 7,
+    "kin": 33642,
+    "taxable": [
+     31916,
+     1726,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 33642,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PS2",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261028",
+   "what": "消化仕入返品（在庫は動かない）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 1,
+     "tanka": 5999,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W2",
+   "kubun": 25,
+   "isPay": 1,
+   "kake": "20261028",
+   "expect": {
+    "su": 1,
+    "kin": 5999,
+    "taxable": [
+     5999,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 5999,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PU7",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261012",
+   "what": "仕入・支払対象外（在庫だけ動く）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B1",
+     "su": 2,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "D2",
+     "su": 1,
+     "tanka": 2200,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W2",
+   "isPay": 0,
+   "kubun": 10,
+   "kake": "20261012",
+   "expect": {
+    "su": 3,
+    "kin": 11880,
+    "taxable": [
+     9680,
+     0,
+     2200
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 11880,
+    "flag": 1,
+    "isPay": 0
+   }
+  },
+  {
+   "id": "PU8",
+   "phase": "F2",
+   "kind": "shiire",
+   "day": "20261031",
+   "what": "仕入・掛計上日だけ翌月",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 5,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "E2",
+     "su": 6,
+     "tanka": 1200,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "soko": "W1",
+   "kake": "20261101",
+   "kubun": 10,
+   "isPay": 1,
+   "expect": {
+    "su": 11,
+    "kin": 46800,
+    "taxable": [
+     39600,
+     7200,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 46800,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA1",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261006",
+   "what": "売上・関連あり・分納1回目",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 6,
+     "tanka": 11880,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": 2,
+     "tanka": 7260,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 7,
+     "tanka": 1295,
+     "kin": null
+    }
+   ],
+   "tori": "T1",
+   "soko": "W1",
+   "rel": "SO1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261006",
+   "expect": {
+    "su": 15,
+    "kin": 94865,
+    "taxable": [
+     85800,
+     9065,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 94865,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 0
+  },
+  {
+   "id": "SA2",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261009",
+   "what": "売上・関連あり・分納2回目で全納",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B1",
+     "su": 3,
+     "tanka": 7260,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 5,
+     "tanka": 1295,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 9,
+     "tanka": 799,
+     "kin": null
+    }
+   ],
+   "tori": "T1",
+   "soko": "W1",
+   "rel": "SO1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261009",
+   "expect": {
+    "su": 17,
+    "kin": 35446,
+    "taxable": [
+     28971,
+     6475,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 35446,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  },
+  {
+   "id": "SA3",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261010",
+   "what": "売上・関連あり・10日締の当日・税混在",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A2",
+     "su": 2,
+     "tanka": 11883,
+     "kin": null
+    },
+    {
+     "sku": "D1",
+     "su": 3,
+     "tanka": 5500,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 3,
+     "tanka": 1297,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "rel": "SO2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261010",
+   "expect": {
+    "su": 8,
+    "kin": 44157,
+    "taxable": [
+     23766,
+     3891,
+     16500
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 44157,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 0
+  },
+  {
+   "id": "SA4",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261011",
+   "what": "売上・関連なし・10日締の翌日",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 7,
+     "tanka": 797,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 1,
+     "tanka": 1291,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 1,
+     "tanka": 3000,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261011",
+   "expect": {
+    "su": 9,
+    "kin": 9870,
+    "taxable": [
+     5579,
+     4291,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 9870,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA5",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261020",
+   "what": "売上・関連あり・1SKU超過で完了・20日締の当日",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A2",
+     "su": 2,
+     "tanka": 11881,
+     "kin": null
+    },
+    {
+     "sku": "G1",
+     "su": 6,
+     "tanka": 5999,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "rel": "SO2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261020",
+   "expect": {
+    "su": 8,
+    "kin": 59756,
+    "taxable": [
+     59756,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 59756,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  },
+  {
+   "id": "SA6",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261021",
+   "what": "セール売上(11)・関連なし・20日締の翌日",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 1,
+     "tanka": 4999,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": 3,
+     "tanka": 533,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 3,
+     "tanka": 1079,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "kubun": 11,
+   "isPay": 1,
+   "kake": "20261021",
+   "expect": {
+    "su": 7,
+    "kin": 9835,
+    "taxable": [
+     6598,
+     3237,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 9835,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA7",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261020",
+   "what": "売上・20日締の当日・伝票単位",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B2",
+     "su": 1,
+     "tanka": 7265,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 3,
+     "tanka": 1299,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 3,
+     "tanka": 799,
+     "kin": null
+    }
+   ],
+   "tori": "T4",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261020",
+   "expect": {
+    "su": 7,
+    "kin": 13559,
+    "taxable": [
+     9662,
+     3897,
+     0
+    ],
+    "tax": [
+     966,
+     311,
+     0
+    ],
+    "total": 14836,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA8",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261020",
+   "what": "売上・伝票日は20日、掛計上日は21日",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H2",
+     "su": 1,
+     "tanka": 1009,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 1007,
+     "kin": null
+    }
+   ],
+   "tori": "T4",
+   "soko": "W1",
+   "kake": "20261021",
+   "kubun": 10,
+   "isPay": 1,
+   "expect": {
+    "su": 2,
+    "kin": 2016,
+    "taxable": [
+     1009,
+     1007,
+     0
+    ],
+    "tax": [
+     100,
+     80,
+     0
+    ],
+    "total": 2196,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA9",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261031",
+   "what": "売上・関連あり・追加受注を全納・税4種",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B2",
+     "su": 3,
+     "tanka": 7265,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 2,
+     "tanka": 3000,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 1206,
+     "kin": null
+    },
+    {
+     "sku": "D1",
+     "su": 1,
+     "tanka": 5500,
+     "kin": null
+    },
+    {
+     "sku": "F1",
+     "su": 2,
+     "tanka": 885,
+     "kin": null
+    }
+   ],
+   "tori": "T2",
+   "soko": "W1",
+   "rel": "SO3",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 9,
+    "kin": 36271,
+    "taxable": [
+     23565,
+     7206,
+     5500
+    ],
+    "tax": [
+     2357,
+     576,
+     0
+    ],
+    "total": 39204,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  },
+  {
+   "id": "SR1",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261022",
+   "what": "売上返品・関連あり（完了後）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 1,
+     "tanka": 11880,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 2,
+     "tanka": 1295,
+     "kin": null
+    }
+   ],
+   "tori": "T1",
+   "soko": "W1",
+   "kubun": 20,
+   "rel": "SO1",
+   "isPay": 1,
+   "kake": "20261022",
+   "expect": {
+    "su": 3,
+    "kin": 14470,
+    "taxable": [
+     11880,
+     2590,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 14470,
+    "flag": -1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  },
+  {
+   "id": "SR2",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261023",
+   "what": "売上返品・関連なし・倉庫違い",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B2",
+     "su": 1,
+     "tanka": 7265,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 805,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 1,
+     "tanka": 1206,
+     "kin": null
+    }
+   ],
+   "tori": "T2",
+   "soko": "W2",
+   "kubun": 20,
+   "isPay": 1,
+   "kake": "20261023",
+   "expect": {
+    "su": 3,
+    "kin": 9276,
+    "taxable": [
+     8070,
+     1206,
+     0
+    ],
+    "tax": [
+     807,
+     96,
+     0
+    ],
+    "total": 10179,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SR3",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261031",
+   "what": "セール返品(21)",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 1,
+     "tanka": 4999,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 1,
+     "tanka": 1079,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "kubun": 21,
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 2,
+    "kin": 6078,
+    "taxable": [
+     4999,
+     1079,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 6078,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SN1",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261025",
+   "what": "売上値引・数量0で金額だけ・10%と8%",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 0,
+     "tanka": 0,
+     "kin": 2005
+    },
+    {
+     "sku": "C1",
+     "su": 0,
+     "tanka": 0,
+     "kin": 307
+    }
+   ],
+   "tori": "T1",
+   "soko": "W1",
+   "kubun": 30,
+   "isPay": 1,
+   "kake": "20261025",
+   "expect": {
+    "su": 0,
+    "kin": 2312,
+    "taxable": [
+     2005,
+     307,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 2312,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SP1",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261026",
+   "what": "売上・請求対象外（在庫だけ動く）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A2",
+     "su": 1,
+     "tanka": 11880,
+     "kin": null
+    },
+    {
+     "sku": "G2",
+     "su": 1,
+     "tanka": 5999,
+     "kin": null
+    }
+   ],
+   "tori": "T1",
+   "soko": "W1",
+   "isPay": 0,
+   "kubun": 10,
+   "kake": "20261026",
+   "expect": {
+    "su": 2,
+    "kin": 17879,
+    "taxable": [
+     17879,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 17879,
+    "flag": 1,
+    "isPay": 0
+   }
+  },
+  {
+   "id": "SX1",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261031",
+   "what": "売上・締日未設定の得意先（自社締日を使う）・10%と8%",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H2",
+     "su": 1,
+     "tanka": 1005,
+     "kin": null
+    },
+    {
+     "sku": "G2",
+     "su": 1,
+     "tanka": 6004,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 1,
+     "tanka": 1013,
+     "kin": null
+    }
+   ],
+   "tori": "T5",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 3,
+    "kin": 8022,
+    "taxable": [
+     7009,
+     1013,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 8022,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SX2",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261101",
+   "what": "同・月初（翌月分）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H2",
+     "su": 2,
+     "tanka": 1005,
+     "kin": null
+    }
+   ],
+   "tori": "T5",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261101",
+   "expect": {
+    "su": 2,
+    "kin": 2010,
+    "taxable": [
+     2010,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 2010,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SX3",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20190930",
+   "what": "改定前の伝票日・掛計上日は10月（改定前8%と軽減8%）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 1006,
+     "kin": null
+    },
+    {
+     "sku": "A2",
+     "su": 1,
+     "tanka": 11886,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 3,
+     "tanka": 1009,
+     "kin": null
+    }
+   ],
+   "tori": "T5",
+   "soko": "W1",
+   "kake": "20261031",
+   "kubun": 10,
+   "isPay": 1,
+   "expect": {
+    "su": 5,
+    "kin": 15919,
+    "taxable": [
+     12892,
+     3027,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 15919,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SX4",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20190930",
+   "what": "同・伝票単位",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 1006,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 1006,
+     "kin": null
+    }
+   ],
+   "tori": "T2",
+   "soko": "W1",
+   "kake": "20261031",
+   "kubun": 10,
+   "isPay": 1,
+   "expect": {
+    "su": 2,
+    "kin": 2012,
+    "taxable": [
+     1006,
+     1006,
+     0
+    ],
+    "tax": [
+     80,
+     80,
+     0
+    ],
+    "total": 2172,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA10",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261105",
+   "what": "売上・11月の10日締分",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 1,
+     "tanka": 11885,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 2,
+     "tanka": 1293,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261105",
+   "expect": {
+    "su": 3,
+    "kin": 14471,
+    "taxable": [
+     11885,
+     2586,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 14471,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA11",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261030",
+   "what": "売上・10%と8%の端数が別々に丸まる・同じ税区分が複数行",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 1002,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 1,
+     "tanka": 1003,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 1003,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 1,
+     "tanka": 1004,
+     "kin": null
+    }
+   ],
+   "tori": "T2",
+   "soko": "W1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261030",
+   "expect": {
+    "su": 4,
+    "kin": 4012,
+    "taxable": [
+     2005,
+     2007,
+     0
+    ],
+    "tax": [
+     201,
+     161,
+     0
+    ],
+    "total": 4374,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SR4",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261019",
+   "what": "8%だけの返品（10%は売上だけ）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "C1",
+     "su": 4,
+     "tanka": 1299,
+     "kin": null
+    }
+   ],
+   "tori": "T4",
+   "soko": "W1",
+   "kubun": 20,
+   "isPay": 1,
+   "kake": "20261019",
+   "expect": {
+    "su": 4,
+    "kin": 5196,
+    "taxable": [
+     0,
+     5196,
+     0
+    ],
+    "tax": [
+     0,
+     415,
+     0
+    ],
+    "total": 5611,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SR5",
+   "phase": "F3",
+   "kind": "uriage",
+   "day": "20261104",
+   "what": "売上返品・10%と8%・切上の得意先",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 797,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 3,
+     "tanka": 1291,
+     "kin": null
+    }
+   ],
+   "tori": "T3",
+   "soko": "W1",
+   "kubun": 20,
+   "isPay": 1,
+   "kake": "20261104",
+   "expect": {
+    "su": 4,
+    "kin": 4670,
+    "taxable": [
+     797,
+     3873,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 4670,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "MO1",
+   "phase": "F4",
+   "kind": "idoOut",
+   "day": "20261013",
+   "what": "積送・関連の元・3ブランド",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 5,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": 6,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 8,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "ido": "S1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261013",
+   "expect": {
+    "su": 19,
+    "kin": 75544
+   }
+  },
+  {
+   "id": "MO2",
+   "phase": "F4",
+   "kind": "idoOut",
+   "day": "20261013",
+   "what": "積送・全量受入用",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 4,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 5,
+     "tanka": 667,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 3,
+     "tanka": 1200,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 2,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "ido": "S2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261013",
+   "expect": {
+    "su": 14,
+    "kin": 32657
+   }
+  },
+  {
+   "id": "MI1",
+   "phase": "F4",
+   "kind": "idoIn",
+   "day": "20261014",
+   "what": "移動受・関連あり・一部だけ受入",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 5,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": 4,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 7,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "ido": "S1",
+   "rel": "MO1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261014",
+   "expect": {
+    "su": 16,
+    "kin": 65001
+   }
+  },
+  {
+   "id": "MI2",
+   "phase": "F4",
+   "kind": "idoIn",
+   "day": "20261014",
+   "what": "移動受・関連あり・全量",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 4,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "H2",
+     "su": 5,
+     "tanka": 667,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 3,
+     "tanka": 1200,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 2,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "ido": "S2",
+   "rel": "MO2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261014",
+   "expect": {
+    "su": 14,
+    "kin": 32657
+   }
+  },
+  {
+   "id": "MI3",
+   "phase": "F4",
+   "kind": "idoIn",
+   "day": "20261101",
+   "what": "移動受・関連なし・残りを翌月に受入",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B1",
+     "su": 1,
+     "tanka": 4840,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "ido": "S1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261101",
+   "expect": {
+    "su": 2,
+    "kin": 5703
+   }
+  },
+  {
+   "id": "MJ1",
+   "phase": "F4",
+   "kind": "ido",
+   "day": "20261017",
+   "what": "即時移動",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "D1",
+     "su": 4,
+     "tanka": 2200,
+     "kin": null
+    },
+    {
+     "sku": "A2",
+     "su": 3,
+     "tanka": 7920,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "ido": "W2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261017",
+   "expect": {
+    "su": 7,
+    "kin": 32560
+   }
+  },
+  {
+   "id": "MJ2",
+   "phase": "F4",
+   "kind": "ido",
+   "day": "20261018",
+   "what": "即時移動・−数量と＋数量の混在",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "D1",
+     "su": -1,
+     "tanka": 2200,
+     "kin": null
+    },
+    {
+     "sku": "A2",
+     "su": 1,
+     "tanka": 7920,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "ido": "W2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261018",
+   "expect": {
+    "su": 0,
+    "kin": 5720
+   }
+  },
+  {
+   "id": "TS1",
+   "phase": "F4",
+   "kind": "tenuri",
+   "day": "20261015",
+   "what": "店舗売上・3ブランド・税2種",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 2,
+     "tanka": 19800,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": 1,
+     "tanka": 12100,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 3,
+     "tanka": 2158,
+     "kin": null
+    }
+   ],
+   "tori": "S1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261015",
+   "soko": "S1",
+   "expect": {
+    "su": 6,
+    "kin": 58174,
+    "taxable": [
+     51700,
+     6474,
+     0
+    ],
+    "tax": [
+     5170,
+     518,
+     0
+    ],
+    "total": 63862,
+    "flag": 1
+   }
+  },
+  {
+   "id": "TR1",
+   "phase": "F4",
+   "kind": "tenuri",
+   "day": "20261016",
+   "what": "店舗返品",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 1,
+     "tanka": 19800,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 2158,
+     "kin": null
+    }
+   ],
+   "tori": "S1",
+   "kubun": 20,
+   "isPay": 1,
+   "kake": "20261016",
+   "soko": "S1",
+   "expect": {
+    "su": 2,
+    "kin": 21958,
+    "taxable": [
+     19800,
+     2158,
+     0
+    ],
+    "tax": [
+     1980,
+     173,
+     0
+    ],
+    "total": 24111,
+    "flag": -1
+   }
+  },
+  {
+   "id": "TS2",
+   "phase": "F4",
+   "kind": "tenuri",
+   "day": "20261019",
+   "what": "社販(14)",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 1,
+     "tanka": 6999,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 1,
+     "tanka": 2100,
+     "kin": null
+    }
+   ],
+   "tori": "S2",
+   "kubun": 14,
+   "isPay": 1,
+   "kake": "20261019",
+   "soko": "S2",
+   "expect": {
+    "su": 2,
+    "kin": 9099,
+    "taxable": [
+     6999,
+     2100,
+     0
+    ],
+    "tax": [
+     700,
+     168,
+     0
+    ],
+    "total": 9967,
+    "flag": 1
+   }
+  },
+  {
+   "id": "TR2",
+   "phase": "F4",
+   "kind": "tenuri",
+   "day": "20261024",
+   "what": "社販返品(24)",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 1,
+     "tanka": 6999,
+     "kin": null
+    }
+   ],
+   "tori": "S2",
+   "kubun": 24,
+   "isPay": 1,
+   "kake": "20261024",
+   "soko": "S2",
+   "expect": {
+    "su": 1,
+    "kin": 6999,
+    "taxable": [
+     6999,
+     0,
+     0
+    ],
+    "tax": [
+     700,
+     0,
+     0
+    ],
+    "total": 7699,
+    "flag": -1
+   }
+  },
+  {
+   "id": "TS3",
+   "phase": "F4",
+   "kind": "tenuri",
+   "day": "20261101",
+   "what": "店舗売上・翌月",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H2",
+     "su": 2,
+     "tanka": 1333,
+     "kin": null
+    },
+    {
+     "sku": "G1",
+     "su": 1,
+     "tanka": 9999,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 2161,
+     "kin": null
+    }
+   ],
+   "tori": "S2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261101",
+   "soko": "S2",
+   "expect": {
+    "su": 4,
+    "kin": 14826,
+    "taxable": [
+     12665,
+     2161,
+     0
+    ],
+    "tax": [
+     1267,
+     173,
+     0
+    ],
+    "total": 16266,
+    "flag": 1
+   }
+  },
+  {
+   "id": "AD1",
+   "phase": "F4",
+   "kind": "chosei",
+   "day": "20261029",
+   "what": "在庫強制調整・増",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "C1",
+     "su": 2,
+     "tanka": 863,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 667,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "reason": "10",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261029",
+   "expect": {
+    "su": 3,
+    "kin": 2393
+   }
+  },
+  {
+   "id": "AD2",
+   "phase": "F4",
+   "kind": "chosei",
+   "day": "20261030",
+   "what": "在庫強制調整・減",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A2",
+     "su": -1,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "G1",
+     "su": -2,
+     "tanka": 5999,
+     "kin": null
+    }
+   ],
+   "soko": "W1",
+   "reason": "20",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261030",
+   "expect": {
+    "su": -3,
+    "kin": -19918
+   }
+  },
+  {
+   "id": "MA1",
+   "phase": "F5",
+   "kind": "material",
+   "day": "20261018",
+   "what": "生地・付属仕入・税2種",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "M1",
+     "su": 33,
+     "tanka": 457,
+     "kin": null
+    },
+    {
+     "sku": "M2",
+     "su": 7,
+     "tanka": 129,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261018",
+   "expect": {
+    "su": 40,
+    "kin": 15984,
+    "taxable": [
+     15081,
+     903,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 15984,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "MR1",
+   "phase": "F5",
+   "kind": "material",
+   "day": "20261019",
+   "what": "生地・付属返品・税2種",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "M1",
+     "su": 3,
+     "tanka": 457,
+     "kin": null
+    },
+    {
+     "sku": "M2",
+     "su": 1,
+     "tanka": 129,
+     "kin": null
+    }
+   ],
+   "tori": "V1",
+   "kubun": 20,
+   "isPay": 1,
+   "kake": "20261019",
+   "expect": {
+    "su": 4,
+    "kin": 1500,
+    "taxable": [
+     1371,
+     129,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 1500,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "MN1",
+   "phase": "F5",
+   "kind": "material",
+   "day": "20261019",
+   "what": "生地・付属値引・金額だけ",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "M1",
+     "su": 0,
+     "tanka": 0,
+     "kin": 205
+    }
+   ],
+   "tori": "V1",
+   "kubun": 30,
+   "isPay": 1,
+   "kake": "20261019",
+   "expect": {
+    "su": 0,
+    "kin": 205,
+    "taxable": [
+     205,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 205,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "NY1",
+   "phase": "F5",
+   "kind": "nyukin",
+   "day": "20261030",
+   "what": "入金・現金と手数料",
+   "op": "insert",
+   "lines": [],
+   "tori": "T1",
+   "kins": [
+    {
+     "kin": "01",
+     "amount": 100000
+    },
+    {
+     "kin": "02",
+     "amount": 660
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261030",
+   "expect": {
+    "kin": 100660
+   }
+  },
+  {
+   "id": "NY2",
+   "phase": "F5",
+   "kind": "nyukin",
+   "day": "20261010",
+   "what": "入金・手形と相殺・10日締の当日",
+   "op": "insert",
+   "lines": [],
+   "tori": "T3",
+   "kins": [
+    {
+     "kin": "03",
+     "amount": 20000
+    },
+    {
+     "kin": "04",
+     "amount": 3000
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261010",
+   "expect": {
+    "kin": 23000
+   }
+  },
+  {
+   "id": "NY3",
+   "phase": "F5",
+   "kind": "nyukin",
+   "day": "20261011",
+   "what": "入金・その他・10日締の翌日",
+   "op": "insert",
+   "lines": [],
+   "tori": "T3",
+   "kins": [
+    {
+     "kin": "05",
+     "amount": 1234
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261011",
+   "expect": {
+    "kin": 1234
+   }
+  },
+  {
+   "id": "NY4",
+   "phase": "F5",
+   "kind": "nyukin",
+   "day": "20261031",
+   "what": "入金取消（−金額）と再入金",
+   "op": "insert",
+   "lines": [],
+   "tori": "T2",
+   "kins": [
+    {
+     "kin": "01",
+     "amount": -5000
+    },
+    {
+     "kin": "01",
+     "amount": 7000
+    },
+    {
+     "kin": "02",
+     "amount": -110
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "kin": 1890
+   }
+  },
+  {
+   "id": "NY5",
+   "phase": "F5",
+   "kind": "nyukin",
+   "day": "20261021",
+   "what": "過入金・当月売上より多い",
+   "op": "insert",
+   "lines": [],
+   "tori": "T4",
+   "kins": [
+    {
+     "kin": "01",
+     "amount": 50000
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261021",
+   "expect": {
+    "kin": 50000
+   }
+  },
+  {
+   "id": "SH1",
+   "phase": "F5",
+   "kind": "shiharai",
+   "day": "20261031",
+   "what": "支払・5金種",
+   "op": "insert",
+   "lines": [],
+   "tori": "V1",
+   "kins": [
+    {
+     "kin": "01",
+     "amount": 200000
+    },
+    {
+     "kin": "02",
+     "amount": 880
+    },
+    {
+     "kin": "03",
+     "amount": 50000
+    },
+    {
+     "kin": "04",
+     "amount": 4000
+    },
+    {
+     "kin": "05",
+     "amount": 77
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "kin": 254957
+   }
+  },
+  {
+   "id": "SH2",
+   "phase": "F5",
+   "kind": "shiharai",
+   "day": "20261020",
+   "what": "支払・20日締の当日",
+   "op": "insert",
+   "lines": [],
+   "tori": "V2",
+   "kins": [
+    {
+     "kin": "01",
+     "amount": 30000
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261020",
+   "expect": {
+    "kin": 30000
+   }
+  },
+  {
+   "id": "SH3",
+   "phase": "F5",
+   "kind": "shiharai",
+   "day": "20261021",
+   "what": "支払取消（−金額）・20日締の翌日",
+   "op": "insert",
+   "lines": [],
+   "tori": "V2",
+   "kins": [
+    {
+     "kin": "01",
+     "amount": -1000
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261021",
+   "expect": {
+    "kin": -1000
+   }
+  },
+  {
+   "id": "SA4u",
+   "phase": "F6",
+   "kind": "uriage",
+   "day": "20261010",
+   "what": "売上訂正・数量増、日付を10日締の当日へ",
+   "op": "update",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 9,
+     "tanka": 797,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 1,
+     "tanka": 1291,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 1,
+     "tanka": 3000,
+     "kin": null
+    }
+   ],
+   "target": "SA4",
+   "kake": "20261010",
+   "kubun": 10,
+   "isPay": 1,
+   "tori": "T3",
+   "soko": "W1",
+   "expect": {
+    "su": 11,
+    "kin": 11464,
+    "taxable": [
+     7173,
+     4291,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 11464,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "PU6u",
+   "phase": "F6",
+   "kind": "shiire",
+   "day": "20261020",
+   "what": "仕入訂正・区分を返品へ変え、20日締の当日へ",
+   "op": "update",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 7,
+     "tanka": 659,
+     "kin": null
+    },
+    {
+     "sku": "C2",
+     "su": 3,
+     "tanka": 857,
+     "kin": null
+    }
+   ],
+   "target": "PU6",
+   "kubun": 20,
+   "kake": "20261020",
+   "isPay": 1,
+   "tori": "V2",
+   "soko": "W2",
+   "expect": {
+    "su": 10,
+    "kin": 7184,
+    "taxable": [
+     4613,
+     2571,
+     0
+    ],
+    "tax": [
+     461,
+     206,
+     0
+    ],
+    "total": 7851,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "SA2d",
+   "phase": "F6",
+   "kind": "uriage",
+   "day": "20261009",
+   "what": "関連ありの売上を削除（受注は完了のまま）",
+   "op": "delete",
+   "lines": [],
+   "target": "SA2",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261009",
+   "tori": "T1",
+   "soko": "W1",
+   "rel": "SO1",
+   "endFlag": 1
+  },
+  {
+   "id": "TS1u",
+   "phase": "F6",
+   "kind": "tenuri",
+   "day": "20261015",
+   "what": "店舗売上訂正・1行削除と数量変更",
+   "op": "update",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 1,
+     "tanka": 19800,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 3,
+     "tanka": 2158,
+     "kin": null
+    }
+   ],
+   "target": "TS1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261015",
+   "soko": "S1",
+   "tori": "S1",
+   "expect": {
+    "su": 4,
+    "kin": 26274,
+    "taxable": [
+     19800,
+     6474,
+     0
+    ],
+    "tax": [
+     1980,
+     518,
+     0
+    ],
+    "total": 28772,
+    "flag": 1
+   }
+  },
+  {
+   "id": "NY1u",
+   "phase": "F6",
+   "kind": "nyukin",
+   "day": "20261031",
+   "what": "入金訂正・金種変更",
+   "op": "update",
+   "lines": [],
+   "target": "NY1",
+   "kins": [
+    {
+     "kin": "03",
+     "amount": 100000
+    },
+    {
+     "kin": "02",
+     "amount": 660
+    }
+   ],
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "tori": "T1",
+   "expect": {
+    "kin": 100660
+   }
+  },
+  {
+   "id": "AD3",
+   "phase": "F6",
+   "kind": "ido",
+   "day": "20261017",
+   "what": "即時移動を削除",
+   "op": "delete",
+   "lines": [],
+   "target": "MJ1",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261017",
+   "soko": "W1",
+   "ido": "W2"
+  },
+  {
+   "id": "GM1",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261024",
+   "what": "売上・−数量だけ",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": -2,
+     "tanka": 11880,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": -3,
+     "tanka": 1295,
+     "kin": null
+    }
+   ],
+   "tori": "T6",
+   "soko": "W9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "expect": {
+    "su": -5,
+    "kin": -27645,
+    "taxable": [
+     -23760,
+     -3885,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": -27645,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GM2",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261024",
+   "what": "売上・＋と−の混在（合計は＋）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 3,
+     "tanka": 11880,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": -1,
+     "tanka": 7260,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 5,
+     "tanka": 1295,
+     "kin": null
+    }
+   ],
+   "tori": "T6",
+   "soko": "W9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "expect": {
+    "su": 7,
+    "kin": 34855,
+    "taxable": [
+     28380,
+     6475,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 34855,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GM3",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261024",
+   "what": "売上・＋と−で合計0",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 2,
+     "tanka": 800,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": -2,
+     "tanka": 800,
+     "kin": null
+    }
+   ],
+   "tori": "T6",
+   "soko": "W9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "expect": {
+    "su": 0,
+    "kin": 0,
+    "taxable": [
+     0,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 0,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GM4",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261025",
+   "what": "売上返品・−数量（返品の取消）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B1",
+     "su": -1,
+     "tanka": 7260,
+     "kin": null
+    }
+   ],
+   "tori": "T6",
+   "soko": "W9",
+   "kubun": 20,
+   "isPay": 1,
+   "kake": "20261025",
+   "expect": {
+    "su": -1,
+    "kin": -7260,
+    "taxable": [
+     -7260,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": -7260,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GM5",
+   "phase": "F7",
+   "kind": "shiire",
+   "day": "20261024",
+   "what": "仕入・−数量だけ",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": -3,
+     "tanka": 7920,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": -4,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "tori": "V6",
+   "soko": "W9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "expect": {
+    "su": -7,
+    "kin": -27212,
+    "taxable": [
+     -23760,
+     -3452,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": -27212,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GM6",
+   "phase": "F7",
+   "kind": "shiire",
+   "day": "20261024",
+   "what": "仕入・＋と−の混在",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "G1",
+     "su": 5,
+     "tanka": 5999,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": -4,
+     "tanka": 667,
+     "kin": null
+    }
+   ],
+   "tori": "V6",
+   "soko": "W9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "expect": {
+    "su": 1,
+    "kin": 27327,
+    "taxable": [
+     27327,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 27327,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GM7",
+   "phase": "F7",
+   "kind": "tenuri",
+   "day": "20261024",
+   "what": "店舗売上・−数量で合計が−",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "B1",
+     "su": -1,
+     "tanka": 12100,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 2,
+     "tanka": 2158,
+     "kin": null
+    }
+   ],
+   "tori": "S9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "soko": "S9",
+   "expect": {
+    "su": 1,
+    "kin": -7784,
+    "taxable": [
+     -12100,
+     4316,
+     0
+    ],
+    "tax": [
+     -1210,
+     345,
+     0
+    ],
+    "total": -8649,
+    "flag": 1
+   }
+  },
+  {
+   "id": "GM9",
+   "phase": "F7",
+   "kind": "tenuri",
+   "day": "20261024",
+   "what": "店舗売上・＋と−の混在（交換）・10%と8%",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "A1",
+     "su": 1,
+     "tanka": 19800,
+     "kin": null
+    },
+    {
+     "sku": "B1",
+     "su": -1,
+     "tanka": 12100,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": -1,
+     "tanka": 2158,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 2,
+     "tanka": 3000,
+     "kin": null
+    }
+   ],
+   "tori": "S9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "soko": "S9",
+   "expect": {
+    "su": 1,
+    "kin": 11542,
+    "taxable": [
+     7700,
+     3842,
+     0
+    ],
+    "tax": [
+     770,
+     307,
+     0
+    ],
+    "total": 12619,
+    "flag": 1
+   }
+  },
+  {
+   "id": "GM8",
+   "phase": "F7",
+   "kind": "material",
+   "day": "20261024",
+   "what": "生地・付属仕入・−数量",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "M1",
+     "su": -5,
+     "tanka": 457,
+     "kin": null
+    }
+   ],
+   "tori": "V6",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261024",
+   "expect": {
+    "su": -5,
+    "kin": -2285,
+    "taxable": [
+     -2285,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": -2285,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GT1",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261031",
+   "what": "売上・消費税(99)で税額だけ",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "",
+     "su": 0,
+     "tanka": 0,
+     "kin": 100
+    }
+   ],
+   "tori": "T7",
+   "soko": "W9",
+   "kubun": 99,
+   "tag": "G-02",
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 0,
+    "kin": 100,
+    "taxable": [
+     0,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 100,
+    "flag": 1,
+    "isPay": 1
+   },
+   "asis": {
+    "su": 0,
+    "kin": 100,
+    "taxable": [
+     100,
+     0,
+     0
+    ],
+    "tax": [
+     10,
+     0,
+     0
+    ],
+    "total": 110,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GT2",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261031",
+   "what": "売上・消費税(99)・−金額",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "",
+     "su": 0,
+     "tanka": 0,
+     "kin": -30
+    }
+   ],
+   "tori": "T7",
+   "soko": "W9",
+   "kubun": 99,
+   "tag": "G-02",
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 0,
+    "kin": -30,
+    "taxable": [
+     0,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": -30,
+    "flag": 1,
+    "isPay": 1
+   },
+   "asis": {
+    "su": 0,
+    "kin": -30,
+    "taxable": [
+     -30,
+     0,
+     0
+    ],
+    "tax": [
+     -3,
+     0,
+     0
+    ],
+    "total": -33,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GT3",
+   "phase": "F7",
+   "kind": "shiire",
+   "day": "20261031",
+   "what": "仕入・消費税(99)で税額だけ",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "",
+     "su": 0,
+     "tanka": 0,
+     "kin": 57
+    }
+   ],
+   "tori": "V7",
+   "soko": "W9",
+   "kubun": 99,
+   "tag": "G-02",
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 0,
+    "kin": 57,
+    "taxable": [
+     0,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 57,
+    "flag": 1,
+    "isPay": 1
+   },
+   "asis": {
+    "su": 0,
+    "kin": 57,
+    "taxable": [
+     57,
+     0,
+     0
+    ],
+    "tax": [
+     6,
+     0,
+     0
+    ],
+    "total": 63,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GT4",
+   "phase": "F7",
+   "kind": "material",
+   "day": "20261031",
+   "what": "生地・付属・消費税(99)",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "",
+     "su": 0,
+     "tanka": 0,
+     "kin": 209
+    }
+   ],
+   "tori": "V7",
+   "kubun": 99,
+   "tag": "G-02",
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 0,
+    "kin": 209,
+    "taxable": [
+     0,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 209,
+    "flag": 1,
+    "isPay": 1
+   },
+   "asis": {
+    "su": 0,
+    "kin": 209,
+    "taxable": [
+     209,
+     0,
+     0
+    ],
+    "tax": [
+     21,
+     0,
+     0
+    ],
+    "total": 230,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GN1",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261028",
+   "what": "売上値引に商品と数量を入れる",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "D2",
+     "su": 2,
+     "tanka": 500,
+     "kin": null
+    }
+   ],
+   "tori": "T8",
+   "soko": "W9",
+   "kubun": 30,
+   "tag": "G-03",
+   "isPay": 1,
+   "kake": "20261028",
+   "expect": {
+    "su": 2,
+    "kin": 1000,
+    "taxable": [
+     0,
+     0,
+     1000
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 1000,
+    "flag": -1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GZ1",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261028",
+   "what": "商品なしの明細に数量を入れる（送料など）",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "",
+     "su": 1,
+     "tanka": 550,
+     "kin": null
+    }
+   ],
+   "tori": "T8",
+   "soko": "W9",
+   "tag": "G-04",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261028",
+   "expect": {
+    "su": 1,
+    "kin": 550,
+    "taxable": [
+     550,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 550,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GE1",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261029",
+   "what": "関連Noが別の得意先の受注",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 2,
+     "tanka": 800,
+     "kin": null
+    }
+   ],
+   "tori": "T8",
+   "soko": "W9",
+   "rel": "SO4",
+   "tag": "G-05",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261029",
+   "expect": {
+    "su": 2,
+    "kin": 1600,
+    "taxable": [
+     1600,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 1600,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 0,
+   "endFlagAsis": 1
+  },
+  {
+   "id": "GE2",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261029",
+   "what": "関連Noが存在しない番号",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 800,
+     "kin": null
+    }
+   ],
+   "tori": "T8",
+   "soko": "W9",
+   "relNo": 999999999,
+   "tag": "G-05",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261029",
+   "expect": {
+    "su": 1,
+    "kin": 800,
+    "taxable": [
+     800,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 800,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GF1",
+   "phase": "F7",
+   "kind": "uriage",
+   "day": "20261031",
+   "what": "売上・非課税品と10%と8%の混在",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "N1",
+     "su": 2,
+     "tanka": 3000,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": 1,
+     "tanka": 1005,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 1006,
+     "kin": null
+    }
+   ],
+   "tori": "T9",
+   "soko": "W9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 4,
+    "kin": 8011,
+    "taxable": [
+     1005,
+     1006,
+     0
+    ],
+    "tax": [
+     101,
+     80,
+     0
+    ],
+    "total": 8192,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GF2",
+   "phase": "F7",
+   "kind": "shiire",
+   "day": "20261031",
+   "what": "仕入・非課税品と10%と8%の混在",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "N1",
+     "su": 5,
+     "tanka": 1200,
+     "kin": null
+    },
+    {
+     "sku": "H1",
+     "su": 3,
+     "tanka": 667,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 3,
+     "tanka": 863,
+     "kin": null
+    }
+   ],
+   "tori": "V9",
+   "soko": "W9",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "expect": {
+    "su": 11,
+    "kin": 10590,
+    "taxable": [
+     2001,
+     2589,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 10590,
+    "flag": 1,
+    "isPay": 1
+   }
+  },
+  {
+   "id": "GF3",
+   "phase": "F7",
+   "kind": "material",
+   "day": "20261031",
+   "what": "生地・付属仕入・支払対象外",
+   "op": "insert",
+   "lines": [
+    {
+     "sku": "M1",
+     "su": 10,
+     "tanka": 457,
+     "kin": null
+    }
+   ],
+   "tori": "V9",
+   "isPay": 0,
+   "kubun": 10,
+   "kake": "20261031",
+   "expect": {
+    "su": 10,
+    "kin": 4570,
+    "taxable": [
+     4570,
+     0,
+     0
+    ],
+    "tax": [
+     0,
+     0,
+     0
+    ],
+    "total": 4570,
+    "flag": 1,
+    "isPay": 0
+   }
+  },
+  {
+   "id": "SA9u",
+   "phase": "F8",
+   "kind": "uriage",
+   "day": "20261031",
+   "what": "請求計算後の訂正・数量増",
+   "op": "update",
+   "lines": [
+    {
+     "sku": "B2",
+     "su": 4,
+     "tanka": 7265,
+     "kin": null
+    },
+    {
+     "sku": "E1",
+     "su": 2,
+     "tanka": 3000,
+     "kin": null
+    },
+    {
+     "sku": "C1",
+     "su": 1,
+     "tanka": 1206,
+     "kin": null
+    },
+    {
+     "sku": "D1",
+     "su": 1,
+     "tanka": 5500,
+     "kin": null
+    },
+    {
+     "sku": "F1",
+     "su": 2,
+     "tanka": 885,
+     "kin": null
+    }
+   ],
+   "target": "SA9",
+   "rel": "SO3",
+   "kubun": 10,
+   "isPay": 1,
+   "kake": "20261031",
+   "tori": "T2",
+   "soko": "W1",
+   "expect": {
+    "su": 10,
+    "kin": 43536,
+    "taxable": [
+     30830,
+     7206,
+     5500
+    ],
+    "tax": [
+     3083,
+     576,
+     0
+    ],
+    "total": 47195,
+    "flag": 1,
+    "isPay": 1
+   },
+   "endFlag": 1
+  }
+ ],
+ "phases": [
+  {
+   "id": "F1",
+   "name": "受注・発注",
+   "stock": {
+    "qty": {},
+    "transit": {}
+   }
+  },
+  {
+   "id": "F2",
+   "name": "仕入",
+   "stock": {
+    "qty": {
+     "W1/A1": {
+      "202610": 33
+     },
+     "W1/A2": {
+      "202610": 30
+     },
+     "W1/B1": {
+      "202610": 25
+     },
+     "W1/B2": {
+      "202610": 19
+     },
+     "W1/C1": {
+      "202610": 41
+     },
+     "W1/C2": {
+      "202610": 13
+     },
+     "W1/D1": {
+      "202610": 20
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 15
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 21
+     },
+     "W1/G2": {
+      "202610": 7
+     },
+     "W1/H1": {
+      "202610": 21
+     },
+     "W1/H2": {
+      "202610": 30
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/C2": {
+      "202610": 10
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 20
+     }
+    },
+    "transit": {}
+   }
+  },
+  {
+   "id": "F3",
+   "name": "出荷売上",
+   "stock": {
+    "qty": {
+     "W1/A1": {
+      "202610": 28,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 25,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 20
+     },
+     "W1/B2": {
+      "202610": 15
+     },
+     "W1/C1": {
+      "202610": 29,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 16
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 12
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 15
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 10,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 15,
+      "202611": -2
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 11
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 21
+     }
+    },
+    "transit": {}
+   }
+  },
+  {
+   "id": "F4",
+   "name": "店舗売上・移動・在庫調整",
+   "stock": {
+    "qty": {
+     "S1/A1": {
+      "202610": 4
+     },
+     "S1/B1": {
+      "202610": 3,
+      "202611": 1
+     },
+     "S1/C1": {
+      "202610": 5,
+      "202611": 1
+     },
+     "S2/C1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S2/E1": {
+      "202610": 2
+     },
+     "S2/G1": {
+      "202610": 4,
+      "202611": -1
+     },
+     "S2/H2": {
+      "202610": 5,
+      "202611": -2
+     },
+     "W1/A1": {
+      "202610": 23,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 20,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 14
+     },
+     "W1/B2": {
+      "202610": 15
+     },
+     "W1/C1": {
+      "202610": 21,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 13
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 9
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 9
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 11,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 10,
+      "202611": -2
+     },
+     "W2/A2": {
+      "202610": 4
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 11
+     },
+     "W2/D1": {
+      "202610": 3
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 21
+     }
+    },
+    "transit": {
+     "S1/B1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S1/C1": {
+      "202610": 1,
+      "202611": -1
+     }
+    }
+   }
+  },
+  {
+   "id": "F5",
+   "name": "生地付属・入金・支払",
+   "stock": {
+    "qty": {
+     "S1/A1": {
+      "202610": 4
+     },
+     "S1/B1": {
+      "202610": 3,
+      "202611": 1
+     },
+     "S1/C1": {
+      "202610": 5,
+      "202611": 1
+     },
+     "S2/C1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S2/E1": {
+      "202610": 2
+     },
+     "S2/G1": {
+      "202610": 4,
+      "202611": -1
+     },
+     "S2/H2": {
+      "202610": 5,
+      "202611": -2
+     },
+     "W1/A1": {
+      "202610": 23,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 20,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 14
+     },
+     "W1/B2": {
+      "202610": 15
+     },
+     "W1/C1": {
+      "202610": 21,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 13
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 9
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 9
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 11,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 10,
+      "202611": -2
+     },
+     "W2/A2": {
+      "202610": 4
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 11
+     },
+     "W2/D1": {
+      "202610": 3
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 21
+     }
+    },
+    "transit": {
+     "S1/B1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S1/C1": {
+      "202610": 1,
+      "202611": -1
+     }
+    }
+   }
+  },
+  {
+   "id": "F6",
+   "name": "訂正・削除",
+   "stock": {
+    "qty": {
+     "S1/A1": {
+      "202610": 5
+     },
+     "S1/B1": {
+      "202610": 4,
+      "202611": 1
+     },
+     "S1/C1": {
+      "202610": 5,
+      "202611": 1
+     },
+     "S2/C1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S2/E1": {
+      "202610": 2
+     },
+     "S2/G1": {
+      "202610": 4,
+      "202611": -1
+     },
+     "S2/H2": {
+      "202610": 5,
+      "202611": -2
+     },
+     "W1/A1": {
+      "202610": 23,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 23,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 17
+     },
+     "W1/B2": {
+      "202610": 15
+     },
+     "W1/C1": {
+      "202610": 26,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 17
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 9
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 9
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 9,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 19,
+      "202611": -2
+     },
+     "W2/A2": {
+      "202610": 1
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 5
+     },
+     "W2/D1": {
+      "202610": -1
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 7
+     }
+    },
+    "transit": {
+     "S1/B1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S1/C1": {
+      "202610": 1,
+      "202611": -1
+     }
+    }
+   }
+  },
+  {
+   "id": "F7",
+   "name": "−数量の伝票と判断が必要な伝票",
+   "stock": {
+    "qty": {
+     "S1/A1": {
+      "202610": 5
+     },
+     "S1/B1": {
+      "202610": 4,
+      "202611": 1
+     },
+     "S1/C1": {
+      "202610": 5,
+      "202611": 1
+     },
+     "S2/C1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S2/E1": {
+      "202610": 2
+     },
+     "S2/G1": {
+      "202610": 4,
+      "202611": -1
+     },
+     "S2/H2": {
+      "202610": 5,
+      "202611": -2
+     },
+     "S9/A1": {
+      "202610": -1
+     },
+     "S9/B1": {
+      "202610": 2
+     },
+     "S9/C1": {
+      "202610": -1
+     },
+     "S9/E1": {
+      "202610": -2
+     },
+     "W1/A1": {
+      "202610": 23,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 23,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 17
+     },
+     "W1/B2": {
+      "202610": 15
+     },
+     "W1/C1": {
+      "202610": 26,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 17
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 9
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 9
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 9,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 19,
+      "202611": -2
+     },
+     "W2/A2": {
+      "202610": 1
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 5
+     },
+     "W2/D1": {
+      "202610": -1
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 7
+     },
+     "W9/A1": {
+      "202610": -4
+     },
+     "W9/C1": {
+      "202610": -4
+     },
+     "W9/G1": {
+      "202610": 5
+     },
+     "W9/H1": {
+      "202610": -5
+     },
+     "W9/N1": {
+      "202610": 3
+     }
+    },
+    "transit": {
+     "S1/B1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S1/C1": {
+      "202610": 1,
+      "202611": -1
+     }
+    }
+   },
+   "stockAsis": {
+    "qty": {
+     "S1/A1": {
+      "202610": 5
+     },
+     "S1/B1": {
+      "202610": 4,
+      "202611": 1
+     },
+     "S1/C1": {
+      "202610": 5,
+      "202611": 1
+     },
+     "S2/C1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S2/E1": {
+      "202610": 2
+     },
+     "S2/G1": {
+      "202610": 4,
+      "202611": -1
+     },
+     "S2/H2": {
+      "202610": 5,
+      "202611": -2
+     },
+     "S9/A1": {
+      "202610": -1
+     },
+     "S9/B1": {
+      "202610": 2
+     },
+     "S9/C1": {
+      "202610": -1
+     },
+     "S9/E1": {
+      "202610": -2
+     },
+     "W1/A1": {
+      "202610": 23,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 23,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 17
+     },
+     "W1/B2": {
+      "202610": 15
+     },
+     "W1/C1": {
+      "202610": 26,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 17
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 9
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 9
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 9,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 19,
+      "202611": -2
+     },
+     "W2/A2": {
+      "202610": 1
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 5
+     },
+     "W2/D1": {
+      "202610": -1
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 7
+     },
+     "W9/-": {
+      "202610": -1
+     },
+     "W9/A1": {
+      "202610": -4
+     },
+     "W9/C1": {
+      "202610": -4
+     },
+     "W9/D2": {
+      "202610": 2
+     },
+     "W9/G1": {
+      "202610": 5
+     },
+     "W9/H1": {
+      "202610": -5
+     },
+     "W9/N1": {
+      "202610": 3
+     }
+    },
+    "transit": {
+     "S1/B1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S1/C1": {
+      "202610": 1,
+      "202611": -1
+     }
+    }
+   },
+   "uriSei": [
+    {
+     "ym": "202610",
+     "shime": 10,
+     "code": "T3",
+     "from": "20261001",
+     "to": "20261010",
+     "due": "20261110",
+     "main": 55621,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      30939,
+      8182,
+      16500
+     ],
+     "tax": [
+      3094,
+      655,
+      0
+     ],
+     "total": 59370,
+     "kins": [
+      0,
+      0,
+      20000,
+      3000,
+      0
+     ],
+     "paid": 23000,
+     "balance": 36370
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "T3",
+     "from": "20261011",
+     "to": "20261020",
+     "due": "20261110",
+     "main": 59756,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      59756,
+      0,
+      0
+     ],
+     "tax": [
+      5976,
+      0,
+      0
+     ],
+     "total": 65732,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      1234
+     ],
+     "paid": 1234,
+     "balance": 64498
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "T4",
+     "from": "20260921",
+     "to": "20261020",
+     "due": "20270228",
+     "main": 13559,
+     "henpin": 5196,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      9662,
+      -1299,
+      0
+     ],
+     "tax": [
+      966,
+      -104,
+      0
+     ],
+     "total": 9225,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 9225
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T1",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 94865,
+     "henpin": 14470,
+     "nebiki": 2312,
+     "sonota": 0,
+     "taxable": [
+      71915,
+      6168,
+      0
+     ],
+     "tax": [
+      7191,
+      493,
+      0
+     ],
+     "total": 85767,
+     "kins": [
+      0,
+      660,
+      100000,
+      0,
+      0
+     ],
+     "paid": 100660,
+     "balance": -14893
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T2",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 42295,
+     "henpin": 9276,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      18506,
+      9013,
+      5500
+     ],
+     "tax": [
+      1831,
+      721,
+      0
+     ],
+     "total": 35571,
+     "kins": [
+      2000,
+      -110,
+      0,
+      0,
+      0
+     ],
+     "paid": 1890,
+     "balance": 33681
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T3",
+     "from": "20261021",
+     "to": "20261031",
+     "due": "20261110",
+     "main": 9835,
+     "henpin": 6078,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1599,
+      2158,
+      0
+     ],
+     "tax": [
+      160,
+      173,
+      0
+     ],
+     "total": 4090,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 4090
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T5",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 23941,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      19901,
+      4040,
+      0
+     ],
+     "tax": [
+      1732,
+      323,
+      0
+     ],
+     "total": 25996,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 25996
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T6",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 7210,
+     "henpin": -7260,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11880,
+      2590,
+      0
+     ],
+     "tax": [
+      1188,
+      207,
+      0
+     ],
+     "total": 15865,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 15865
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T7",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 70,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 70,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 70,
+     "asis": {
+      "ym": "202610",
+      "shime": 99,
+      "code": "T7",
+      "from": "20261001",
+      "to": "20261031",
+      "due": "20261130",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 70,
+      "taxable": [
+       70,
+       0,
+       0
+      ],
+      "tax": [
+       7,
+       0,
+       0
+      ],
+      "total": 77,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 77
+     }
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T8",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 2950,
+     "henpin": 0,
+     "nebiki": 1000,
+     "sonota": 0,
+     "taxable": [
+      2950,
+      0,
+      -1000
+     ],
+     "tax": [
+      295,
+      0,
+      0
+     ],
+     "total": 2245,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2245
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T9",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 8011,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1005,
+      1006,
+      0
+     ],
+     "tax": [
+      101,
+      80,
+      0
+     ],
+     "total": 8192,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 8192
+    },
+    {
+     "ym": "202611",
+     "shime": 10,
+     "code": "T3",
+     "from": "20261101",
+     "to": "20261110",
+     "due": "20261210",
+     "main": 14471,
+     "henpin": 4670,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11088,
+      -1287,
+      0
+     ],
+     "tax": [
+      1109,
+      -103,
+      0
+     ],
+     "total": 10807,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10807
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "T3",
+     "from": "20261111",
+     "to": "20261120",
+     "due": "20261210",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "T4",
+     "from": "20261021",
+     "to": "20261120",
+     "due": "20270330",
+     "main": 2016,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1009,
+      1007,
+      0
+     ],
+     "tax": [
+      100,
+      80,
+      0
+     ],
+     "total": 2196,
+     "kins": [
+      50000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 50000,
+     "balance": -47804
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T1",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T2",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T3",
+     "from": "20261121",
+     "to": "20261130",
+     "due": "20261210",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T5",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 2010,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2010,
+      0,
+      0
+     ],
+     "tax": [
+      201,
+      0,
+      0
+     ],
+     "total": 2211,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2211
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T6",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T7",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T8",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T9",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    }
+   ],
+   "kaiShi": [
+    {
+     "ym": "202610",
+     "shime": 10,
+     "code": "V3",
+     "from": "20261001",
+     "to": "20261010",
+     "due": "20261025",
+     "main": 61816,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      17223,
+      29193,
+      15400
+     ],
+     "tax": [
+      1723,
+      2336,
+      0
+     ],
+     "total": 65875,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 65875
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "V2",
+     "from": "20260921",
+     "to": "20261020",
+     "due": "20261215",
+     "main": 287074,
+     "henpin": 30882,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      255319,
+      873,
+      0
+     ],
+     "tax": [
+      25532,
+      69,
+      0
+     ],
+     "total": 281793,
+     "kins": [
+      30000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 30000,
+     "balance": 251793
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "V3",
+     "from": "20261011",
+     "to": "20261020",
+     "due": "20261025",
+     "main": 14606,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      8593,
+      6013,
+      0
+     ],
+     "tax": [
+      860,
+      482,
+      0
+     ],
+     "total": 15948,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 15948
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V1",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 744356,
+     "henpin": 25928,
+     "nebiki": 3709,
+     "sonota": 0,
+     "taxable": [
+      636791,
+      33928,
+      44000
+     ],
+     "tax": [
+      63679,
+      2714,
+      0
+     ],
+     "total": 781112,
+     "kins": [
+      200000,
+      880,
+      50000,
+      4000,
+      77
+     ],
+     "paid": 254957,
+     "balance": 526155
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V3",
+     "from": "20261021",
+     "to": "20261031",
+     "due": "20261025",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V6",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": -2170,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1282,
+      -3452,
+      0
+     ],
+     "tax": [
+      128,
+      -276,
+      0
+     ],
+     "total": -2318,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": -2318
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V7",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 57,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      209,
+      0,
+      0
+     ],
+     "total": 266,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 266,
+     "asis": {
+      "ym": "202610",
+      "shime": 99,
+      "code": "V7",
+      "from": "20261001",
+      "to": "20261031",
+      "due": "20261130",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 57,
+      "taxable": [
+       266,
+       0,
+       0
+      ],
+      "tax": [
+       236,
+       0,
+       0
+      ],
+      "total": 293,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 293
+     }
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V9",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 10590,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2001,
+      2589,
+      0
+     ],
+     "tax": [
+      200,
+      207,
+      0
+     ],
+     "total": 10997,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10997
+    },
+    {
+     "ym": "202611",
+     "shime": 10,
+     "code": "V3",
+     "from": "20261101",
+     "to": "20261110",
+     "due": "20261125",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "V2",
+     "from": "20261021",
+     "to": "20261120",
+     "due": "20270115",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      -1000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": -1000,
+     "balance": 1000
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "V3",
+     "from": "20261111",
+     "to": "20261120",
+     "due": "20261125",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V1",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 46800,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      39600,
+      7200,
+      0
+     ],
+     "tax": [
+      3960,
+      576,
+      0
+     ],
+     "total": 51336,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 51336
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V3",
+     "from": "20261121",
+     "to": "20261130",
+     "due": "20261125",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V6",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V7",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V9",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    }
+   ],
+   "uriKake": [
+    {
+     "ym": "202610",
+     "code": "T1",
+     "main": 94865,
+     "henpin": 14470,
+     "nebiki": 2312,
+     "sonota": 0,
+     "taxable": [
+      71915,
+      6168,
+      0
+     ],
+     "tax": [
+      7191,
+      493,
+      0
+     ],
+     "total": 85767,
+     "kins": [
+      0,
+      660,
+      100000,
+      0,
+      0
+     ],
+     "paid": 100660,
+     "balance": -14893
+    },
+    {
+     "ym": "202610",
+     "code": "T2",
+     "main": 42295,
+     "henpin": 9276,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      18506,
+      9013,
+      5500
+     ],
+     "tax": [
+      1831,
+      721,
+      0
+     ],
+     "total": 35571,
+     "kins": [
+      2000,
+      -110,
+      0,
+      0,
+      0
+     ],
+     "paid": 1890,
+     "balance": 33681
+    },
+    {
+     "ym": "202610",
+     "code": "T3",
+     "main": 125212,
+     "henpin": 6078,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      92294,
+      10340,
+      16500
+     ],
+     "tax": [
+      9230,
+      828,
+      0
+     ],
+     "total": 129192,
+     "kins": [
+      0,
+      0,
+      20000,
+      3000,
+      1234
+     ],
+     "paid": 24234,
+     "balance": 104958
+    },
+    {
+     "ym": "202610",
+     "code": "T4",
+     "main": 15575,
+     "henpin": 5196,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      10671,
+      -292,
+      0
+     ],
+     "tax": [
+      1066,
+      -24,
+      0
+     ],
+     "total": 11421,
+     "kins": [
+      50000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 50000,
+     "balance": -38579
+    },
+    {
+     "ym": "202610",
+     "code": "T5",
+     "main": 23941,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      19901,
+      4040,
+      0
+     ],
+     "tax": [
+      1732,
+      323,
+      0
+     ],
+     "total": 25996,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 25996
+    },
+    {
+     "ym": "202610",
+     "code": "T6",
+     "main": 7210,
+     "henpin": -7260,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11880,
+      2590,
+      0
+     ],
+     "tax": [
+      1188,
+      207,
+      0
+     ],
+     "total": 15865,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 15865
+    },
+    {
+     "ym": "202610",
+     "code": "T7",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 70,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 70,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 70,
+     "asis": {
+      "ym": "202610",
+      "code": "T7",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 70,
+      "taxable": [
+       70,
+       0,
+       0
+      ],
+      "tax": [
+       7,
+       0,
+       0
+      ],
+      "total": 77,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 77
+     }
+    },
+    {
+     "ym": "202610",
+     "code": "T8",
+     "main": 2950,
+     "henpin": 0,
+     "nebiki": 1000,
+     "sonota": 0,
+     "taxable": [
+      2950,
+      0,
+      -1000
+     ],
+     "tax": [
+      295,
+      0,
+      0
+     ],
+     "total": 2245,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2245
+    },
+    {
+     "ym": "202610",
+     "code": "T9",
+     "main": 8011,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1005,
+      1006,
+      0
+     ],
+     "tax": [
+      101,
+      80,
+      0
+     ],
+     "total": 8192,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 8192
+    },
+    {
+     "ym": "202611",
+     "code": "T3",
+     "main": 14471,
+     "henpin": 4670,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11088,
+      -1287,
+      0
+     ],
+     "tax": [
+      1109,
+      -103,
+      0
+     ],
+     "total": 10807,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10807
+    },
+    {
+     "ym": "202611",
+     "code": "T5",
+     "main": 2010,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2010,
+      0,
+      0
+     ],
+     "tax": [
+      201,
+      0,
+      0
+     ],
+     "total": 2211,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2211
+    }
+   ],
+   "kaiKake": [
+    {
+     "ym": "202610",
+     "code": "V1",
+     "main": 744356,
+     "henpin": 25928,
+     "nebiki": 3709,
+     "sonota": 0,
+     "taxable": [
+      636791,
+      33928,
+      44000
+     ],
+     "tax": [
+      63679,
+      2714,
+      0
+     ],
+     "total": 781112,
+     "kins": [
+      200000,
+      880,
+      50000,
+      4000,
+      77
+     ],
+     "paid": 254957,
+     "balance": 526155
+    },
+    {
+     "ym": "202610",
+     "code": "V2",
+     "main": 287074,
+     "henpin": 30882,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      255319,
+      873,
+      0
+     ],
+     "tax": [
+      25532,
+      69,
+      0
+     ],
+     "total": 281793,
+     "kins": [
+      29000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 29000,
+     "balance": 252793
+    },
+    {
+     "ym": "202610",
+     "code": "V3",
+     "main": 76422,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      25816,
+      35206,
+      15400
+     ],
+     "tax": [
+      2582,
+      2817,
+      0
+     ],
+     "total": 81821,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 81821
+    },
+    {
+     "ym": "202610",
+     "code": "V6",
+     "main": -2170,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1282,
+      -3452,
+      0
+     ],
+     "tax": [
+      128,
+      -276,
+      0
+     ],
+     "total": -2318,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": -2318
+    },
+    {
+     "ym": "202610",
+     "code": "V7",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 57,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      209,
+      0,
+      0
+     ],
+     "total": 266,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 266,
+     "asis": {
+      "ym": "202610",
+      "code": "V7",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 57,
+      "taxable": [
+       266,
+       0,
+       0
+      ],
+      "tax": [
+       236,
+       0,
+       0
+      ],
+      "total": 293,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 293
+     }
+    },
+    {
+     "ym": "202610",
+     "code": "V9",
+     "main": 10590,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2001,
+      2589,
+      0
+     ],
+     "tax": [
+      200,
+      207,
+      0
+     ],
+     "total": 10997,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10997
+    },
+    {
+     "ym": "202611",
+     "code": "V1",
+     "main": 46800,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      39600,
+      7200,
+      0
+     ],
+     "tax": [
+      3960,
+      576,
+      0
+     ],
+     "total": 51336,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 51336
+    }
+   ]
+  },
+  {
+   "id": "F8",
+   "name": "請求計算後の訂正",
+   "stock": {
+    "qty": {
+     "S1/A1": {
+      "202610": 5
+     },
+     "S1/B1": {
+      "202610": 4,
+      "202611": 1
+     },
+     "S1/C1": {
+      "202610": 5,
+      "202611": 1
+     },
+     "S2/C1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S2/E1": {
+      "202610": 2
+     },
+     "S2/G1": {
+      "202610": 4,
+      "202611": -1
+     },
+     "S2/H2": {
+      "202610": 5,
+      "202611": -2
+     },
+     "S9/A1": {
+      "202610": -1
+     },
+     "S9/B1": {
+      "202610": 2
+     },
+     "S9/C1": {
+      "202610": -1
+     },
+     "S9/E1": {
+      "202610": -2
+     },
+     "W1/A1": {
+      "202610": 23,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 23,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 17
+     },
+     "W1/B2": {
+      "202610": 14
+     },
+     "W1/C1": {
+      "202610": 26,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 17
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 9
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 9
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 9,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 19,
+      "202611": -2
+     },
+     "W2/A2": {
+      "202610": 1
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 5
+     },
+     "W2/D1": {
+      "202610": -1
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 7
+     },
+     "W9/A1": {
+      "202610": -4
+     },
+     "W9/C1": {
+      "202610": -4
+     },
+     "W9/G1": {
+      "202610": 5
+     },
+     "W9/H1": {
+      "202610": -5
+     },
+     "W9/N1": {
+      "202610": 3
+     }
+    },
+    "transit": {
+     "S1/B1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S1/C1": {
+      "202610": 1,
+      "202611": -1
+     }
+    }
+   },
+   "stockAsis": {
+    "qty": {
+     "S1/A1": {
+      "202610": 5
+     },
+     "S1/B1": {
+      "202610": 4,
+      "202611": 1
+     },
+     "S1/C1": {
+      "202610": 5,
+      "202611": 1
+     },
+     "S2/C1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S2/E1": {
+      "202610": 2
+     },
+     "S2/G1": {
+      "202610": 4,
+      "202611": -1
+     },
+     "S2/H2": {
+      "202610": 5,
+      "202611": -2
+     },
+     "S9/A1": {
+      "202610": -1
+     },
+     "S9/B1": {
+      "202610": 2
+     },
+     "S9/C1": {
+      "202610": -1
+     },
+     "S9/E1": {
+      "202610": -2
+     },
+     "W1/A1": {
+      "202610": 23,
+      "202611": -1
+     },
+     "W1/A2": {
+      "202610": 23,
+      "201909": -1
+     },
+     "W1/B1": {
+      "202610": 17
+     },
+     "W1/B2": {
+      "202610": 14
+     },
+     "W1/C1": {
+      "202610": 26,
+      "201909": -4
+     },
+     "W1/C2": {
+      "202610": 5,
+      "202611": 1
+     },
+     "W1/D1": {
+      "202610": 17
+     },
+     "W1/D2": {
+      "202610": 7
+     },
+     "W1/E1": {
+      "202610": 9
+     },
+     "W1/E2": {
+      "202610": 6
+     },
+     "W1/G1": {
+      "202610": 9
+     },
+     "W1/G2": {
+      "202610": 5
+     },
+     "W1/H1": {
+      "202610": 9,
+      "201909": -2,
+      "202611": 1
+     },
+     "W1/H2": {
+      "202610": 19,
+      "202611": -2
+     },
+     "W2/A2": {
+      "202610": 1
+     },
+     "W2/B1": {
+      "202610": 2
+     },
+     "W2/B2": {
+      "202610": 1
+     },
+     "W2/C2": {
+      "202610": 5
+     },
+     "W2/D1": {
+      "202610": -1
+     },
+     "W2/D2": {
+      "202610": 1
+     },
+     "W2/H1": {
+      "202610": 7
+     },
+     "W9/-": {
+      "202610": -1
+     },
+     "W9/A1": {
+      "202610": -4
+     },
+     "W9/C1": {
+      "202610": -4
+     },
+     "W9/D2": {
+      "202610": 2
+     },
+     "W9/G1": {
+      "202610": 5
+     },
+     "W9/H1": {
+      "202610": -5
+     },
+     "W9/N1": {
+      "202610": 3
+     }
+    },
+    "transit": {
+     "S1/B1": {
+      "202610": 2,
+      "202611": -1
+     },
+     "S1/C1": {
+      "202610": 1,
+      "202611": -1
+     }
+    }
+   },
+   "uriSei": [
+    {
+     "ym": "202610",
+     "shime": 10,
+     "code": "T3",
+     "from": "20261001",
+     "to": "20261010",
+     "due": "20261110",
+     "main": 55621,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      30939,
+      8182,
+      16500
+     ],
+     "tax": [
+      3094,
+      655,
+      0
+     ],
+     "total": 59370,
+     "kins": [
+      0,
+      0,
+      20000,
+      3000,
+      0
+     ],
+     "paid": 23000,
+     "balance": 36370
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "T3",
+     "from": "20261011",
+     "to": "20261020",
+     "due": "20261110",
+     "main": 59756,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      59756,
+      0,
+      0
+     ],
+     "tax": [
+      5976,
+      0,
+      0
+     ],
+     "total": 65732,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      1234
+     ],
+     "paid": 1234,
+     "balance": 64498
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "T4",
+     "from": "20260921",
+     "to": "20261020",
+     "due": "20270228",
+     "main": 13559,
+     "henpin": 5196,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      9662,
+      -1299,
+      0
+     ],
+     "tax": [
+      966,
+      -104,
+      0
+     ],
+     "total": 9225,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 9225
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T1",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 94865,
+     "henpin": 14470,
+     "nebiki": 2312,
+     "sonota": 0,
+     "taxable": [
+      71915,
+      6168,
+      0
+     ],
+     "tax": [
+      7191,
+      493,
+      0
+     ],
+     "total": 85767,
+     "kins": [
+      0,
+      660,
+      100000,
+      0,
+      0
+     ],
+     "paid": 100660,
+     "balance": -14893
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T2",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 49560,
+     "henpin": 9276,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      25771,
+      9013,
+      5500
+     ],
+     "tax": [
+      2557,
+      721,
+      0
+     ],
+     "total": 43562,
+     "kins": [
+      2000,
+      -110,
+      0,
+      0,
+      0
+     ],
+     "paid": 1890,
+     "balance": 41672
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T3",
+     "from": "20261021",
+     "to": "20261031",
+     "due": "20261110",
+     "main": 9835,
+     "henpin": 6078,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1599,
+      2158,
+      0
+     ],
+     "tax": [
+      160,
+      173,
+      0
+     ],
+     "total": 4090,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 4090
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T5",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 23941,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      19901,
+      4040,
+      0
+     ],
+     "tax": [
+      1732,
+      323,
+      0
+     ],
+     "total": 25996,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 25996
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T6",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 7210,
+     "henpin": -7260,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11880,
+      2590,
+      0
+     ],
+     "tax": [
+      1188,
+      207,
+      0
+     ],
+     "total": 15865,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 15865
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T7",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 70,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 70,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 70,
+     "asis": {
+      "ym": "202610",
+      "shime": 99,
+      "code": "T7",
+      "from": "20261001",
+      "to": "20261031",
+      "due": "20261130",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 70,
+      "taxable": [
+       70,
+       0,
+       0
+      ],
+      "tax": [
+       7,
+       0,
+       0
+      ],
+      "total": 77,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 77
+     }
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T8",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 2950,
+     "henpin": 0,
+     "nebiki": 1000,
+     "sonota": 0,
+     "taxable": [
+      2950,
+      0,
+      -1000
+     ],
+     "tax": [
+      295,
+      0,
+      0
+     ],
+     "total": 2245,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2245
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "T9",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 8011,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1005,
+      1006,
+      0
+     ],
+     "tax": [
+      101,
+      80,
+      0
+     ],
+     "total": 8192,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 8192
+    },
+    {
+     "ym": "202611",
+     "shime": 10,
+     "code": "T3",
+     "from": "20261101",
+     "to": "20261110",
+     "due": "20261210",
+     "main": 14471,
+     "henpin": 4670,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11088,
+      -1287,
+      0
+     ],
+     "tax": [
+      1109,
+      -103,
+      0
+     ],
+     "total": 10807,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10807
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "T3",
+     "from": "20261111",
+     "to": "20261120",
+     "due": "20261210",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "T4",
+     "from": "20261021",
+     "to": "20261120",
+     "due": "20270330",
+     "main": 2016,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1009,
+      1007,
+      0
+     ],
+     "tax": [
+      100,
+      80,
+      0
+     ],
+     "total": 2196,
+     "kins": [
+      50000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 50000,
+     "balance": -47804
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T1",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T2",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T3",
+     "from": "20261121",
+     "to": "20261130",
+     "due": "20261210",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T5",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 2010,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2010,
+      0,
+      0
+     ],
+     "tax": [
+      201,
+      0,
+      0
+     ],
+     "total": 2211,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2211
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T6",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T7",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T8",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "T9",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    }
+   ],
+   "kaiShi": [
+    {
+     "ym": "202610",
+     "shime": 10,
+     "code": "V3",
+     "from": "20261001",
+     "to": "20261010",
+     "due": "20261025",
+     "main": 61816,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      17223,
+      29193,
+      15400
+     ],
+     "tax": [
+      1723,
+      2336,
+      0
+     ],
+     "total": 65875,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 65875
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "V2",
+     "from": "20260921",
+     "to": "20261020",
+     "due": "20261215",
+     "main": 287074,
+     "henpin": 30882,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      255319,
+      873,
+      0
+     ],
+     "tax": [
+      25532,
+      69,
+      0
+     ],
+     "total": 281793,
+     "kins": [
+      30000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 30000,
+     "balance": 251793
+    },
+    {
+     "ym": "202610",
+     "shime": 20,
+     "code": "V3",
+     "from": "20261011",
+     "to": "20261020",
+     "due": "20261025",
+     "main": 14606,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      8593,
+      6013,
+      0
+     ],
+     "tax": [
+      860,
+      482,
+      0
+     ],
+     "total": 15948,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 15948
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V1",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 744356,
+     "henpin": 25928,
+     "nebiki": 3709,
+     "sonota": 0,
+     "taxable": [
+      636791,
+      33928,
+      44000
+     ],
+     "tax": [
+      63679,
+      2714,
+      0
+     ],
+     "total": 781112,
+     "kins": [
+      200000,
+      880,
+      50000,
+      4000,
+      77
+     ],
+     "paid": 254957,
+     "balance": 526155
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V3",
+     "from": "20261021",
+     "to": "20261031",
+     "due": "20261025",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V6",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": -2170,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1282,
+      -3452,
+      0
+     ],
+     "tax": [
+      128,
+      -276,
+      0
+     ],
+     "total": -2318,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": -2318
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V7",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 57,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      209,
+      0,
+      0
+     ],
+     "total": 266,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 266,
+     "asis": {
+      "ym": "202610",
+      "shime": 99,
+      "code": "V7",
+      "from": "20261001",
+      "to": "20261031",
+      "due": "20261130",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 57,
+      "taxable": [
+       266,
+       0,
+       0
+      ],
+      "tax": [
+       236,
+       0,
+       0
+      ],
+      "total": 293,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 293
+     }
+    },
+    {
+     "ym": "202610",
+     "shime": 99,
+     "code": "V9",
+     "from": "20261001",
+     "to": "20261031",
+     "due": "20261130",
+     "main": 10590,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2001,
+      2589,
+      0
+     ],
+     "tax": [
+      200,
+      207,
+      0
+     ],
+     "total": 10997,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10997
+    },
+    {
+     "ym": "202611",
+     "shime": 10,
+     "code": "V3",
+     "from": "20261101",
+     "to": "20261110",
+     "due": "20261125",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "V2",
+     "from": "20261021",
+     "to": "20261120",
+     "due": "20270115",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      -1000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": -1000,
+     "balance": 1000
+    },
+    {
+     "ym": "202611",
+     "shime": 20,
+     "code": "V3",
+     "from": "20261111",
+     "to": "20261120",
+     "due": "20261125",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V1",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 46800,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      39600,
+      7200,
+      0
+     ],
+     "tax": [
+      3960,
+      576,
+      0
+     ],
+     "total": 51336,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 51336
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V3",
+     "from": "20261121",
+     "to": "20261130",
+     "due": "20261125",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V6",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V7",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    },
+    {
+     "ym": "202611",
+     "shime": 99,
+     "code": "V9",
+     "from": "20261101",
+     "to": "20261130",
+     "due": "20261231",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 0
+    }
+   ],
+   "uriKake": [
+    {
+     "ym": "202610",
+     "code": "T1",
+     "main": 94865,
+     "henpin": 14470,
+     "nebiki": 2312,
+     "sonota": 0,
+     "taxable": [
+      71915,
+      6168,
+      0
+     ],
+     "tax": [
+      7191,
+      493,
+      0
+     ],
+     "total": 85767,
+     "kins": [
+      0,
+      660,
+      100000,
+      0,
+      0
+     ],
+     "paid": 100660,
+     "balance": -14893
+    },
+    {
+     "ym": "202610",
+     "code": "T2",
+     "main": 49560,
+     "henpin": 9276,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      25771,
+      9013,
+      5500
+     ],
+     "tax": [
+      2557,
+      721,
+      0
+     ],
+     "total": 43562,
+     "kins": [
+      2000,
+      -110,
+      0,
+      0,
+      0
+     ],
+     "paid": 1890,
+     "balance": 41672
+    },
+    {
+     "ym": "202610",
+     "code": "T3",
+     "main": 125212,
+     "henpin": 6078,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      92294,
+      10340,
+      16500
+     ],
+     "tax": [
+      9230,
+      828,
+      0
+     ],
+     "total": 129192,
+     "kins": [
+      0,
+      0,
+      20000,
+      3000,
+      1234
+     ],
+     "paid": 24234,
+     "balance": 104958
+    },
+    {
+     "ym": "202610",
+     "code": "T4",
+     "main": 15575,
+     "henpin": 5196,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      10671,
+      -292,
+      0
+     ],
+     "tax": [
+      1066,
+      -24,
+      0
+     ],
+     "total": 11421,
+     "kins": [
+      50000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 50000,
+     "balance": -38579
+    },
+    {
+     "ym": "202610",
+     "code": "T5",
+     "main": 23941,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      19901,
+      4040,
+      0
+     ],
+     "tax": [
+      1732,
+      323,
+      0
+     ],
+     "total": 25996,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 25996
+    },
+    {
+     "ym": "202610",
+     "code": "T6",
+     "main": 7210,
+     "henpin": -7260,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11880,
+      2590,
+      0
+     ],
+     "tax": [
+      1188,
+      207,
+      0
+     ],
+     "total": 15865,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 15865
+    },
+    {
+     "ym": "202610",
+     "code": "T7",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 70,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      0,
+      0,
+      0
+     ],
+     "total": 70,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 70,
+     "asis": {
+      "ym": "202610",
+      "code": "T7",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 70,
+      "taxable": [
+       70,
+       0,
+       0
+      ],
+      "tax": [
+       7,
+       0,
+       0
+      ],
+      "total": 77,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 77
+     }
+    },
+    {
+     "ym": "202610",
+     "code": "T8",
+     "main": 2950,
+     "henpin": 0,
+     "nebiki": 1000,
+     "sonota": 0,
+     "taxable": [
+      2950,
+      0,
+      -1000
+     ],
+     "tax": [
+      295,
+      0,
+      0
+     ],
+     "total": 2245,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2245
+    },
+    {
+     "ym": "202610",
+     "code": "T9",
+     "main": 8011,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1005,
+      1006,
+      0
+     ],
+     "tax": [
+      101,
+      80,
+      0
+     ],
+     "total": 8192,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 8192
+    },
+    {
+     "ym": "202611",
+     "code": "T3",
+     "main": 14471,
+     "henpin": 4670,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      11088,
+      -1287,
+      0
+     ],
+     "tax": [
+      1109,
+      -103,
+      0
+     ],
+     "total": 10807,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10807
+    },
+    {
+     "ym": "202611",
+     "code": "T5",
+     "main": 2010,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2010,
+      0,
+      0
+     ],
+     "tax": [
+      201,
+      0,
+      0
+     ],
+     "total": 2211,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 2211
+    }
+   ],
+   "kaiKake": [
+    {
+     "ym": "202610",
+     "code": "V1",
+     "main": 744356,
+     "henpin": 25928,
+     "nebiki": 3709,
+     "sonota": 0,
+     "taxable": [
+      636791,
+      33928,
+      44000
+     ],
+     "tax": [
+      63679,
+      2714,
+      0
+     ],
+     "total": 781112,
+     "kins": [
+      200000,
+      880,
+      50000,
+      4000,
+      77
+     ],
+     "paid": 254957,
+     "balance": 526155
+    },
+    {
+     "ym": "202610",
+     "code": "V2",
+     "main": 287074,
+     "henpin": 30882,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      255319,
+      873,
+      0
+     ],
+     "tax": [
+      25532,
+      69,
+      0
+     ],
+     "total": 281793,
+     "kins": [
+      29000,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 29000,
+     "balance": 252793
+    },
+    {
+     "ym": "202610",
+     "code": "V3",
+     "main": 76422,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      25816,
+      35206,
+      15400
+     ],
+     "tax": [
+      2582,
+      2817,
+      0
+     ],
+     "total": 81821,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 81821
+    },
+    {
+     "ym": "202610",
+     "code": "V6",
+     "main": -2170,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      1282,
+      -3452,
+      0
+     ],
+     "tax": [
+      128,
+      -276,
+      0
+     ],
+     "total": -2318,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": -2318
+    },
+    {
+     "ym": "202610",
+     "code": "V7",
+     "main": 0,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 57,
+     "taxable": [
+      0,
+      0,
+      0
+     ],
+     "tax": [
+      209,
+      0,
+      0
+     ],
+     "total": 266,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 266,
+     "asis": {
+      "ym": "202610",
+      "code": "V7",
+      "main": 0,
+      "henpin": 0,
+      "nebiki": 0,
+      "sonota": 57,
+      "taxable": [
+       266,
+       0,
+       0
+      ],
+      "tax": [
+       236,
+       0,
+       0
+      ],
+      "total": 293,
+      "kins": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "paid": 0,
+      "balance": 293
+     }
+    },
+    {
+     "ym": "202610",
+     "code": "V9",
+     "main": 10590,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      2001,
+      2589,
+      0
+     ],
+     "tax": [
+      200,
+      207,
+      0
+     ],
+     "total": 10997,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 10997
+    },
+    {
+     "ym": "202611",
+     "code": "V1",
+     "main": 46800,
+     "henpin": 0,
+     "nebiki": 0,
+     "sonota": 0,
+     "taxable": [
+      39600,
+      7200,
+      0
+     ],
+     "tax": [
+      3960,
+      576,
+      0
+     ],
+     "total": 51336,
+     "kins": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "paid": 0,
+     "balance": 51336
+    }
+   ]
+  }
+ ]
+}

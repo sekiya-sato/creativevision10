@@ -24,4 +24,8 @@
     <!-- pack://application:,,,/cv10-default.ico は起動アセンブリ（UatVm）から引かれるため、メインメニュー（democapture）用に同じアイコンを持つ。 -->
     <Resource Include="..\..\..\CvWpfclient\cv10-default.ico" Link="cv10-default.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 総合テスト(totalflow)のケースと期待値。Doc/test/totalflow/build_cases.py が出力する。 -->
+    <Content Include="..\totalflow\cases.json" Link="totalflow\cases.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
