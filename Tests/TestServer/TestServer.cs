@@ -322,7 +322,7 @@ public class CoreServiceTests {
 	}
 
 	[TestMethod]
-	public void RegisterDailySqliteWalCheckpointTask_RegistersTwoAmSchedule() {
+	public void RegisterDailySqliteWalCheckpointTask_RegistersOneFiftyFiveAmSchedule() {
 		var schedulerService = _schedulerService ?? throw new AssertFailedException("SchedulerService not initialized");
 
 		var result = schedulerService.RegisterDailySqliteWalCheckpointTask();
@@ -333,11 +333,11 @@ public class CoreServiceTests {
 		Assert.IsNotNull(scheduledTask);
 
 		var next = scheduledTask!.CrontabSchedule.GetNextOccurrence(new DateTime(2026, 5, 23, 1, 0, 0));
-		Assert.AreEqual(new DateTime(2026, 5, 23, 2, 0, 0), next);
+		Assert.AreEqual(new DateTime(2026, 5, 23, 1, 55, 0), next);
 	}
 
 	[TestMethod]
-	public void RegisterMonthlyResummaryTask_RegistersOneTenAmSchedule() {
+	public void RegisterMonthlyResummaryTask_RegistersOneFiveAmSchedule() {
 		var schedulerService = _schedulerService ?? throw new AssertFailedException("SchedulerService not initialized");
 
 		var result = schedulerService.RegisterMonthlyResummaryTask();
@@ -349,7 +349,7 @@ public class CoreServiceTests {
 		Assert.AreEqual(SchedulerService.MonthlyResummaryTaskId, taskId);
 
 		var next = scheduledTask!.CrontabSchedule.GetNextOccurrence(new DateTime(2026, 5, 23, 1, 0, 0));
-		Assert.AreEqual(new DateTime(2026, 5, 23, 1, 10, 0), next);
+		Assert.AreEqual(new DateTime(2026, 5, 23, 1, 5, 0), next);
 	}
 
 	/// <summary>
