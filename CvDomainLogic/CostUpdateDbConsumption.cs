@@ -201,8 +201,9 @@ WHERE DenDay BETWEEN @0 AND @1", period.DayFrom, period.DayTo);
 					rows.Add(NewErrorRow(sourceType, header.Id, lineNo, header.DenDay, header.Vdu, "消化仕入先が無効です。", shohin));
 					continue;
 				}
-				if (line.Su <= 0) {
-					rows.Add(NewErrorRow(sourceType, header.Id, lineNo, header.DenDay, header.Vdu, "売上明細数量が0以下です。", shohin));
+				// −数量は符号どおり計上する(設計判断記録§3.7)。0は計上する数量が無いためエラーのままにする
+				if (line.Su == 0) {
+					rows.Add(NewErrorRow(sourceType, header.Id, lineNo, header.DenDay, header.Vdu, "売上明細数量が0です。", shohin));
 					continue;
 				}
 
@@ -556,7 +557,7 @@ WHERE DenDay BETWEEN @0 AND @1", period.DayFrom, period.DayTo);
 					Id_Siz = src.Id_Siz,
 					Code_Siz = src.Code_Siz,
 					Mei_Siz = src.Mei_Siz,
-					// 数量は正値で保持し、正負はヘッダCalcFlag(Kubun)で表現する
+					// 数量は売上明細の値のまま(−数量は−)保持し、仕入・返品の別はヘッダCalcFlag(Kubun)で表現する
 					Su = src.Su,
 					Tanka = (int)plan.UnitCost,
 					Gedai = (int)plan.UnitCost,
@@ -597,7 +598,7 @@ WHERE DenDay BETWEEN @0 AND @1", period.DayFrom, period.DayTo);
 			shiireHeader.Tax1 = totals.Tax1;
 			shiireHeader.Tax2 = totals.Tax2;
 			shiireHeader.Tax3 = totals.Tax3;
-			shiireHeader.Total = Math.Abs(shiireHeader.KingakuTotal) + totals.TaxTotal;
+			shiireHeader.Total = shiireHeader.KingakuTotal + totals.TaxTotal;
 
 			_db.Insert(shiireHeader);
 			count++;

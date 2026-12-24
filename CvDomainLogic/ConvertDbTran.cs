@@ -1407,7 +1407,7 @@ WHERE {child}.RelateNo1 > 0
 		header.Tax1 = totals.Tax1;
 		header.Tax2 = totals.Tax2;
 		header.Tax3 = totals.Tax3;
-		header.Total = Math.Abs(kingakuTotal) + totals.TaxTotal;
+		header.Total = kingakuTotal + totals.TaxTotal;
 		return totals.TaxTotal;
 	}
 

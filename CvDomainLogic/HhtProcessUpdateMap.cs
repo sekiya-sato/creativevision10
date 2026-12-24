@@ -748,7 +748,7 @@ where d.Jan1 in ({placeholders}) or d.Jan2 in ({placeholders}) or d.Jan3 in ({pl
 		slip.Tax1 = totals.Tax1;
 		slip.Tax2 = totals.Tax2;
 		slip.Tax3 = totals.Tax3;
-		slip.Total = Math.Abs(kingakuTotal) + totals.TaxTotal;
+		slip.Total = kingakuTotal + totals.TaxTotal;
 	}
 
 	/// <summary>

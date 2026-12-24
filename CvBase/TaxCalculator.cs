@@ -10,13 +10,13 @@ namespace CvBase;
 /// </para>
 /// </summary>
 public interface ITaxMeisaiLine {
-	/// <summary>明細金額。丸めは絶対値で行う</summary>
+	/// <summary>明細金額（符号付き）。丸めは絶対値で行い符号を戻す</summary>
 	long TaxKingaku { get; }
 	/// <summary>消費税区分(MasterSysTax.Id 1-3、0=非課税)</summary>
 	long TaxId { get; set; }
 	/// <summary>適用消費税率(%)</summary>
 	int TaxRatePercent { get; set; }
-	/// <summary>明細消費税額。常に正値</summary>
+	/// <summary>明細消費税額。明細金額と同じ符号</summary>
 	long TaxAmount { get; set; }
 }
 
@@ -82,6 +82,7 @@ public readonly record struct TaxTotals(
 /// 明細別消費税の共通計算処理。
 /// <para>
 /// 明細の税率・税区分は伝票時点の監査値として保持する。返品の数量・金額は正数のため、集計時にヘッダのCalcFlagで符号を付ける。
+/// −数量・−金額の明細は符号どおりに計上し、課税対象額・税額も差し引いた値（−になり得る）にする。
 /// 伝票単位（<see cref="EnumTaxCalcUnit.Slip"/>）では税区分ごとに1回だけ丸めてヘッダへ確定させ、
 /// 請求単位（<see cref="EnumTaxCalcUnit.Billing"/>）では課税対象額の集計のみ行い、税額は請求計算側で確定する。
 /// </para>
@@ -113,7 +114,7 @@ public static class TaxCalculator {
 		// 2. 税区分(1-3)ごとの課税対象額。0または1-3以外は集計対象外
 		long taxable1 = 0, taxable2 = 0, taxable3 = 0;
 		foreach (var m in lines) {
-			var amount = Math.Abs(m.TaxKingaku);
+			var amount = m.TaxKingaku;
 			switch (m.TaxId) {
 				case 1: taxable1 += amount; break;
 				case 2: taxable2 += amount; break;
@@ -147,9 +148,11 @@ public static class TaxCalculator {
 	/// <summary>
 	/// 税区分ごとに1回だけ丸めた税額(<paramref name="taxTotal"/>)を、同じ税区分の明細へ課税対象額の比で按分する。
 	/// 単純な比例配分は合計がずれるため、端数は課税対象額(絶対値)が最大の行へ寄せて必ず合計を一致させる。
+	/// 符号が混ざる場合は差引後の課税対象額が0に近づき比が発散するため、明細ごとの税額(切捨)を配ってから端数を同じ符号の明細へ戻す。
 	/// </summary>
 	static void Apportion(IList<ITaxMeisaiLine> lines, long taxId, long taxableTotal, long taxTotal) {
-		if (taxTotal == 0 || taxableTotal == 0) {
+		var mixed = lines.Any(m => m.TaxId == taxId && m.TaxKingaku > 0) && lines.Any(m => m.TaxId == taxId && m.TaxKingaku < 0);
+		if (!mixed && (taxTotal == 0 || taxableTotal == 0)) {
 			return;
 		}
 		long allocated = 0;
@@ -160,7 +163,9 @@ public static class TaxCalculator {
 				continue;
 			}
 			var abs = Math.Abs(m.TaxKingaku);
-			var share = taxTotal * abs / taxableTotal;
+			var share = mixed
+				? TranCalcBase.RoundTax(m.TaxKingaku, m.TaxRatePercent, EnumRounding.Floor)
+				: taxTotal * m.TaxKingaku / taxableTotal;
 			m.TaxAmount = share;
 			allocated += share;
 			if (abs > maxAbs) {
@@ -169,6 +174,15 @@ public static class TaxCalculator {
 			}
 		}
 		var remainder = taxTotal - allocated;
+		if (mixed) {
+			// 切捨で足りない分は同じ符号の明細から出ているので、その明細へ1円ずつ戻す（逆符号の明細へ寄せない）
+			var step = Math.Sign(remainder);
+			foreach (var m in lines.Where(m => m.TaxId == taxId && Math.Sign(m.TaxKingaku) == step).OrderByDescending(m => Math.Abs(m.TaxKingaku))) {
+				if (remainder == 0) break;
+				m.TaxAmount += step;
+				remainder -= step;
+			}
+		}
 		if (remainder != 0 && maxLine != null) {
 			maxLine.TaxAmount += remainder;
 		}

@@ -345,7 +345,7 @@ public partial class LogisticsLinkDb {
 		slip.Tax1 = totals.Tax1;
 		slip.Tax2 = totals.Tax2;
 		slip.Tax3 = totals.Tax3;
-		slip.Total = Math.Abs(meisai.Sum(x => x.Kingaku)) + totals.TaxTotal;
+		slip.Total = meisai.Sum(x => x.Kingaku) + totals.TaxTotal;
 	}
 
 	private static string SlipMemo(List<TranLogisticsLine> group) => $"WMS受信 {group[0].Id_Batch}";

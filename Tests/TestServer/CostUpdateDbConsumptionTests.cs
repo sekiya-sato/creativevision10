@@ -473,7 +473,7 @@ public class CostUpdateDbConsumptionTests {
 	}
 
 	[TestMethod]
-	public void Preview_NonPositiveQuantity_IsError() {
+	public void Preview_ZeroQuantity_IsError() {
 		CreateConsumptionTables();
 		var idShiire = InsertShiire("SR1");
 		var idShohin = InsertConsumptionShohin("C1", idShiire, EnumConsumptionCalcType.CostBased, tankaShiire: 500);
@@ -484,6 +484,50 @@ public class CostUpdateDbConsumptionTests {
 
 		Assert.AreEqual(1, rows.Count);
 		Assert.AreNotEqual(string.Empty, rows[0].ErrorMessage);
+	}
+
+	/// <summary>−数量の売上・返品は符号どおり消化仕入へ計上する。店舗売上と＋−混在の伝票も同じ。</summary>
+	[TestMethod]
+	[DataRow(false, 10, -3, 0, -1500L, -150L, -1500L, DisplayName = "出荷売上の−")]
+	[DataRow(true, 10, -3, 0, -1500L, -150L, -1500L, DisplayName = "店舗売上の−")]
+	[DataRow(false, 20, -3, 0, -1500L, -150L, 1500L, DisplayName = "返品の−は返品の取消")]
+	[DataRow(false, 10, 5, -2, 1500L, 150L, 1500L, DisplayName = "＋−混在は差引")]
+	public void Apply_NegativeQuantity_IsPostedWithSign(
+		bool isTenuri, int kubun, int su1, int su2, long expectedKingaku, long expectedTax, long expectedKaiKakeNet) {
+		CreateConsumptionTables();
+		var idShiire = InsertShiire("SR1");
+		var shiire = Db.Single<MasterShiire>("WHERE Id=@0", idShiire);
+		shiire.TaxCalcUnit = (int)EnumTaxCalcUnit.Slip;
+		Db.Update(shiire);
+		var idShohin = InsertConsumptionShohin("C1", idShiire, EnumConsumptionCalcType.CostBased, tankaShiire: 500);
+		var idShain = InsertShain("E1");
+		Tran99Meisai[] lines = su2 == 0
+			? [NewLine(1, idShohin, su1, tanka: 1000)]
+			: [NewLine(1, idShohin, su1, tanka: 1000), NewLine(2, idShohin, su2, tanka: 1000)];
+		_ = isTenuri
+			? InsertTenuri("20260910", kubun, idSoko: 1, lines)
+			: InsertUriage("20260910", kubun, idSoko: 1, lines);
+		// 2回実行しても二重に計上しない
+		var costUpdateDb = new CostUpdateDb(Db);
+		Assert.IsTrue(costUpdateDb.ApplyConsumptionPurchases(NewParam("202609", idShain)).IsSuccess);
+		var result = costUpdateDb.ApplyConsumptionPurchases(NewParam("202609", idShain, "batch-2"));
+
+		Assert.IsTrue(result.IsSuccess, result.Message);
+		var generated = Db.Fetch<Tran03Shiire>("WHERE GeneratedKind=@0", (int)EnumGeneratedKind.ConsumptionPurchase);
+		Assert.AreEqual(1, generated.Count);
+		Assert.AreEqual((int)(kubun == 10 ? EnumShiire.SoldOnShiire : EnumShiire.SoldOnHenpin), generated[0].Kubun);
+		Assert.AreEqual(su1 + su2, generated[0].SuTotal);
+		Assert.AreEqual(expectedKingaku, generated[0].KingakuTotal);
+		Assert.AreEqual(expectedKingaku, generated[0].TaxableAmount1);
+		Assert.AreEqual(expectedTax, generated[0].Tax1);
+		Assert.AreEqual(expectedKingaku + expectedTax, generated[0].Total);
+
+		var kaikake = Db.Fetch<SummaryKaiKake>("WHERE Id_Shiire=@0", idShiire);
+		Assert.AreEqual(1, kaikake.Count);
+		Assert.AreEqual(expectedKaiKakeNet, kaikake[0].Shiire - kaikake[0].Henpin);
+
+		Assert.AreEqual(EnumCostProcessStatus.Completed,
+			costUpdateDb.FetchCostMonthStatus("202609", EnumCostProcessKind.ConsumptionPurchase).Status);
 	}
 
 	[TestMethod]

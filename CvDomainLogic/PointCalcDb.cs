@@ -71,8 +71,8 @@ public sealed class PointCalcDb(ExDatabase db) {
 		Require(slip.Id_Customer <= 0 || db.FetchDialect<long>("SELECT COUNT(*) FROM MasterEndCustomer WHERE Id=@0", slip.Id_Customer).FirstOrDefault() > 0, "店舗売上の顧客が存在しません。");
 		Require(slip.UsePoint >= 0, "使用ポイントは0以上で指定してください。");
 		Require(slip.UsePoint == 0 || slip.Id_Customer > 0 && IsTargetKubun(slip.Kubun), "使用ポイントは顧客を指定した売上・返品伝票だけに指定できます。");
-		// 1ポイント=1円のため、使用(返品は戻し)は伝票の税込合計を超えられない。
-		Require(slip.UsePoint <= (slip.Jmeisai ?? []).Sum(x => x.Kingaku + x.Tax), "使用ポイントは伝票の税込合計以下で指定してください。");
+		// 1ポイント=1円のため、使用(返品は戻し)は伝票の税込合計を超えられない。使用しない伝票は合計が−でもよい。
+		Require(slip.UsePoint == 0 || slip.UsePoint <= (slip.Jmeisai ?? []).Sum(x => x.Kingaku + x.Tax), "使用ポイントは伝票の税込合計以下で指定してください。");
 	}
 
 	/// <summary>

@@ -125,7 +125,7 @@ public class ReservationDb(ExDatabase db) {
 				Tax1 = totals.Tax1,
 				Tax2 = totals.Tax2,
 				Tax3 = totals.Tax3,
-				Total = Math.Abs(kingakuTotal) + totals.TaxTotal,
+				Total = kingakuTotal + totals.TaxTotal,
 				Memo = ConvertMemo,
 			};
 			_db.Insert(slip);

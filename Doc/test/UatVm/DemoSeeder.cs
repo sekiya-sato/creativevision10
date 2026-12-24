@@ -1056,7 +1056,7 @@ public static class DemoSeeder {
 				tax.Tax1 = totals.Tax1;
 				tax.Tax2 = totals.Tax2;
 				tax.Tax3 = totals.Tax3;
-				tax.Total = Math.Abs(den.KingakuTotal) + totals.TaxTotal;
+				tax.Total = den.KingakuTotal + totals.TaxTotal;
 			}
 			StampTran(den, d, minutes);
 			db.Insert(den);

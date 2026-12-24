@@ -293,7 +293,7 @@ public sealed class AutoReplenishDb(ExDatabase db) {
 				JodaiTotal = Sum(detail.Select(m => checked((long)m.Su * m.Jodai))), GedaiTotal = Sum(detail.Select(m => checked((long)m.Su * m.Gedai))),
 				Tax1 = tax.Tax1, Tax2 = tax.Tax2, Tax3 = tax.Tax3, TaxableAmount1 = tax.TaxableAmount1, TaxableAmount2 = tax.TaxableAmount2, TaxableAmount3 = tax.TaxableAmount3,
 				Memo = "自動補充" };
-			hachu.Total = checked(Math.Abs(hachu.KingakuTotal) + tax.TaxTotal);
+			hachu.Total = checked(hachu.KingakuTotal + tax.TaxTotal);
 			Audit(hachu, true); _db.Insert(hachu); onInserted?.Invoke(hachu);
 			foreach (var row in group) row.GeneratedHachuId = hachu.Id;
 		}

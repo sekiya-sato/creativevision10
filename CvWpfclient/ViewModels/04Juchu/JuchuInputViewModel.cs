@@ -184,7 +184,7 @@ public partial class JuchuInputViewModel : Helpers.BaseTranInputViewModel<Tran12
 		CurrentEdit.Tax1 = totals.Tax1;
 		CurrentEdit.Tax2 = totals.Tax2;
 		CurrentEdit.Tax3 = totals.Tax3;
-		CurrentEdit.Total = Math.Abs(CurrentEdit.KingakuTotal) + totals.TaxTotal;
+		CurrentEdit.Total = CurrentEdit.KingakuTotal + totals.TaxTotal;
 		OnPropertyChanged(nameof(TaxTotal));
 	}
 

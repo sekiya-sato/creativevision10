@@ -355,7 +355,7 @@ WHERE s.Id_Soko = {AddSqlParameter(parameters, IdSoko)}
 		var shiire = SelectedShiire;
 		var kingakuTotal = meisai.Sum(m => m.Kingaku);
 		// 消費税・総合計の積み方は商品仕入入力(ShiireInputViewModel.UpdateHeaderTotals)と揃える。
-		// 明細Taxは常に正値で持ち、返品のマイナス計上は Kubun=20 が立てる CalcFlag=-1 が担う
+		// 明細Taxは明細金額と同じ符号で持ち、返品のマイナス計上は Kubun=20 が立てる CalcFlag=-1 が担う
 		foreach (var m in meisai) {
 			m.Id_Tax = meisaiTaxByShohin.TryGetValue(m.Id_Shohin, out var found) ? found.TaxId : TaxCalculator.StandardTaxId;
 		}
@@ -368,7 +368,6 @@ WHERE s.Id_Soko = {AddSqlParameter(parameters, IdSoko)}
 		var calcUnit = (EnumTaxCalcUnit)shiireTaxCalcUnit;
 		var rounding = (EnumRounding)shiireTaxRounding;
 		var totals = TaxCalculator.Apply(meisai, RateOf, calcUnit, rounding);
-		var absKingakuTotal = Math.Abs(kingakuTotal);
 		return new Tran03Shiire {
 			// Kubun に 20 を入れると OnKubunChanged が CalcFlag = -1 を立てる（在庫・買掛が減算になる）
 			Kubun = (int)SelectedKubun,
@@ -388,7 +387,7 @@ WHERE s.Id_Soko = {AddSqlParameter(parameters, IdSoko)}
 			Tax1 = totals.Tax1,
 			Tax2 = totals.Tax2,
 			Tax3 = totals.Tax3,
-			Total = absKingakuTotal + totals.TaxTotal,
+			Total = kingakuTotal + totals.TaxTotal,
 		};
 	}
 }

@@ -195,7 +195,7 @@ public partial class ShukkaUriageInputViewModel : Helpers.BaseTranInputViewModel
 		CurrentEdit.Tax1 = totals.Tax1;
 		CurrentEdit.Tax2 = totals.Tax2;
 		CurrentEdit.Tax3 = totals.Tax3;
-		CurrentEdit.Total = Math.Abs(CurrentEdit.KingakuTotal) + totals.TaxTotal;
+		CurrentEdit.Total = CurrentEdit.KingakuTotal + totals.TaxTotal;
 		UpdateTaxDisplay(totals);
 	}
 
@@ -230,14 +230,14 @@ public partial class ShukkaUriageInputViewModel : Helpers.BaseTranInputViewModel
 	/// <summary>伝票サマリーの課税対象額内訳1行。</summary>
 	/// <param name="IdTax">消費税区分（MasterSysTax.Id 1-3）</param>
 	/// <param name="RatePercent">伝票日付時点の適用税率(%)</param>
-	/// <param name="TaxableAmount">課税対象額（税抜・常に正値）</param>
+	/// <param name="TaxableAmount">課税対象額（税抜・符号付き）</param>
 	/// <param name="Tax">消費税額。請求単位では 0</param>
 	public sealed record TaxBreakdownRow(long IdTax, int RatePercent, long TaxableAmount, long Tax) {
 		/// <summary>"10% 対象"。税率0（税区分未解決・非課税）は明示して異常に気付けるようにする</summary>
 		public string Label => RatePercent > 0 ? $"{RatePercent}% 対象" : "税率未設定";
 
 		/// <summary>請求単位は課税対象額のみ、伝票単位は "課税対象額 → 税額" を出す</summary>
-		public string AmountText => Tax > 0 ? $"{TaxableAmount:N0} → {Tax:N0}" : $"{TaxableAmount:N0}";
+		public string AmountText => Tax != 0 ? $"{TaxableAmount:N0} → {Tax:N0}" : $"{TaxableAmount:N0}";
 	}
 
 	// 基底フック: 出荷売上はヘッダ区分を明細区分に反映（ロード時は同値のため実質不変、保存前に統一）。

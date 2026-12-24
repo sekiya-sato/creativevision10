@@ -159,7 +159,7 @@ public class SummaryKakeDbTests {
 	}
 	[TestMethod]
 	public void CalcSummaryUriKake_DoesNotDoubleCountTaxWithTotal() {
-		// 回帰テスト(仕様3.8): 伝票のTotalは税込(|KingakuTotal|+Tax1)なので、UriageをTotalで積んでからTax1を
+		// 回帰テスト(仕様3.8): 伝票のTotalは税込(KingakuTotal+Tax1)なので、UriageをTotalで積んでからTax1を
 		// 加算すると消費税が二重計上になる。税抜1000・消費税100の売上1件だけなら Uriage=1000 / Tax1=100 /
 		// TotalSales=1100 になるべきで、Totalで集計してしまうと Uriage=1100 / TotalSales=1200 になってしまう。
 		var db = PrepareUriKakeTables();
@@ -173,6 +173,101 @@ public class SummaryKakeDbTests {
 		Assert.AreEqual(1000, row.Uriage);
 		Assert.AreEqual(100, row.Tax1);
 		Assert.AreEqual(1100, row.TotalSales);
+	}
+
+	/// <summary>
+	/// −数量・−金額の伝票は符号どおりに計上する。返品・値引の−は区分の符号と合わせて＋に戻る。
+	/// 税抜 1000-300-(200-50)-(100-40)+(500-20)=970、税 100-30-(20-5)-(10-4)=49
+	/// </summary>
+	private static readonly (int Kubun, int Kingaku, int Tax)[] SignedSlips = [
+		(10, 1000, 100), (10, -300, -30), (20, 200, 20), (20, -50, -5), (30, 100, 10), (30, -40, -4), (99, 500, 0), (99, -20, 0),
+	];
+
+	[TestMethod]
+	public void CalcSummaryUriKake_CountsNegativeSlipsWithSign() {
+		var db = PrepareUriKakeTables();
+		foreach (var (kubun, kingaku, tax) in SignedSlips) db.Insert(CreateUriageWithKubun("20260710", 1, kubun, kingaku, tax));
+
+		new SummaryDb(db).CalcSummaryUriKake("202607", "202607");
+		var row = db.Single<SummaryUriKake>("where Id_Tokui=@0 and DenMonth=@1", 1, "202607");
+
+		Assert.AreEqual((700L, 150L, 60L, 480L), ((long)row.Uriage, (long)row.Henpin, (long)row.Nebiki, (long)row.Sonota));
+		Assert.AreEqual(49, row.Tax1);
+		Assert.AreEqual(1019, row.TotalSales);
+		Assert.AreEqual(1019, row.Balance);
+	}
+
+	[TestMethod]
+	public void CalcSummaryUriSei_CountsNegativeSlipsWithSign() {
+		var db = PrepareUriSeiTables();
+		db.Insert(new MasterTokui { Code = "A001", Shime1 = 99 });
+		foreach (var (kubun, kingaku, tax) in SignedSlips) db.Insert(CreateUriageWithKubun("20260710", 1, kubun, kingaku, tax));
+
+		new SummaryDb(db).CalcSummaryUriSei("202607", 99, "A001", "A999");
+		var row = db.Single<SummaryUriSei>("where Id_Tokui=@0 and DenDay=@1", 1, "20260731");
+
+		Assert.AreEqual((700L, 150L, 60L, 480L), ((long)row.Uriage, (long)row.Henpin, (long)row.Nebiki, (long)row.Sonota));
+		Assert.AreEqual(49, row.Tax1);
+		Assert.AreEqual(1019, row.TotalSales);
+	}
+
+	[TestMethod]
+	public void CalcSummaryUriSei_BillingUnitTaxesNetOfNegativeSlips() {
+		// 請求単位は＋と−を差し引いた課税対象額へ1回だけ課税する。(1000-1105)*10%=-10.5 → 絶対値で四捨五入して -11
+		var db = PrepareUriSeiTables();
+		db.Insert(new MasterTokui { Code = "A001", Shime1 = 99 });
+		foreach (var kingaku in new[] { 1000, -1105 }) {
+			var tran = CreateUriage("20260710", 1, EnumUri00.Uriage, kingaku, 0);
+			tran.TaxCalcUnit = (int)EnumTaxCalcUnit.Billing;
+			tran.TaxableAmount1 = kingaku;
+			db.Insert(tran);
+		}
+
+		new SummaryDb(db).CalcSummaryUriSei("202607", 99, "A001", "A999");
+		var row = db.Single<SummaryUriSei>("where Id_Tokui=@0 and DenDay=@1", 1, "20260731");
+
+		Assert.AreEqual(-105, row.TaxableAmount1);
+		Assert.AreEqual(-11, row.Tax1);
+		Assert.AreEqual(-116, row.TotalSales);
+	}
+
+	[TestMethod]
+	public void CalcSummaryKaiKake_CountsNegativeSlipsWithSign() {
+		var db = PrepareKaiKakeTables();
+		foreach (var (kubun, kingaku, tax) in SignedSlips) {
+			db.Insert(CreateShiireWithKubun("20260710", 1, kubun, kingaku, tax));
+			db.Insert(CreateMaterial("20260710", 2, kubun, kingaku, tax));
+		}
+
+		new SummaryDb(db).CalcSummaryKaiKake("202607", "202607");
+		var row = db.Single<SummaryKaiKake>("where Id_Shiire=@0 and DenMonth=@1", 1, "202607");
+		var material = db.Single<SummaryKaiKake>("where Id_Shiire=@0 and DenMonth=@1", 2, "202607");
+
+		Assert.AreEqual((700L, 150L, 60L, 480L), ((long)row.Shiire, (long)row.Henpin, (long)row.Nebiki, (long)row.Sonota));
+		Assert.AreEqual((49L, 1019L), ((long)row.Tax1, (long)row.TotalShiire));
+		// 生地・付属の区分99は Tax1 へ積む
+		Assert.AreEqual((700L, 150L, 60L, 0L), ((long)material.Shiire, (long)material.Henpin, (long)material.Nebiki, (long)material.Sonota));
+		Assert.AreEqual((529L, 1019L), ((long)material.Tax1, (long)material.TotalShiire));
+	}
+
+	[TestMethod]
+	public void CalcSummaryKaiShi_CountsNegativeSlipsWithSign() {
+		var db = PrepareKaiShiTables();
+		db.Insert(new MasterShiire { Code = "A001", Shime1 = 99 });
+		db.Insert(new MasterShiire { Code = "A002", Shime1 = 99 });
+		foreach (var (kubun, kingaku, tax) in SignedSlips) {
+			db.Insert(CreateShiireWithKubun("20260710", 1, kubun, kingaku, tax));
+			db.Insert(CreateMaterial("20260710", 2, kubun, kingaku, tax));
+		}
+
+		new SummaryDb(db).CalcSummaryKaiShi("202607", 99, "A001", "A999");
+		var row = db.Single<SummaryKaiShi>("where Id_Shiire=@0 and DenDay=@1", 1, "20260731");
+		var material = db.Single<SummaryKaiShi>("where Id_Shiire=@0 and DenDay=@1", 2, "20260731");
+
+		Assert.AreEqual((700L, 150L, 60L, 480L), ((long)row.Shiire, (long)row.Henpin, (long)row.Nebiki, (long)row.Sonota));
+		Assert.AreEqual((49L, 1019L), ((long)row.Tax1, (long)row.TotalShiire));
+		Assert.AreEqual((700L, 150L, 60L, 0L), ((long)material.Shiire, (long)material.Henpin, (long)material.Nebiki, (long)material.Sonota));
+		Assert.AreEqual((529L, 1019L), ((long)material.Tax1, (long)material.TotalShiire));
 	}
 
 	[TestMethod]
@@ -1513,9 +1608,9 @@ public class SummaryKakeDbTests {
 			KakeDay = kakeDay,
 			Id_Tokui = idTokui,
 			// 集計対象(Uriage/Henpin/Nebiki等)はKingakuTotal(税抜)。Totalは実伝票と同じ関係
-			// |KingakuTotal|+Tax1+Tax2+Tax3(税込)にしておく(仕様3.8。Totalで集計するとTax1が二重計上になる)。
+			// KingakuTotal+Tax1+Tax2+Tax3(税込)にしておく(仕様3.8。Totalで集計するとTax1が二重計上になる)。
 			KingakuTotal = total,
-			Total = Math.Abs(total) + tax,
+			Total = total + tax,
 			Tax1 = tax,
 			// このヘルパーは丸め済みのTax1を直接指定するテスト用途なので、伝票単位(そのまま合算)を明示する。
 			// 既定の請求単位(TaxCalcUnit=0)のままだとTaxableAmountが未設定のため税額が0扱いになってしまう(3.3/3.5)。
@@ -1559,9 +1654,9 @@ public class SummaryKakeDbTests {
 			KakeDay = kakeDay,
 			Id_Shiire = idShiire,
 			// 集計対象(Shiire/Henpin/Nebiki等)はKingakuTotal(税抜)。Totalは実伝票と同じ関係
-			// |KingakuTotal|+Tax1+Tax2+Tax3(税込)にしておく(仕様3.8。Totalで集計するとTax1が二重計上になる)。
+			// KingakuTotal+Tax1+Tax2+Tax3(税込)にしておく(仕様3.8。Totalで集計するとTax1が二重計上になる)。
 			KingakuTotal = total,
-			Total = Math.Abs(total) + tax,
+			Total = total + tax,
 			Tax1 = tax,
 			// このヘルパーは丸め済みのTax1を直接指定するテスト用途なので、伝票単位(そのまま合算)を明示する。
 			// 既定の請求単位(TaxCalcUnit=0)のままだとTaxableAmountが未設定のため税額が0扱いになってしまう(3.3/3.5)。
@@ -1589,7 +1684,7 @@ public class SummaryKakeDbTests {
 			Id_Shiire = idShiire,
 			Kubun = kubun,
 			KingakuTotal = total,
-			Total = Math.Abs(total) + tax,
+			Total = total + tax,
 			Tax1 = tax,
 			TaxCalcUnit = (int)EnumTaxCalcUnit.Slip,
 			IsPay = 1,

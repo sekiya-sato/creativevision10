@@ -292,6 +292,8 @@ public sealed partial class MasterTokui : MasterTorihiki {
 	[NotifyPropertyChangedFor(nameof(EnIsZaiko))]
 	[OldTableCommentAttr("在庫管理FLG")]
 	[Comment("在庫管理フラグ")]
+	// 初期値が1のため、共通JSON設定(DefaultValueHandling.Ignore)では0が省略され、gRPC往復で1に戻る。0を必ず出力する。
+	[JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
 	public partial int IsZaiko { get; set; } = 1;
 	[Ignore]
 	[JsonIgnore]

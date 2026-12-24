@@ -76,7 +76,7 @@ public sealed record ReceiptData(
             var rate = meisai.FirstOrDefault(m => m.Id_Tax == taxId)?.TaxRate ?? 0;
             result.Add(new ReceiptTaxLine($"{rate}%対象", taxable, tax));
         }
-        var nonTaxable = meisai.Where(m => m.Id_Tax is < 1 or > 3).Sum(m => Math.Abs(m.Kingaku));
+        var nonTaxable = meisai.Where(m => m.Id_Tax is < 1 or > 3).Sum(m => m.Kingaku);
         if (nonTaxable != 0) result.Add(new ReceiptTaxLine("非課税", nonTaxable, 0));
         return result;
     }

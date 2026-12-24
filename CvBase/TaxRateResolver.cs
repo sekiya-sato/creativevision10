@@ -60,7 +60,7 @@ public static class TaxRateResolver {
 	}
 
 	/// <summary>
-	/// 明細の税額を計算する。常に正値を返し、返品等の符号はヘッダ Kubun の CalcFlag が決める。
+	/// 明細の税額を計算する。明細金額と同じ符号を返す（返品区分の符号は別にヘッダ CalcFlag が決める）。
 	/// 端数処理は四捨五入(<see cref="EnumRounding.Round"/>)固定。取引先の端数処理を使う場合は
 	/// <see cref="CalcMeisaiTax(int, int, EnumRounding)"/> を使うこと。
 	/// </summary>
@@ -70,13 +70,13 @@ public static class TaxRateResolver {
 		CalcMeisaiTax(kingaku, taxRatePercent, EnumRounding.Round);
 
 	/// <summary>
-	/// 明細の税額を計算する(端数処理指定版)。常に正値を返し、返品等の符号はヘッダ Kubun の CalcFlag が決める。
+	/// 明細の税額を計算する(端数処理指定版)。明細金額と同じ符号を返す（返品区分の符号は別にヘッダ CalcFlag が決める）。
 	/// </summary>
 	/// <param name="kingaku">明細金額</param>
 	/// <param name="taxRatePercent">適用消費税率(%)</param>
 	/// <param name="rounding">端数処理</param>
 	public static int CalcMeisaiTax(int kingaku, int taxRatePercent, EnumRounding rounding) =>
-		(int)TranCalcBase.RoundTax(Math.Abs(kingaku), taxRatePercent, rounding);
+		(int)TranCalcBase.RoundTax(kingaku, taxRatePercent, rounding);
 
 	/// <summary>
 	/// <see cref="MasterSysman"/> と伝票日付から、消費税区分→適用税率(%) の変換関数を作る。

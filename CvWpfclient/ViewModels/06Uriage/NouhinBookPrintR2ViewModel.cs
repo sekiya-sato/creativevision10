@@ -147,10 +147,10 @@ SELECT
   h.CalcFlag*{TranMeisaiSql.Num("Su")} AS item26, {TranMeisaiSql.Num("Tanka")} AS item27, h.CalcFlag*{TranMeisaiSql.Num("Kingaku")} AS item28, {TranMeisaiSql.Num("Jodai")} AS item29, h.CalcFlag*{TranMeisaiSql.Num("Su")}*{TranMeisaiSql.Num("Jodai")} AS item30, {TranMeisaiSql.Num("No")} AS item31, '' AS item32, '' AS item33, '' AS item34, '' AS item35,
   ifnull(sys.Name,'') AS item36, ifnull(sys.PostalCode,'') AS item37, trim(ifnull(sys.Address1,'') || ifnull(sys.Address2,'') || ifnull(sys.Address3,'')) AS item38, ifnull(sys.Tel,'') AS item39, '' AS item40,
   CASE WHEN h.Kubun BETWEEN 20 AND 39 THEN '適格返還請求書' ELSE '納品伝票' END AS item41, ifnull(sys.TaxRegistrationNumber,'') AS item42,
-  CASE WHEN {taxable10} != 0 THEN '10%対象' ELSE '' END AS item43, abs({taxable10}) AS item44, ifnull(tokui.PostalCode,'') AS item45, abs({tax10}) AS item46,
-  CASE WHEN {taxable8} != 0 THEN '8%対象 *' ELSE '' END AS item47, abs({taxable8}) AS item48, ifnull(tokui.Tel,'') AS item49, '' AS item50, trim(ifnull(tokui.Address1,'') || ifnull(tokui.Address2,'') || ifnull(tokui.Address3,'')) AS item51, abs({tax8}) AS item52,
+  CASE WHEN {taxable10} != 0 THEN '10%対象' ELSE '' END AS item43, {taxable10} AS item44, ifnull(tokui.PostalCode,'') AS item45, {tax10} AS item46,
+  CASE WHEN {taxable8} != 0 THEN '8%対象 *' ELSE '' END AS item47, {taxable8} AS item48, ifnull(tokui.Tel,'') AS item49, '' AS item50, trim(ifnull(tokui.Address1,'') || ifnull(tokui.Address2,'') || ifnull(tokui.Address3,'')) AS item51, {tax8} AS item52,
   {TranMeisaiSql.HeaderName("VSoko")} AS item53, ifnull(soko.PostalCode,'') AS item54, trim(ifnull(soko.Address1,'') || ifnull(soko.Address2,'') || ifnull(soko.Address3,'')) AS item55, ifnull(soko.Tel,'') AS item56, '' AS item57,
-  CASE WHEN abs(h.KingakuTotal)-abs({taxable10})-abs({taxable8}) != 0 THEN '非課税' ELSE '' END AS item58, {kubunLabel} AS item59, ifnull(h.ManualNo,'') AS item60, abs(h.KingakuTotal)-abs({taxable10})-abs({taxable8}) AS item61, '※は軽減税率対象商品' AS item62,
+  CASE WHEN h.KingakuTotal-{taxable10}-{taxable8} != 0 THEN '非課税' ELSE '' END AS item58, {kubunLabel} AS item59, ifnull(h.ManualNo,'') AS item60, h.KingakuTotal-{taxable10}-{taxable8} AS item61, '※は軽減税率対象商品' AS item62,
   {TranMeisaiSql.Num("TaxRate")} AS item63, {TranMeisaiSql.Num("Jodai")} AS item64, {TranMeisaiSql.Num("No")} AS item65, 0 AS item66
 FROM Tran00Uriage h
 JOIN selected x ON x.Id=h.Id
@@ -163,9 +163,10 @@ ORDER BY h.Id, {TranMeisaiSql.Num("No")}";
 		return new QueryListSqlParam(typeof(object), sql, [.. parameters]);
 	}
 
-	static string BuildTaxExpression(string taxable, string storedTax, int rate) => $@"CASE WHEN h.TaxCalcUnit=0 THEN
-  CASE h.TaxRounding WHEN 1 THEN cast((abs({taxable})*{rate}+99)/100 as integer) WHEN 2 THEN cast(abs({taxable})*{rate}/100 as integer) ELSE cast((abs({taxable})*{rate}+50)/100 as integer) END
-  ELSE abs({storedTax}) END";
+	// 端数処理は TranCalcBase.RoundTax と同じく絶対値で行い、符号を戻す
+	static string BuildTaxExpression(string taxable, string storedTax, int rate) => $@"(CASE WHEN h.TaxCalcUnit=0 THEN
+  (CASE WHEN {taxable} < 0 THEN -1 ELSE 1 END) * CASE h.TaxRounding WHEN 1 THEN cast((abs({taxable})*{rate}+99)/100 as integer) WHEN 2 THEN cast(abs({taxable})*{rate}/100 as integer) ELSE cast((abs({taxable})*{rate}+50)/100 as integer) END
+  ELSE {storedTax} END)";
 }
 
 public sealed record TransactionCategoryOption(string Name, int KubunFrom, int KubunTo);

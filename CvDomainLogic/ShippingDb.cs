@@ -304,7 +304,7 @@ public class ShippingDb(ExDatabase db) {
 			Tax2 = totals.Tax2,
 			Tax3 = totals.Tax3,
 		};
-		slip.Total = Math.Abs(slip.KingakuTotal) + totals.TaxTotal;
+		slip.Total = slip.KingakuTotal + totals.TaxTotal;
 		_db.Insert(slip);
 		return slip.Id;
 	}

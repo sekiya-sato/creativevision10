@@ -113,15 +113,15 @@ public class TranTaxRebuildTests {
 	}
 
 	[TestMethod]
-	public void ApplyMeisaiTax_金額が負でも明細税額は正値になる() {
-		// 返品の符号はヘッダ Kubun の CalcFlag が集計側で担うため、明細では持たない
+	public void ApplyMeisaiTax_金額が負なら明細税額も負になる() {
+		// −数量・−金額の明細は符号どおりに計上する。返品伝票の符号はこれとは別に CalcFlag が集計側で担う
 		var meisai = new List<Tran99Meisai> { Line(1, 20, -5000), Line(2, 10, -5000) };
 
 		var headerTax = TranTaxRebuildDb.ApplyMeisaiTax(meisai, CreateSysman(), CreateTaxMap(), "20260825");
 
-		Assert.AreEqual(400, meisai[0].Tax);
-		Assert.AreEqual(500, meisai[1].Tax);
-		Assert.AreEqual(900, headerTax.Tax1+headerTax.Tax2+headerTax.Tax3);
+		Assert.AreEqual(-400, meisai[0].Tax);
+		Assert.AreEqual(-500, meisai[1].Tax);
+		Assert.AreEqual(-900, headerTax.Tax1+headerTax.Tax2+headerTax.Tax3);
 	}
 
 	[TestMethod]
@@ -276,7 +276,7 @@ public class TranTaxRebuildDbTests {
 		Assert.AreEqual(0, slip.Tax2);
 		Assert.AreEqual(0, slip.Tax3);
 		Assert.AreEqual(10000, slip.TaxableAmount1, "課税対象額は明細から埋まる");
-		Assert.AreEqual(10000, slip.Total, "請求単位のTotalは税抜(|KingakuTotal|)のまま");
+		Assert.AreEqual(10000, slip.Total, "請求単位のTotalは税抜(KingakuTotal)のまま");
 	}
 
 	/// <summary>伝票単位: 税区分ごとに1回だけ丸めるため、明細ごとに丸めた合計とは意図的にずれる(3.3/3.6)</summary>
@@ -356,6 +356,27 @@ public class TranTaxRebuildDbTests {
 		Assert.AreEqual(0, results.Single(r => r.TableName == nameof(Tran00Uriage)).Scanned, "走査対象にも含まれない");
 	}
 
+	/// <summary>修正前に絶対値で保存した−伝票を符号付きへ直す。伝票日が期首前でも掛計上日が期首以降なら対象(掛はKakeDayで集計する)</summary>
+	[TestMethod]
+	public void RebuildAll_絶対値で保存した負の伝票を符号付きへ直す() {
+		Db.Insert(MakeSysman("20260701"));
+		var idTokui = InsertTokui((int)EnumTaxCalcUnit.Slip);
+		var idShohin = InsertShohin(1);
+		Db.Insert(new Tran00Uriage {
+			DenDay = "20260630", KakeDay = "20260701", Id_Tokui = idTokui, KingakuTotal = -1000,
+			TaxCalcUnit = (int)EnumTaxCalcUnit.Slip, TaxableAmount1 = 1000, Tax1 = 100, Total = 1100,
+			Jmeisai = [new Tran99Meisai { No = 1, Id_Shohin = idShohin, Kingaku = -1000, Tax = 100 }],
+		});
+
+		new TranTaxRebuildDb(Db).RebuildAll();
+
+		var slip = Db.Fetch<Tran00Uriage>().Single();
+		Assert.AreEqual(-1000, slip.TaxableAmount1);
+		Assert.AreEqual(-100, slip.Tax1);
+		Assert.AreEqual(-1100, slip.Total);
+		Assert.AreEqual(-100, slip.Jmeisai!.Single().Tax);
+	}
+
 	/// <summary>Tran02Materialの区分99(その他/消費税調整)はKingakuTotal自体が実額でTax1/2/3は0のまま(3.8 A-6)</summary>
 	[TestMethod]
 	public void RebuildAll_Tran02MaterialのSonota99はTaxを0のままKingakuTotalの実額を保つ() {
@@ -376,6 +397,6 @@ public class TranTaxRebuildDbTests {
 		var slip = Db.Fetch<Tran02Material>().Single();
 		Assert.AreEqual(0, slip.Tax1, "区分99は明細に課税対象が無いためTaxは0のまま");
 		Assert.AreEqual(50000, slip.KingakuTotal, "実額はKingakuTotalに残る(触らない)");
-		Assert.AreEqual(50000, slip.Total, "Total=|KingakuTotal|+0");
+		Assert.AreEqual(50000, slip.Total, "Total=KingakuTotal+0");
 	}
 }

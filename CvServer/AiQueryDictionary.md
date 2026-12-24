@@ -44,6 +44,7 @@ SQLは接続先が PostgreSQL / MariaDB でもSQLite方言で書き、サーバ�
 
 - 対象は売上・仕入系の伝票（Tran00Uriage・Tran01Tenuri・Tran03Shiire）。それ以外の伝票は describe_table の列説明を確認し、符号の扱いを推測しない。
 - 取引区分 Kubun: 10〜19 売上（または仕入）、20〜29 返品、30〜39 値引。返品・値引も数量・金額・税は正の値で保存されている。
+- 数量や金額に−を入れた伝票もある（売上・仕入の取消、返品の取消など）。符号どおりに集計するので、ABS や正の値だけの条件を付けない。
 - 符号付きの合計（純売上・純数量・税の合計）は必ずヘッダの CalcFlag を掛ける: SUM(h.CalcFlag * h.KingakuTotal)。
 - 返品額だけを出すときは正の値のまま: SUM(CASE WHEN h.Kubun BETWEEN 20 AND 29 THEN h.KingakuTotal ELSE 0 END)。
 - 伝票数は CalcFlag = 1 の伝票だけを数える。

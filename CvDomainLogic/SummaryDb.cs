@@ -915,7 +915,7 @@ WHERE SumMonth <= @0;
 	/// SummaryUriKakeの年月のデータを集計する(再作成)
 	/// <para>
 	/// 売上は区分(<see cref="EnumUri00"/>)で 売上 / 返品 / 値引 へ、入金は明細の <c>Id_Kin</c> で
-	/// 現金 / 振込手数料 / 手形 / 相殺 / その他 へ振り分ける。売上・返品・値引は税抜 <c>KingakuTotal</c> の絶対値内訳とし、
+	/// 現金 / 振込手数料 / 手形 / 相殺 / その他 へ振り分ける。売上・返品・値引は税抜 <c>KingakuTotal</c> の区分別内訳（返品・値引は引く前の値、−伝票は−のまま）とし、
 	/// 合計は内訳と税から算出する(<c>Total</c>は税込のため使うと消費税が二重計上になる。)。区分99(その他売上)は
 	/// 売上とは別に <c>Sonota</c> 列へ分離集計し、<c>TotalSales</c> へ加算する(請求残<see cref="SummaryUriSei"/>と同じ扱い)。
 	/// </para>
@@ -965,12 +965,12 @@ movements AS (
 	SELECT
 		{kakeMonthSql} AS DenMonth,
 		t.Id_Tokui,
-		-- Uriage/Henpin/Nebikiは税抜(KingakuTotal)で積む。t.Totalは税込(|KingakuTotal|+Tax1+Tax2+Tax3)であり、
+		-- Uriage/Henpin/Nebikiは税抜(KingakuTotal)で積む。t.Totalは税込(KingakuTotal+Tax1+Tax2+Tax3)であり、
 		-- これに後段でTax1+Tax2+Tax3を加算すると消費税が二重計上になるため(仕様3.8)。
-		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Uriage,
-		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Henpin,
-		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Nebiki,
-		SUM(CASE WHEN t.Kubun = 99 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Sonota,
+		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Uriage,
+		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Henpin,
+		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Nebiki,
+		SUM(CASE WHEN t.Kubun = 99 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Sonota,
 		{uriageTaxCols},
 		0 AS Cash, 0 AS Fee, 0 AS Densai, 0 AS Offset, 0 AS Other
 	FROM Tran00Uriage AS t
@@ -1219,14 +1219,14 @@ WITH kinmap AS (
 	SELECT Id, Code FROM MasterMeisho WHERE Kubun = '{MasterMeisho.KubunKin}'
 ),
 sales AS (
-	-- Uriage/Henpin/Nebiki/Sonotaは税抜(KingakuTotal)で積む。t.Totalは税込(|KingakuTotal|+Tax1+Tax2+Tax3)であり、
+	-- Uriage/Henpin/Nebiki/Sonotaは税抜(KingakuTotal)で積む。t.Totalは税込(KingakuTotal+Tax1+Tax2+Tax3)であり、
 	-- これに後段でTax1+Tax2+Tax3を加算すると消費税が二重計上になるため(仕様3.8)。
 	SELECT
 		t.Id_Tokui,
-		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN ABS(t.KingakuTotal) ELSE 0 END) AS Uriage,
-		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN ABS(t.KingakuTotal) ELSE 0 END) AS Henpin,
-		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN ABS(t.KingakuTotal) ELSE 0 END) AS Nebiki,
-		SUM(CASE WHEN t.Kubun = 99 THEN ABS(t.KingakuTotal) ELSE 0 END) AS Sonota,
+		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN t.KingakuTotal ELSE 0 END) AS Uriage,
+		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN t.KingakuTotal ELSE 0 END) AS Henpin,
+		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN t.KingakuTotal ELSE 0 END) AS Nebiki,
+		SUM(CASE WHEN t.Kubun = 99 THEN t.KingakuTotal ELSE 0 END) AS Sonota,
 		{uriageTaxCols}
 	FROM Tran00Uriage AS t
 	WHERE {KakeDenWhere} AND t.KakeDay BETWEEN @0 AND @1
@@ -1407,28 +1407,28 @@ purchases AS (
 		SUM(Sonota) AS Sonota,
 		SUM(Sonota99) AS Sonota99
 	FROM (
-		-- Shiire/Henpin/Nebiki/Sonota/Sonota99は税抜(KingakuTotal)で積む。t.Totalは税込(|KingakuTotal|+Tax1+Tax2+Tax3)であり、
+		-- Shiire/Henpin/Nebiki/Sonota/Sonota99は税抜(KingakuTotal)で積む。t.Totalは税込(KingakuTotal+Tax1+Tax2+Tax3)であり、
 		-- これに後段でTax1+Tax2+Tax3を加算すると消費税が二重計上になるため(仕様3.8)。
 		-- Sonota99(Tran02Materialの区分99)も同様にKingakuTotalへ揃える(丸めずそのままTax1へ積む特殊処理、A-6)。
 		SELECT
 			t.Id_Shiire,
-			CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN ABS(t.KingakuTotal) ELSE 0 END AS Shiire,
-			CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN ABS(t.KingakuTotal) ELSE 0 END AS Henpin,
-			CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN ABS(t.KingakuTotal) ELSE 0 END AS Nebiki,
+			CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN t.KingakuTotal ELSE 0 END AS Shiire,
+			CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN t.KingakuTotal ELSE 0 END AS Henpin,
+			CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN t.KingakuTotal ELSE 0 END AS Nebiki,
 			{shiireRowTaxCols},
-			CASE WHEN t.Kubun = 99 THEN ABS(t.KingakuTotal) ELSE 0 END AS Sonota,
+			CASE WHEN t.Kubun = 99 THEN t.KingakuTotal ELSE 0 END AS Sonota,
 			0 AS Sonota99
 		FROM Tran03Shiire AS t
 		WHERE {KakeDenWhere} AND t.KakeDay BETWEEN @0 AND @1
 		UNION ALL
 		SELECT
 			t.Id_Shiire,
-			CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN ABS(t.KingakuTotal) ELSE 0 END AS Shiire,
-			CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN ABS(t.KingakuTotal) ELSE 0 END AS Henpin,
-			CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN ABS(t.KingakuTotal) ELSE 0 END AS Nebiki,
+			CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN t.KingakuTotal ELSE 0 END AS Shiire,
+			CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN t.KingakuTotal ELSE 0 END AS Henpin,
+			CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN t.KingakuTotal ELSE 0 END AS Nebiki,
 			{materialRowTaxCols},
 			0 AS Sonota,
-			CASE WHEN t.Kubun = 99 THEN ABS(t.KingakuTotal) ELSE 0 END AS Sonota99
+			CASE WHEN t.Kubun = 99 THEN t.KingakuTotal ELSE 0 END AS Sonota99
 		FROM Tran02Material AS t
 		WHERE {KakeDenWhere} AND t.KakeDay BETWEEN @0 AND @1
 	) AS src -- 派生表の別名は MariaDB で必須
@@ -1517,7 +1517,7 @@ FROM calculated AS c;
 	/// SummaryKaiKakeの年月のデータを集計する(再作成)
 	/// <para>
 	/// 仕入は区分(<see cref="EnumShiire"/>)で 仕入 / 返品 / 値引 へ、支払は明細の <c>Id_Kin</c> で
-	/// 現金 / 振込手数料 / 手形 / 相殺 / その他 へ振り分ける。仕入・返品・値引は税抜 <c>KingakuTotal</c> の絶対値内訳とし、
+	/// 現金 / 振込手数料 / 手形 / 相殺 / その他 へ振り分ける。仕入・返品・値引は税抜 <c>KingakuTotal</c> の区分別内訳（返品・値引は引く前の値、−伝票は−のまま）とし、
 	/// 合計は内訳と税から算出する(<c>Total</c>は税込のため使うと消費税が二重計上になる。)。区分99(その他仕入)は
 	/// 仕入とは別に <c>Sonota</c> 列(<see cref="Tran03Shiire"/>ぶんのみ)へ分離集計し、<c>TotalShiire</c> へ加算する
 	/// (売掛側<see cref="CalcSummaryUriKake"/>と同じ扱い)。<see cref="Tran02Material"/>の区分99は
@@ -1570,12 +1570,12 @@ movements AS (
 	SELECT
 		{kakeMonthSql} AS DenMonth,
 		t.Id_Shiire,
-		-- Shiire/Henpin/Nebikiは税抜(KingakuTotal)で積む。t.Totalは税込(|KingakuTotal|+Tax1+Tax2+Tax3)であり、
+		-- Shiire/Henpin/Nebikiは税抜(KingakuTotal)で積む。t.Totalは税込(KingakuTotal+Tax1+Tax2+Tax3)であり、
 		-- これに後段でTax1+Tax2+Tax3を加算すると消費税が二重計上になるため(仕様3.8)。
-		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Shiire,
-		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Henpin,
-		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Nebiki,
-		SUM(CASE WHEN t.Kubun = 99 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Sonota,
+		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Shiire,
+		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Henpin,
+		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Nebiki,
+		SUM(CASE WHEN t.Kubun = 99 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Sonota,
 		{shiireTaxCols},
 		0 AS Sonota99,
 		0 AS Cash, 0 AS Fee, 0 AS Densai, 0 AS Offset, 0 AS Other
@@ -1585,19 +1585,19 @@ movements AS (
 	UNION ALL
 	-- Tran02Material（生地・付属仕入）。区分99（その他）は仕入ではなく消費税(Tax1)へ全額を積む点が
 	-- Tran03Shiire と異なる（生地・付属の税調整目的の伝票として使うため。A-6、丸めは行わずそのまま加算する）。
-	-- Shiire/Henpin/Nebiki/Sonota99は税抜(KingakuTotal)で積む。t.Totalは税込(|KingakuTotal|+Tax1+Tax2+Tax3)であり、
+	-- Shiire/Henpin/Nebiki/Sonota99は税抜(KingakuTotal)で積む。t.Totalは税込(KingakuTotal+Tax1+Tax2+Tax3)であり、
 	-- これに後段でTax1+Tax2+Tax3を加算すると消費税が二重計上になるため(仕様3.8)。
 	-- Sonota99(区分99、A-6用)も同様にKingakuTotalへ揃える(丸めずそのままTax1へ積む特殊処理)。
 	-- ここでのSonota99はSonota(区分99の分離集計、Tran03Shiireぶんのみ)とは別物であり、TotalShiireには積まない。
 	SELECT
 		{kakeMonthSql} AS DenMonth,
 		t.Id_Shiire,
-		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Shiire,
-		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Henpin,
-		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Nebiki,
+		SUM(CASE WHEN t.Kubun BETWEEN 10 AND 19 OR t.Kubun BETWEEN 40 AND 89 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Shiire,
+		SUM(CASE WHEN t.Kubun BETWEEN 20 AND 29 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Henpin,
+		SUM(CASE WHEN t.Kubun BETWEEN 30 AND 39 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Nebiki,
 		0 AS Sonota,
 		{materialTaxCols},
-		SUM(CASE WHEN t.Kubun = 99 THEN ABS(IFNULL(t.KingakuTotal, 0)) ELSE 0 END) AS Sonota99,
+		SUM(CASE WHEN t.Kubun = 99 THEN IFNULL(t.KingakuTotal, 0) ELSE 0 END) AS Sonota99,
 		0 AS Cash, 0 AS Fee, 0 AS Densai, 0 AS Offset, 0 AS Other
 	FROM Tran02Material AS t
 	WHERE {KakeDenWhere} AND t.KakeDay BETWEEN @0 AND @1

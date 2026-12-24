@@ -740,6 +740,8 @@ public sealed partial class MasterShohin : BaseDbClass, IBaseCodeName, IDerivedO
 	[ObservableProperty]
 	[OldTableCommentAttr("消費税CD")]
 	[Comment("消費税No")]
+	// 初期値が1のため、共通JSON設定(DefaultValueHandling.Ignore)では0が省略され、gRPC往復で1に戻る。0を必ず出力する。
+	[JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
 	public partial long Id_Tax { get; set; } = 1;
 	/// <summary>
 	/// 在庫管理フラグ
@@ -748,6 +750,8 @@ public sealed partial class MasterShohin : BaseDbClass, IBaseCodeName, IDerivedO
 	[NotifyPropertyChangedFor(nameof(EnZaiko))]
 	[OldTableCommentAttr("在庫管理FLG")]
 	[Comment("在庫管理フラグ")]
+	// 初期値が1のため、共通JSON設定(DefaultValueHandling.Ignore)では0が省略され、gRPC往復で1に戻る。0を必ず出力する。
+	[JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
 	public partial int IsZaiko { get; set; } = 1;
 	[Ignore]
 	[JsonIgnore]
@@ -1121,6 +1125,8 @@ public sealed partial class MasterMaterial : BaseDbClass, IBaseCodeName {
 	/// </summary>
 	[ObservableProperty]
 	[Comment("消費税No")]
+	// 初期値が1のため、共通JSON設定(DefaultValueHandling.Ignore)では0が省略され、gRPC往復で1に戻る。0を必ず出力する。
+	[JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
 	public partial long Id_Tax { get; set; } = 1;
 	/// <summary>
 	/// メモ

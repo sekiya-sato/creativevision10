@@ -121,16 +121,86 @@ public class TaxCalculatorTests {
 	}
 
 	[TestMethod]
-	public void Apply_負の明細金額でも課税対象額と税額は正値になる() {
+	public void Apply_負の明細金額は課税対象額と税額も負になる() {
 		var meisai = new List<Tran99Meisai> { Line(1, 1, -1000), Line(2, 1, -2000) };
 
 		var totals = TaxCalculator.Apply(
 			meisai.Cast<ITaxMeisaiLine>(), RateOf, EnumTaxCalcUnit.Slip, EnumRounding.Round);
 
-		Assert.AreEqual(3000L, totals.TaxableAmount1);
-		Assert.AreEqual(300L, totals.Tax1);
-		Assert.IsTrue(meisai.All(m => m.Tax > 0));
-		Assert.AreEqual(300, meisai.Sum(m => m.Tax));
+		Assert.AreEqual(-3000L, totals.TaxableAmount1);
+		Assert.AreEqual(-300L, totals.Tax1);
+		Assert.AreEqual(-100L, meisai[0].Tax);
+		Assert.AreEqual(-200L, meisai[1].Tax);
+	}
+
+	[TestMethod]
+	[DataRow(EnumRounding.Round, -11L)]
+	[DataRow(EnumRounding.Ceiling, -11L)]
+	[DataRow(EnumRounding.Floor, -10L)]
+	public void Apply_負の税額は絶対値で丸めて符号を戻す(EnumRounding rounding, long expected) {
+		// 同額の＋伝票と−伝票が、どの端数処理でも打ち消し合うこと
+		var minus = TaxCalculator.Apply(Cast(Line(1, 1, -105)), RateOf, EnumTaxCalcUnit.Slip, rounding);
+		var plus = TaxCalculator.Apply(Cast(Line(1, 1, 105)), RateOf, EnumTaxCalcUnit.Slip, rounding);
+
+		Assert.AreEqual(expected, minus.Tax1);
+		Assert.AreEqual(0L, plus.Tax1 + minus.Tax1);
+	}
+
+	[TestMethod]
+	public void Apply_符号が混ざる明細は差引額に課税し明細税額の合計も一致する() {
+		// 10%: 10005-10000=5 → 税1。差引額の比で按分すると明細税額が2001/-2000になるため、明細ごとの税額に端数を寄せる
+		var meisai = new List<Tran99Meisai> { Line(1, 1, 10005), Line(2, 1, -10000), Line(3, 2, 300), Line(4, 2, -1300) };
+
+		var totals = TaxCalculator.Apply(
+			meisai.Cast<ITaxMeisaiLine>(), RateOf, EnumTaxCalcUnit.Slip, EnumRounding.Round);
+
+		Assert.AreEqual(5L, totals.TaxableAmount1);
+		Assert.AreEqual(-1000L, totals.TaxableAmount2);
+		Assert.AreEqual(1L, totals.Tax1);
+		Assert.AreEqual(-80L, totals.Tax2);
+		Assert.AreEqual(1001L, meisai[0].Tax);
+		Assert.AreEqual(-1000L, meisai[1].Tax);
+		Assert.AreEqual(24L, meisai[2].Tax);
+		Assert.AreEqual(-104L, meisai[3].Tax);
+	}
+
+	[TestMethod]
+	public void Apply_符号が混ざる明細の端数は逆符号の明細へ寄せない() {
+		// 9円×20行と−10円×1行。差引170円の税17。端数18を最大の−10円の行へ寄せると明細税が＋17になってしまう
+		var meisai = Enumerable.Range(1, 20).Select(i => Line(i, 1, 9)).Append(Line(21, 1, -10)).ToList();
+
+		var totals = TaxCalculator.Apply(
+			meisai.Cast<ITaxMeisaiLine>(), RateOf, EnumTaxCalcUnit.Slip, EnumRounding.Round);
+
+		Assert.AreEqual(17L, totals.Tax1);
+		Assert.AreEqual(17L, meisai.Sum(m => m.Tax));
+		Assert.AreEqual(-1L, meisai[20].Tax);
+		Assert.IsTrue(meisai.Take(20).All(m => m.Tax is 0 or 1));
+	}
+
+	[TestMethod]
+	public void Apply_符号が混ざり合計0なら税額0で明細税額も打ち消し合う() {
+		var meisai = new List<Tran99Meisai> { Line(1, 1, 1600), Line(2, 1, -1600) };
+
+		var totals = TaxCalculator.Apply(
+			meisai.Cast<ITaxMeisaiLine>(), RateOf, EnumTaxCalcUnit.Slip, EnumRounding.Round);
+
+		Assert.AreEqual(0L, totals.TaxableAmount1);
+		Assert.AreEqual(0L, totals.Tax1);
+		Assert.AreEqual(160L, meisai[0].Tax);
+		Assert.AreEqual(-160L, meisai[1].Tax);
+	}
+
+	[TestMethod]
+	public void Apply_請求単位の負の明細は課税対象額だけ符号付きで確定する() {
+		var meisai = new List<Tran99Meisai> { Line(1, 1, -300), Line(2, 1, 100) };
+
+		var totals = TaxCalculator.Apply(
+			meisai.Cast<ITaxMeisaiLine>(), RateOf, EnumTaxCalcUnit.Billing, EnumRounding.Round);
+
+		Assert.AreEqual(-200L, totals.TaxableAmount1);
+		Assert.AreEqual(0L, totals.Tax1);
+		Assert.IsTrue(meisai.All(m => m.Tax == 0));
 	}
 
 	[TestMethod]

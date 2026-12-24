@@ -199,7 +199,7 @@ public partial class ShopUriageInputViewModel : Helpers.BaseTranInputViewModel<T
 		CurrentEdit.Tax1 = totals.Tax1;
 		CurrentEdit.Tax2 = totals.Tax2;
 		CurrentEdit.Tax3 = totals.Tax3;
-		CurrentEdit.Total = Math.Abs(CurrentEdit.KingakuTotal) + totals.TaxTotal;
+		CurrentEdit.Total = CurrentEdit.KingakuTotal + totals.TaxTotal;
 	}
 
 	// 社販(14/24)はプロパー扱いであってセールではないため、ここには含めない。

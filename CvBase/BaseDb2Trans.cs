@@ -25,7 +25,7 @@ public interface ITranTax {
 	public long TaxableAmount1 { get; set; }
 	public long TaxableAmount2 { get; set; }
 	public long TaxableAmount3 { get; set; }
-	/// <summary>総合計（|明細金額合計| + 消費税）</summary>
+	/// <summary>総合計（明細金額合計 + 消費税）</summary>
 	public long Total { get; set; }
 }
 public interface ITranIdo {
@@ -504,7 +504,7 @@ public sealed partial class Tran99Meisai : ObservableObject {
 	[Comment("適用消費税率(%)（未使用時0）")]
 	public partial int TaxRate { get; set; } = 0;
 	/// <summary>
-	/// 明細ごとの消費税額。常に正値で保持し、返品等の符号はヘッダ Kubun の CalcFlag が決める
+	/// 明細ごとの消費税額。明細金額と同じ符号で保持し、返品区分の符号はヘッダ Kubun の CalcFlag が決める
 	/// </summary>
 	[ObservableProperty]
 	[Comment("明細消費税額（未使用時0）")]
@@ -943,19 +943,19 @@ public sealed partial class Tran00Uriage : TranAllHeader, ITranSoko, ITranTax {
 	/// 課税対象額1
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額1  Id_Tax=1 Sum(|明細金額|)")]
+	[Comment("課税対象額1  Id_Tax=1 Sum(明細金額)")]
 	public partial long TaxableAmount1 { get; set; }
 	/// <summary>
 	/// 課税対象額2
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額2  Id_Tax=2 Sum(|明細金額|)")]
+	[Comment("課税対象額2  Id_Tax=2 Sum(明細金額)")]
 	public partial long TaxableAmount2 { get; set; }
 	/// <summary>
 	/// 課税対象額3
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額3  Id_Tax=3 Sum(|明細金額|)")]
+	[Comment("課税対象額3  Id_Tax=3 Sum(明細金額)")]
 	public partial long TaxableAmount3 { get; set; }
 	/// <summary>
 	/// 総合計
@@ -1144,19 +1144,19 @@ public sealed partial class Tran01Tenuri : TranAllHeader, ITranSoko, ITranTax {
 	/// 課税対象額1
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額1  Id_Tax=1 Sum(|明細金額|)")]
+	[Comment("課税対象額1  Id_Tax=1 Sum(明細金額)")]
 	public partial long TaxableAmount1 { get; set; }
 	/// <summary>
 	/// 課税対象額2
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額2  Id_Tax=2 Sum(|明細金額|)")]
+	[Comment("課税対象額2  Id_Tax=2 Sum(明細金額)")]
 	public partial long TaxableAmount2 { get; set; }
 	/// <summary>
 	/// 課税対象額3
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額3  Id_Tax=3 Sum(|明細金額|)")]
+	[Comment("課税対象額3  Id_Tax=3 Sum(明細金額)")]
 	public partial long TaxableAmount3 { get; set; }
 	/// <summary>
 	/// 総合計
@@ -1339,19 +1339,19 @@ public sealed partial class Tran03Shiire : TranAllHeader, ITranSoko, ITranTax {
 	/// 課税対象額1
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額1  Id_Tax=1 Sum(|明細金額|)")]
+	[Comment("課税対象額1  Id_Tax=1 Sum(明細金額)")]
 	public partial long TaxableAmount1 { get; set; }
 	/// <summary>
 	/// 課税対象額2
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額2  Id_Tax=2 Sum(|明細金額|)")]
+	[Comment("課税対象額2  Id_Tax=2 Sum(明細金額)")]
 	public partial long TaxableAmount2 { get; set; }
 	/// <summary>
 	/// 課税対象額3
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額3  Id_Tax=3 Sum(|明細金額|)")]
+	[Comment("課税対象額3  Id_Tax=3 Sum(明細金額)")]
 	public partial long TaxableAmount3 { get; set; }
 	/// <summary>
 	/// 総合計
@@ -1521,6 +1521,8 @@ public sealed partial class Tran02Material : BaseDbClass, ITranTax {
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(EnIsPay))]
 	[Comment("支払フラグ")]
+	// 初期値が1のため、共通JSON設定(DefaultValueHandling.Ignore)では0が省略され、gRPC往復で1に戻る。0を必ず出力する。
+	[JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
 	public partial int IsPay { get; set; } = 1;
 	[Ignore]
 	[JsonIgnore]
@@ -1602,19 +1604,19 @@ public sealed partial class Tran02Material : BaseDbClass, ITranTax {
 	/// 課税対象額1
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額1  Id_Tax=1 Sum(|明細金額|)")]
+	[Comment("課税対象額1  Id_Tax=1 Sum(明細金額)")]
 	public partial long TaxableAmount1 { get; set; }
 	/// <summary>
 	/// 課税対象額2
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額2  Id_Tax=2 Sum(|明細金額|)")]
+	[Comment("課税対象額2  Id_Tax=2 Sum(明細金額)")]
 	public partial long TaxableAmount2 { get; set; }
 	/// <summary>
 	/// 課税対象額3
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額3  Id_Tax=3 Sum(|明細金額|)")]
+	[Comment("課税対象額3  Id_Tax=3 Sum(明細金額)")]
 	public partial long TaxableAmount3 { get; set; }
 	/// <summary>
 	/// 総合計
@@ -1761,7 +1763,7 @@ public sealed partial class Tran99MaterialMeisai : ObservableObject {
 	[Comment("適用消費税率(%)（未使用時0）")]
 	public partial int TaxRate { get; set; } = 0;
 	/// <summary>
-	/// 明細ごとの消費税額。常に正値で保持し、返品等の符号はヘッダ Kubun の CalcFlag が決める
+	/// 明細ごとの消費税額。明細金額と同じ符号で保持し、返品区分の符号はヘッダ Kubun の CalcFlag が決める
 	/// </summary>
 	[ObservableProperty]
 	[Comment("明細消費税額（未使用時0）")]
@@ -2039,19 +2041,19 @@ public sealed partial class Tran12Jyuchu : TranAllHeader, ITranTax {
 	/// 課税対象額1
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額1  Id_Tax=1 Sum(|明細金額|)")]
+	[Comment("課税対象額1  Id_Tax=1 Sum(明細金額)")]
 	public partial long TaxableAmount1 { get; set; }
 	/// <summary>
 	/// 課税対象額2
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額2  Id_Tax=2 Sum(|明細金額|)")]
+	[Comment("課税対象額2  Id_Tax=2 Sum(明細金額)")]
 	public partial long TaxableAmount2 { get; set; }
 	/// <summary>
 	/// 課税対象額3
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額3  Id_Tax=3 Sum(|明細金額|)")]
+	[Comment("課税対象額3  Id_Tax=3 Sum(明細金額)")]
 	public partial long TaxableAmount3 { get; set; }
 	/// <summary>
 	/// 総合計
@@ -2200,19 +2202,19 @@ public sealed partial class Tran13Hachu : TranAllHeader, ITranTax {
 	/// 課税対象額1
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額1  Id_Tax=1 Sum(|明細金額|)")]
+	[Comment("課税対象額1  Id_Tax=1 Sum(明細金額)")]
 	public partial long TaxableAmount1 { get; set; }
 	/// <summary>
 	/// 課税対象額2
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額2  Id_Tax=2 Sum(|明細金額|)")]
+	[Comment("課税対象額2  Id_Tax=2 Sum(明細金額)")]
 	public partial long TaxableAmount2 { get; set; }
 	/// <summary>
 	/// 課税対象額3
 	/// </summary>
 	[ObservableProperty]
-	[Comment("課税対象額3  Id_Tax=3 Sum(|明細金額|)")]
+	[Comment("課税対象額3  Id_Tax=3 Sum(明細金額)")]
 	public partial long TaxableAmount3 { get; set; }
 	/// <summary>
 	/// 総合計

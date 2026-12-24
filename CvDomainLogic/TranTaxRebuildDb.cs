@@ -90,6 +90,11 @@ public class TranTaxRebuildDb {
 	}
 
 	/// <summary>
+	/// 掛計上日を持つ伝票の対象範囲。掛・請求・支払は KakeDay で集計するため、伝票日が期首前でも掛計上日が期首以降なら含める。
+	/// </summary>
+	const string KakeRangeWhere = "(DenDay >= @1 OR KakeDay >= @1)";
+
+	/// <summary>
 	/// 期首年月日(yyyyMMdd)を <see cref="MasterSysman"/> から取得する。未設定・未作成時は "19010101"。
 	/// <c>SummaryDb.GetFiscalStartDate</c> と同じ考え方（期首残高として凍結し再計算しない範囲の境界）。
 	/// </summary>
@@ -150,6 +155,7 @@ public class TranTaxRebuildDb {
 		where TDen : TranAllHeader, ITranTax, new() {
 
 		var tableName = typeof(TDen).Name;
+		var rangeWhere = typeof(TDen) == typeof(Tran00Uriage) || typeof(TDen) == typeof(Tran03Shiire) ? KakeRangeWhere : "DenDay >= @1";
 		int scanned = 0, updated = 0, headerTaxChanged = 0, taxableAmountFilled = 0;
 		long headerTaxDiff = 0;
 		long lastId = 0;
@@ -157,7 +163,7 @@ public class TranTaxRebuildDb {
 		while (true) {
 			// Id順に読み進めることで、対象範囲(期首日以降)を1回だけ走査する
 			var slips = _db.Fetch<TDen>(
-				$"WHERE Id > @0 AND DenDay >= @1 ORDER BY Id LIMIT {ChunkSize}", lastId, fiscalStart);
+				$"WHERE Id > @0 AND {rangeWhere} ORDER BY Id LIMIT {ChunkSize}", lastId, fiscalStart);
 			if (slips.Count == 0) {
 				break;
 			}
@@ -190,7 +196,7 @@ public class TranTaxRebuildDb {
 				slip.Tax1 = totals.Tax1;
 				slip.Tax2 = totals.Tax2;
 				slip.Tax3 = totals.Tax3;
-				slip.Total = Math.Abs(slip.KingakuTotal) + totals.TaxTotal;
+				slip.Total = slip.KingakuTotal + totals.TaxTotal;
 				slip.Jmeisai = meisai;
 
 				var newTax = totals.TaxTotal;
@@ -221,7 +227,7 @@ public class TranTaxRebuildDb {
 	/// 区分99（その他/消費税調整）は明細に課税対象金額が無く、実額は<c>KingakuTotal</c>自体に
 	/// 移行時（<see cref="ConvertDb.CnvTran02Material"/>）から入っている（Doc/spec 3.8 A-6）。
 	/// この行は<see cref="TaxCalculator.Apply"/>の結果が自然に0になるため、KingakuTotalには触れず
-	/// Total(=|KingakuTotal|+Tax計)だけ再計算すれば整合する。
+	/// Total(=KingakuTotal+Tax計)だけ再計算すれば整合する。
 	/// </para>
 	/// </summary>
 	TranTaxRebuildResult RebuildMaterial(
@@ -229,13 +235,14 @@ public class TranTaxRebuildDb {
 		Dictionary<long, long> materialTaxMap, Dictionary<long, (int TaxCalcUnit, int TaxRounding)> shiireMap) {
 
 		var tableName = nameof(Tran02Material);
+		const string rangeWhere = KakeRangeWhere;
 		int scanned = 0, updated = 0, headerTaxChanged = 0, taxableAmountFilled = 0;
 		long headerTaxDiff = 0;
 		long lastId = 0;
 
 		while (true) {
 			var slips = _db.Fetch<Tran02Material>(
-				$"WHERE Id > @0 AND DenDay >= @1 ORDER BY Id LIMIT {ChunkSize}", lastId, fiscalStart);
+				$"WHERE Id > @0 AND {rangeWhere} ORDER BY Id LIMIT {ChunkSize}", lastId, fiscalStart);
 			if (slips.Count == 0) {
 				break;
 			}
@@ -268,7 +275,7 @@ public class TranTaxRebuildDb {
 				slip.Tax1 = totals.Tax1;
 				slip.Tax2 = totals.Tax2;
 				slip.Tax3 = totals.Tax3;
-				slip.Total = Math.Abs(slip.KingakuTotal) + totals.TaxTotal;
+				slip.Total = slip.KingakuTotal + totals.TaxTotal;
 				slip.Jmeisai = meisai;
 
 				var newTax = totals.TaxTotal;
@@ -336,7 +343,7 @@ public class TranTaxRebuildDb {
 			+ $"　課税対象額新規 {results.Sum(r => r.TaxableAmountFilled):N0} 件");
 		if (results.Any(r => r.HeaderTaxChanged > 0)) {
 			sb.AppendLine();
-			sb.AppendLine("※ ヘッダTaxが変化した伝票があります。請求計算・支払計算をやり直すか判断してください。");
+			sb.AppendLine("※ ヘッダTaxが変化した伝票があります。売掛・買掛の再集計と、請求計算・支払計算をやり直すか判断してください。");
 		}
 		return sb.ToString();
 	}

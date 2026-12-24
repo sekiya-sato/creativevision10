@@ -93,6 +93,18 @@ public sealed class PointCalcDbTests {
 	}
 
 	[TestMethod]
+	public void SyncTenuri_NegativeTotalIsAcceptedOnlyWithoutUsePoint() {
+		SeedBase();
+		SeedAccount(7, string.Empty, 0);
+		var slip = SlipOf(3, (1, -1000), (2, 300));
+		_db.Insert(slip);
+		Assert.AreEqual(1, Calc.SyncTenuri(slip.Id, slip));
+		Assert.AreEqual(-7, Balance(7), "合計−700円は−7ポイント");
+		slip.UsePoint = 1;
+		Assert.Throws<Exception>(() => Calc.SyncTenuri(slip.Id, slip), "合計がマイナスの伝票ではポイントを使えない");
+	}
+
+	[TestMethod]
 	public void Calc_ExcludedSlipsHaveNoGrant() {
 		Assert.IsNull(Calc.Calc(SeedSlip()), "条件なし");
 		SeedBase();

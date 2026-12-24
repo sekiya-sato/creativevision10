@@ -78,7 +78,7 @@ public sealed class PointOfSaleService {
 			TaxRateResolver.CreateRateResolver(sysman, denDay),
 			EnumTaxCalcUnit.Slip,
 			rounding);
-		var total = checked(Math.Abs(kingakuTotal) + totals.TaxTotal);
+		var total = checked(kingakuTotal + totals.TaxTotal);
 		var payment = request.JposPayment ?? new PosPaymentDetail();
 		var paid = checked(payment.CashAmount + payment.CardAmount + payment.OtherAmount);
 		if (paid < total) throw new InvalidOperationException("お預り金額が合計金額に不足しています。");

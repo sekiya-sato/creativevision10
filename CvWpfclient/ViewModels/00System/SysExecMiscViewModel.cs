@@ -105,7 +105,7 @@ public partial class SysExecMiscViewModel : BaseViewModel {
 				"対象6伝票（売上/店舗売上/生地・付属仕入/商品仕入/受注/発注）の期首日以降を全件、"
 				+ "取引先マスタの現在の税設定（税計算単位・端数処理）で再計算します。"
 				+ $"{Environment.NewLine}ヘッダの消費税・総合計も明細合計で再計算されます。"
-				+ $"{Environment.NewLine}何度実行しても結果は変わりません（冪等）が、実行後は請求計算・支払計算をやり直してください。"
+				+ $"{Environment.NewLine}何度実行しても結果は変わりません（冪等）が、実行後は売掛・買掛の再集計と、請求計算・支払計算をやり直してください。"
 				+ $"{Environment.NewLine}実行しますか？",
 				owner: ClientLib.GetActiveView(this)) != MessageBoxResult.Yes) {
 			return;
