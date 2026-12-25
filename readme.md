@@ -21,9 +21,11 @@
 
 2026年10月に全メニューが完成し、テストフェーズに入りました。POS アプリ（`CvWpfpos`）の統合、PostgreSQL / MariaDB への対応と DB 切替（全データ移行）、ブラウザ版 HHT ターミナルの追加を経て、12月に受注から店舗売上までの通しテストと、伝票・在庫・売掛買掛・請求支払の総合テストを行いました。.NET 11 では async/await の改善などが行われているため、正式リリース後も継続的に機能改善を行う予定です。
 
-**2026/12/25 正式版 バージョン 1.0.0 をリリースしました。**（[リリースノート](Doc/spec/リリースノート_1.0.0.md)）
+**最新版 バージョン 1.0.1（2026年12月）** AI照会をクラウドの AI（OpenAI・Anthropic）の最新 API に対応させ、利用部品を .NET 10 系の最新に更新して既知の脆弱性に対処しました。（変更点は [Releases](https://github.com/sekiya-sato/creativevision10/releases)）
 
 これまでのリリース:
+
+**2026/12/25 正式版 バージョン 1.0.0 をリリースしました。**（[リリースノート](Doc/spec/リリースノート_1.0.0.md)）
 
 **2026/10/08 バージョン 0.9.0 をリリースしました。**
 
@@ -86,7 +88,7 @@ AI が普及する中、既存の Web システムは OS やミドルウェア�
 
 `.NET 10 / C# 14` を前提とし、`protobuf-net.Grpc`、`CommunityToolkit.Mvvm`、`MaterialDesignThemes`、`NPoco`、`Newtonsoft.Json`、`NLog`、`Velopack` などを利用しています。
 
-NuGet パッケージのバージョンは `Directory.Packages.props` で集中管理し、依存関係の整合性を担保しています。
+NuGet パッケージのバージョンは `Directory.Packages.props` で集中管理し、依存関係の整合性を担保しています。版は .NET 10 系の最新に揃えます（11 系へ上げない理由と据え置く部品は [設計判断記録](Doc/spec/2026-09-28_設計判断記録.md) §5.13）。
 
 製品の版数はリポジトリ直下の `versions`（1行 `X.Y.Z`）で一元管理し、ビルド時に `CvVersion.props` が `CvServer` / `CvWpfclient` の実行ファイルの版数へ書き込みます。`vX.Y.Z` タグを push すると GitHub Actions（`.github/workflows/release.yml`）が配布物を作成・検査し、GitHub Release を公開します。
 
@@ -174,6 +176,7 @@ SQLite・PostgreSQL・MariaDB の複数データベースに対応し、DB 間�
 - gRPC サーバアプリです。`CoreService` が `ICoreService` を実装し、API を公開します。
 - テーブルに対する CRUD 操作、業務処理、自動実行スケジュール（NCrontab）、AI照会、DB 切替などを提供します。
 - 使用する DB は `appsettings.json` の `Database:Provider`（`Sqlite`（既定）/ `Postgres` / `MariaDb`）で選択します。
+- AI照会の接続先は `appsettings.json` の `AiQuery` で指定します。社内 LLM（OpenAI 互換 API）のほか、OpenAI（Responses API）と Anthropic（Messages API）に対応し、送信形式は接続先の URL で決まります。クラウドの AI を使うと、質問・業務辞書・表の定義が送信されます。集計結果のデータは送信しません。
 - JSON シリアライズ設定（`JsonSerializerSettings`）を共通化し、`protobuf-net.Grpc` と併用しています。
 - `Microsoft.AspNetCore.Authentication.JwtBearer` による認証基盤を利用しています。
 - ブラウザ版 HHT ターミナル（`CvHhtWasm`）を `/hht/` で配信し、専用の gRPC-Web サービスを公開します。設定は [計画・設計](Doc/spec/2026-12-22_HHTターミナル_WebAssembly計画.md) の「配置」を参照してください。
