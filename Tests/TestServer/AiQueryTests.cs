@@ -272,36 +272,168 @@ public class AiQueryTests {
 		StringAssert.Contains(catalog.DescribeTable("x' OR '1'='1"), "存在しません");
 	}
 
+	/// <summary>社内LLM（OpenAI互換）への送信内容は変えない。</summary>
 	[TestMethod]
-	public async Task LlmRequest_UsesAnthropicCompatibleOptionsAndPreservesLocalDefaults() {
-		foreach (var (endpoint, choice, temperature) in new[] {
-			("https://api.anthropic.com/v1", "auto", (double?)null),
-			("http://localhost:1234/v1", "required", (double?)0.1),
-		}) {
-			var handler = new CaptureLlmRequest();
-			var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> {
-				["AiQuery:Endpoint"] = endpoint, ["AiQuery:Model"] = "claude-sonnet-5-5", ["AiQuery:ApiKey"] = "test-key",
-			}).Build();
-			using var client = new HttpClient(handler);
-			var llm = new OpenAiCompatibleLlm(client, config, NullLogger<OpenAiCompatibleLlm>.Instance);
-			await llm.ChatAsync(new JArray(), new JArray(), CancellationToken.None);
-			Assert.AreEqual(endpoint + "/chat/completions", handler.Uri);
-			Assert.AreEqual("Bearer test-key", handler.Authorization);
-			Assert.AreEqual(choice, handler.Body!["tool_choice"]!.Value<string>());
-			Assert.AreEqual(temperature, handler.Body.Value<double?>("temperature"));
-		}
+	public async Task LlmRequest_PreservesLocalDefaults() {
+		var handler = new CaptureLlmRequest();
+		using var client = new HttpClient(handler);
+		await CreateLlm(client, "http://localhost:1234/v1", "local-model").ChatAsync([], [], CancellationToken.None);
+		Assert.AreEqual("http://localhost:1234/v1/chat/completions", handler.Uri);
+		Assert.AreEqual("Bearer test-key", handler.Authorization);
+		Assert.AreEqual("required", handler.Body!.Value<string>("tool_choice"));
+		Assert.AreEqual(0.1, handler.Body.Value<double?>("temperature"));
 	}
 
+	/// <summary>Anthropic は Messages API へ変換して送り、推論ブロックを次の往復へそのまま戻す。</summary>
+	[TestMethod]
+	public async Task LlmRequest_AnthropicUsesMessagesApiAndReplaysThinking() {
+		const string content = """
+			[{"type":"thinking","thinking":"","signature":"sig"},
+			 {"type":"tool_use","id":"toolu_1","name":"describe_table","input":{"table":"Tran01Tenuri"}},
+			 {"type":"tool_use","id":"toolu_2","name":"list_tables","input":{}}]
+			""";
+		var handler = new CaptureLlmRequest { Reply = "{\"stop_reason\":\"tool_use\",\"content\":" + content + "}" };
+		using var client = new HttpClient(handler);
+		var llm = CreateLlm(client, "https://api.anthropic.com/v1", "claude-opus-5-6");
+		var tools = CvDomainLogic.AiQuery.AiQueryTools.Definitions(EnumAiQueryMode.Chat);
+		var messages = new JArray {
+			new JObject { ["role"] = "system", ["content"] = "規則" },
+			new JObject { ["role"] = "assistant", ["content"] = "件数で切れた履歴" },
+			new JObject { ["role"] = "user", ["content"] = "質問" },
+		};
+
+		var message = await llm.ChatAsync(messages, tools, CancellationToken.None);
+
+		Assert.AreEqual("https://api.anthropic.com/v1/messages", handler.Uri);
+		Assert.IsNull(handler.Authorization);
+		Assert.AreEqual("test-key", handler.Headers["x-api-key"]);
+		Assert.AreEqual("2026-10-21", handler.Headers["anthropic-version"]);
+		var body = handler.Body!;
+		Assert.IsNull(body["temperature"]);
+		Assert.AreEqual("規則", body.Value<string>("system"));
+		Assert.AreEqual("auto", body.SelectToken("tool_choice.type")!.Value<string>());
+		Assert.IsTrue(body.Value<int>("max_tokens") > 0);
+		Assert.AreEqual(1, body["messages"]!.Count());
+		Assert.AreEqual("list_tables", body.SelectToken("tools[0].name")!.Value<string>());
+		Assert.IsNotNull(body.SelectToken("tools[0].input_schema.properties"));
+		Assert.AreEqual("toolu_1", message.SelectToken("tool_calls[0].id")!.Value<string>());
+		Assert.AreEqual("Tran01Tenuri", JObject.Parse(message.SelectToken("tool_calls[0].function.arguments")!.Value<string>()!).Value<string>("table"));
+
+		messages.Add(message);
+		messages.Add(new JObject { ["role"] = "tool", ["tool_call_id"] = "toolu_1", ["content"] = "列の説明" });
+		messages.Add(new JObject { ["role"] = "tool", ["tool_call_id"] = "toolu_2", ["content"] = "表の一覧" });
+		await llm.ChatAsync(messages, tools, CancellationToken.None);
+
+		var sent = (JArray)handler.Body!["messages"]!;
+		Assert.AreEqual(3, sent.Count);
+		Assert.IsTrue(JToken.DeepEquals(JArray.Parse(content), sent[1]["content"]));
+		Assert.AreEqual("user", sent[2].Value<string>("role"));
+		Assert.AreEqual(2, sent[2]["content"]!.Count());
+		Assert.AreEqual("tool_result", sent.SelectToken("[2].content[0].type")!.Value<string>());
+		Assert.AreEqual("toolu_2", sent.SelectToken("[2].content[1].tool_use_id")!.Value<string>());
+		Assert.AreEqual("表の一覧", sent.SelectToken("[2].content[1].content")!.Value<string>());
+	}
+
+	/// <summary>拒否・上限到達・スキーマ不一致では、途中のツール呼出しを実行させない。</summary>
+	[TestMethod]
+	public async Task LlmRequest_AnthropicRejectsUnfinishedAndReadsText() {
+		foreach (var stop in new[] { "refusal", "max_tokens", "schema_enforcement_failed" }) {
+			using var client = new HttpClient(new CaptureLlmRequest {
+				Reply = "{\"stop_reason\":\"" + stop + "\",\"content\":[{\"type\":\"tool_use\",\"id\":\"t\",\"name\":\"reply\",\"input\":{}}]}",
+			});
+			var ex = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+				() => CreateLlm(client, "https://api.anthropic.com/v1", "claude-opus-5-6").ChatAsync([], [], CancellationToken.None));
+			StringAssert.Contains(ex.Message, stop);
+		}
+		using var ok = new HttpClient(new CaptureLlmRequest { Reply = "{\"stop_reason\":\"end_turn\",\"content\":[{\"type\":\"text\",\"text\":\"回答\"}]}" });
+		var message = await CreateLlm(ok, "https://api.anthropic.com/v1", "claude-opus-5-6").ChatAsync([], [], CancellationToken.None);
+		Assert.AreEqual("回答", message.Value<string>("content"));
+		Assert.IsNull(message["tool_calls"]);
+	}
+
+	/// <summary>OpenAI本体は Responses API へ変換して送り、推論項目を次の往復へそのまま戻す。</summary>
+	[TestMethod]
+	public async Task LlmRequest_OpenAiUsesResponsesApiAndReplaysReasoning() {
+		const string output = """
+			[{"type":"reasoning","id":"rs_1","summary":[],"encrypted_content":"enc"},
+			 {"type":"function_call","id":"fc_1","call_id":"call_1","name":"describe_table","arguments":"{\"table\":\"Tran01Tenuri\"}","status":"completed"}]
+			""";
+		var handler = new CaptureLlmRequest { Reply = "{\"status\":\"completed\",\"error\":null,\"output\":" + output + "}" };
+		using var client = new HttpClient(handler);
+		var llm = OpenAiLlm(client);
+		var tools = CvDomainLogic.AiQuery.AiQueryTools.Definitions(EnumAiQueryMode.Chat);
+		var messages = new JArray {
+			new JObject { ["role"] = "system", ["content"] = "規則" },
+			new JObject { ["role"] = "user", ["content"] = "質問" },
+		};
+
+		var message = await llm.ChatAsync(messages, tools, CancellationToken.None);
+
+		Assert.AreEqual("https://api.openai.com/v1/responses", handler.Uri);
+		Assert.AreEqual("Bearer test-key", handler.Authorization);
+		var body = handler.Body!;
+		Assert.IsNull(body["messages"]);
+		Assert.IsNull(body["temperature"]);
+		Assert.IsFalse(body.Value<bool>("store"));
+		Assert.AreEqual("required", body.Value<string>("tool_choice"));
+		Assert.AreEqual(tools.Count, body["tools"]!.Count());
+		Assert.AreEqual("list_tables", body.SelectToken("tools[0].name")!.Value<string>());
+		Assert.IsFalse(body.SelectToken("tools[0].strict")!.Value<bool>());
+		Assert.AreEqual("call_1", message.SelectToken("tool_calls[0].id")!.Value<string>());
+		Assert.AreEqual("describe_table", message.SelectToken("tool_calls[0].function.name")!.Value<string>());
+
+		messages.Add(message);
+		messages.Add(new JObject { ["role"] = "tool", ["tool_call_id"] = "call_1", ["content"] = "列の説明" });
+		await llm.ChatAsync(messages, tools, CancellationToken.None);
+
+		var input = (JArray)handler.Body!["input"]!;
+		Assert.AreEqual(5, input.Count);
+		Assert.IsTrue(JToken.DeepEquals(JArray.Parse(output)[0], input[2]));
+		Assert.IsTrue(JToken.DeepEquals(JArray.Parse(output)[1], input[3]));
+		Assert.AreEqual("function_call_output", input[4].Value<string>("type"));
+		Assert.AreEqual("call_1", input[4].Value<string>("call_id"));
+		Assert.AreEqual("列の説明", input[4].Value<string>("output"));
+	}
+
+	/// <summary>途中で切れた応答・エラー応答はツールとして実行させず、文章だけの応答は content で返す。</summary>
+	[TestMethod]
+	public async Task LlmRequest_OpenAiRejectsIncompleteAndReadsText() {
+		foreach (var (reply, expected) in new[] {
+			("{\"status\":\"incomplete\",\"incomplete_details\":{\"reason\":\"max_output_tokens\"},\"output\":[]}", "max_output_tokens"),
+			("{\"status\":\"failed\",\"error\":{\"code\":\"server_error\",\"message\":\"失敗理由\"},\"output\":[]}", "失敗理由"),
+			("{\"status\":\"completed\"}", "形式が不正"),
+		}) {
+			using var client = new HttpClient(new CaptureLlmRequest { Reply = reply });
+			var ex = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => OpenAiLlm(client).ChatAsync([], [], CancellationToken.None));
+			StringAssert.Contains(ex.Message, expected);
+		}
+		using var ok = new HttpClient(new CaptureLlmRequest {
+			Reply = "{\"status\":\"completed\",\"output\":[{\"type\":\"message\",\"content\":[{\"type\":\"output_text\",\"text\":\"回答\"}]}]}",
+		});
+		var message = await OpenAiLlm(ok).ChatAsync([], [], CancellationToken.None);
+		Assert.AreEqual("回答", message.Value<string>("content"));
+		Assert.IsNull(message["tool_calls"]);
+	}
+
+	static OpenAiCompatibleLlm OpenAiLlm(HttpClient client) => CreateLlm(client, "https://api.openai.com/v1", "gpt-6.1-terra");
+
+	static OpenAiCompatibleLlm CreateLlm(HttpClient client, string endpoint, string model) => new(client, new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> {
+		["AiQuery:Endpoint"] = endpoint, ["AiQuery:Model"] = model, ["AiQuery:ApiKey"] = "test-key",
+	}).Build(), NullLogger<OpenAiCompatibleLlm>.Instance);
+
 	sealed class CaptureLlmRequest : HttpMessageHandler {
+		public string Reply { get; init; } = "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}";
 		public string? Uri { get; private set; }
 		public string? Authorization { get; private set; }
+		public Dictionary<string, string> Headers { get; private set; } = [];
 		public JObject? Body { get; private set; }
 		protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) {
 			Uri = request.RequestUri?.ToString();
 			Authorization = request.Headers.Authorization?.ToString();
+			Headers = request.Headers.ToDictionary(x => x.Key, x => string.Join(",", x.Value), StringComparer.OrdinalIgnoreCase);
 			Body = JObject.Parse(await request.Content!.ReadAsStringAsync(ct));
 			return new HttpResponseMessage(System.Net.HttpStatusCode.OK) {
-				Content = new StringContent("{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}")
+				Content = new StringContent(Reply)
 			};
 		}
 	}
@@ -309,6 +441,7 @@ public class AiQueryTests {
 	/// <summary>
 	/// 社内LLM（appsettings の AiQuery:Endpoint）への実接続確認。通常のテストでは実行しない。
 	/// 環境変数 CV_AIQUERY_LIVE=1 のときだけ動かす（例: http://127.0.0.1:1234/v1 / ornith-1.5-9b）。
+	/// クラウドは CV_AIQUERY_ENDPOINT / CV_AIQUERY_MODEL / CV_AIQUERY_APIKEY で指定する（利用料がかかる）。
 	/// </summary>
 	[TestMethod]
 	public async Task Live_LocalLlm_AsksThenGeneratesValidSql() {
@@ -319,6 +452,7 @@ public class AiQueryTests {
 			["AiQuery:Enabled"] = "true",
 			["AiQuery:Endpoint"] = Environment.GetEnvironmentVariable("CV_AIQUERY_ENDPOINT") ?? "http://127.0.0.1:1234/v1",
 			["AiQuery:Model"] = Environment.GetEnvironmentVariable("CV_AIQUERY_MODEL") ?? "ornith-1.5-9b",
+			["AiQuery:ApiKey"] = Environment.GetEnvironmentVariable("CV_AIQUERY_APIKEY"),
 			["AiQuery:DictionaryPath"] = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../../CvServer/AiQueryDictionary.md")),
 		}).Build();
 		var llm = new OpenAiCompatibleLlm(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, config, NullLogger<OpenAiCompatibleLlm>.Instance);
