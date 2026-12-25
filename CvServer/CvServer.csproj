@@ -22,6 +22,8 @@
 	<PackageReference Include="Grpc.AspNetCore.Web" />
 	<PackageReference Include="MailKit" />
 	<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+	<!-- 推移的な脆弱版の引き上げ（Directory.Packages.props の注記を参照） -->
+	<PackageReference Include="Microsoft.Bcl.Cryptography" />
 	<PackageReference Include="NCrontab.Scheduler.AspNetCore" />
 	<PackageReference Include="NLog.Web.AspNetCore" />
 	<PackageReference Include="protobuf-net.Grpc.AspNetCore" />
