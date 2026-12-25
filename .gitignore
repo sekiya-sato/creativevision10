@@ -75,5 +75,6 @@ Doc/test/uat-20*/
 .tmp*/
 .tmp*
 .codegraph/
+CvHhtWasm/Properties/
 
 
