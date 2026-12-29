@@ -50,6 +50,7 @@ public static class TotalFlowScenario {
 	public static void Seeder(string dbPath) {
 		_cases = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "totalflow", "cases.json"))).RootElement;
 		_m = TotalFlowSeeder.Seed(dbPath, _cases, m => Console.WriteLine($"[seed] {m}"));
+		TotalFlowTarget.Prepare(dbPath, m => Console.WriteLine($"[seed] {m}"));
 	}
 
 	static TotalFlowSeeder.Result M => _m ?? throw new InvalidOperationException("シードが実行されていません（--no-seed は使えません）。");
@@ -58,6 +59,7 @@ public static class TotalFlowScenario {
 		_screens = Path.Combine(Path.GetFullPath("..\\Doc\\test\\UatVm\\out"), "totalflow_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
 		Directory.CreateDirectory(_screens);
 		HookSelectDialog();
+		NetworkQuiet.Start();
 		DenpyoNewButtonScenario.EnsureRangeDialogAutoAnswered();
 		// 選択ダイアログは設定件数までしか並べない。専用マスタはコード順で後ろになるため、この実行の間だけ上限を広げる
 		var limit = AppGlobal.Application.Limit;
@@ -97,6 +99,8 @@ public static class TotalFlowScenario {
 	static async Task StepAsync(VmSession session, JsonElement step) {
 		var (id, kind, op) = (Str(step, "id"), Str(step, "kind"), Str(step, "op"));
 		var key = Opt(step, "target") ?? id;
+		// 前の伝票の詳細取得が残っているうちに次へ進むと、取得が取り消されてエラー表示になる
+		await NetworkQuiet.WaitAsync(500);
 		session.ClearDialogs();
 		if (kind == "chosei") {
 			await ChoseiAsync(session, step);
@@ -106,18 +110,19 @@ public static class TotalFlowScenario {
 			if (op == "insert") {
 				vm.GoToNewCommand.Execute(null);
 				await PickPartnersAsync(vm, kind, step);
+				await NetworkQuiet.WaitAsync(100);
 			}
 			else {
 				vm.Current = await SlipAsync(session, kind, _ids[key]);
 				vm.SelectedTabIndex = 1;
-				await Task.Delay(400);
+				await NetworkQuiet.WaitAsync(500);
 			}
 			if (op != "delete") {
 				SetHeader(vm.CurrentEdit, kind, step);
 				if (kind is "nyukin" or "shiharai") SetKins(vm, step);
 				else SetLines(vm, kind, step);
 				// 明細を触ると税区分・税率をサーバから引き直す。利用者が登録ボタンを押すまでの間に相当する待ち
-				await Task.Delay(500);
+				await NetworkQuiet.WaitAsync(500);
 				if (_captured.Add(kind) || id.StartsWith('G')) await CaptureAsync(session, view, $"{id}_{kind}");
 			}
 			await run(id, op switch { "insert" => "DoInsertOnDetailTabCommand", "update" => "DoUpdateOnDetailTabCommand", _ => "DoDeleteOnDetailTabCommand" });
@@ -276,7 +281,7 @@ public static class TotalFlowScenario {
 			var d = session.OpenView<TView, TVm>();
 			// 画面を開くと一覧を自動取得する。取得が終わる前に新規にすると一覧の先頭で上書きされるため待つ
 			// （既定の期間に伝票が無ければ0件が正しいので、件数ではなく取得時間で判断する）
-			await d.WaitAsync($"{kind}:一覧取得", vm => ((dynamic)vm).GetListTime > TimeSpan.Zero, 15_000);
+			await d.WaitAsync($"{kind}:一覧取得", vm => ((dynamic)vm).GetListTime > TimeSpan.Zero, 60_000);
 			return (d.View, d.Vm, (name, command) => d.RunAsync($"{name}:{command}", vm => (IAsyncRelayCommand)typeof(TVm).GetProperty(command)!.GetValue(vm)!));
 		}
 		return _views[kind] = kind switch {
@@ -484,7 +489,7 @@ public static class TotalFlowScenario {
 		_hooked = true;
 		EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler(async (sender, _) => {
 			if (sender is not SelectWinView { DataContext: SelectWinViewModel vm }) return;
-			for (var i = 0; i < 200 && vm.ListData is not { Count: > 0 }; i++) await Task.Delay(50);
+			for (var i = 0; i < 1200 && vm.ListData is not { Count: > 0 }; i++) await Task.Delay(50);
 			var row = (vm.ListData ?? []).Cast<BaseDbClass>().FirstOrDefault(x => x.Id == _pickId);
 			if (row == null) { vm.ExitCommand.Execute(null); return; }
 			vm.Current = row;

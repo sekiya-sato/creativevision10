@@ -409,6 +409,7 @@ public partial class MainMenuViewModel : ObservableObject, IDisposable {
 	}
 	async Task afterLogin(_00System.LoginViewModel vm) {
 		if (vm?.LoginData != null) {
+			await LoadSysmanForLoginAsync();
 			// 権限プロファイル・お気に入りに応じて、ログイン結果でメニューを作り直す
 			await UpdateMenuForLoginAsync(vm);
 			ExpireDate = vm.LoginData?.Expire.ToDtStrDateTime2();
@@ -422,6 +423,18 @@ public partial class MainMenuViewModel : ObservableObject, IDisposable {
 			await RefreshWeatherDashboardAsync(App.GetHostLifetimeToken());
 		}
 		SetSubMessage();
+	}
+
+	/// <summary>
+	/// 管理マスタ（税率・端数処理など）をローカルメモリへ読み込む。失敗しても、使うときに取得し直すのでログインは続ける。
+	/// </summary>
+	private async Task LoadSysmanForLoginAsync() {
+		try {
+			await AppGlobal.LogicReloadSysman();
+		}
+		catch (Exception ex) {
+			_logger.LogWarning(ex, "ログイン時の管理マスタの取得に失敗");
+		}
 	}
 
 	/// <summary>

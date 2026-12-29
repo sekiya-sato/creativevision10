@@ -71,7 +71,7 @@ dotnet build Doc/test/UatVm/UatVm.csproj
 
 ### 総合テスト（totalflow）
 
-伝票を入力画面から登録・訂正・削除し、在庫・掛・請求・支払を照合する。ケースと期待値は [build_cases.py](../totalflow/build_cases.py)、手順と判断が必要な項目は[総合テスト仕様書](../2026-12-24_総合テスト仕様書_伝票・在庫・掛・請求支払.md)。環境の作成から実行まで次の1本で行う。1つの試験用DBで実行できるのは1回だけ（スクリプトは毎回作り直す）。
+伝票を入力画面から登録・訂正・削除し、在庫・掛・請求・支払を照合する。ケースと期待値は [build_cases.py](../totalflow/build_cases.py)、手順と判断が必要な項目は[総合テスト仕様書](../2026-12-24_総合テスト仕様書_伝票・在庫・掛・請求支払.md)。環境の作成から実行まで次の1本で行う。1つの試験用DBで実行できるのは1回だけ（スクリプトは毎回作り直す）。`-Provider MariaDb`／`-Provider Postgres` を付けると、専用の `cv_totalflow` を作ってそのDBで実行する。
 
 ```powershell
 .\Doc\test\totalflow\Run-TotalFlow.ps1

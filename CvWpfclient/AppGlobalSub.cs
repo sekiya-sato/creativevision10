@@ -29,6 +29,14 @@ public static partial class AppGlobal {
 		}
 		return tax;
 	}
+	/// <summary>
+	/// 管理マスタを読み直してローカルメモリへ保存する。ログイン時に呼び、以後の税率計算などをサーバへ問い合わせずに行う。
+	/// 取得できなかったときは保存せず、次に使うときに <see cref="LogicGetSysman"/> が取得する。
+	/// </summary>
+	public static Task<MasterSysman> LogicReloadSysman() {
+		sysman = null;
+		return LogicGetSysman();
+	}
 	async public static Task<MasterSysman> LogicGetSysman() {
 		if (sysman == null) {
 			var param = new QueryByIdParam(typeof(MasterSysman), 1);

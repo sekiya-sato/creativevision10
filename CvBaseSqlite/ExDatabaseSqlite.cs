@@ -39,7 +39,12 @@ public partial class ExDatabaseSqlite : ExDatabase {
 			DefaultTimeout = 30                    // busy_timeout の初期値（秒単位）
 		}.ToString();
 		var conn = new SqliteConnection(advancedConnectionString);
-		var _db = new ExDatabaseSqlite(conn);
+		var _db = new ExDatabaseSqlite(conn) {
+			// NPoco は接続を渡して作ると KeepConnectionAlive=true になり、Dispose しても接続を閉じない。
+			// ここで作った接続は呼出元が持たないため、Dispose で閉じてプールへ戻す。
+			// 接続を自分で管理する呼出元（new ExDatabaseSqlite(conn)）の扱いは変えない。
+			KeepConnectionAlive = false
+		};
 		if (isOpen) {
 			conn.Open();
 			_db.EnableWalMode(conn);

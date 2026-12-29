@@ -48,6 +48,9 @@ public partial class ExDatabaseMaria : ExDatabase {
 
 	ExDatabaseMaria(DbConnection conn, bool isOpen) : base(EnsureMariaConnection(conn), isOpen) {
 		CommandTimeout = 9999;
+		// NPoco は接続を渡して作ると KeepConnectionAlive=true になり、Dispose しても接続を閉じない。
+		// 閉じないとプールへ戻らず、要求のたびに接続が増えて上限に達するため、Dispose で閉じるようにする。
+		KeepConnectionAlive = false;
 		if (isOpen) {
 			UpdateVersion();
 			ApplySessionSetup();
