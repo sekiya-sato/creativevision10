@@ -110,7 +110,7 @@ public partial class MaterialInputViewModel : Helpers.BasePlainLightMenteViewMod
 		// 税額 0 の暫定値になるが、直後の RecalcAllMeisaiTaxAsync が正しい値へ書き直す。
 		UpdateHeaderTotals();
 		OnPropertyChanged(nameof(DetailStatusText));
-		_ = RecalcAllMeisaiTaxObservedAsync();
+		_ = RecalcAllMeisaiTaxAsync();
 	}
 
 	void OnCurrentEditPropertyChanged(object? sender, PropertyChangedEventArgs e) {
@@ -121,7 +121,7 @@ public partial class MaterialInputViewModel : Helpers.BasePlainLightMenteViewMod
 		}
 		// 伝票日付が変われば適用税率が変わるため明細全行を引き直す
 		else if (e.PropertyName is nameof(Tran02Material.DenDay)) {
-			_ = RecalcAllMeisaiTaxObservedAsync();
+			_ = RecalcAllMeisaiTaxAsync();
 		}
 	}
 
@@ -129,7 +129,7 @@ public partial class MaterialInputViewModel : Helpers.BasePlainLightMenteViewMod
 		// 消費税は税区分ごとに1回だけ丸める(TaxCalculator.Apply)。返品等の符号はヘッダ Kubun の CalcFlag が集計側で決める
 		var calcUnit = (EnumTaxCalcUnit)CurrentEdit.TaxCalcUnit;
 		var rounding = (EnumRounding)CurrentEdit.TaxRounding;
-		var totals = TaxCalculator.Apply(EditMeisai, TaxRateOf, calcUnit, rounding);
+		var totals = TaxCalculator.Apply(EditMeisai, taxResolver.RateOf, calcUnit, rounding);
 		CurrentEdit.TaxableAmount1 = totals.TaxableAmount1;
 		CurrentEdit.TaxableAmount2 = totals.TaxableAmount2;
 		CurrentEdit.TaxableAmount3 = totals.TaxableAmount3;
@@ -142,20 +142,6 @@ public partial class MaterialInputViewModel : Helpers.BasePlainLightMenteViewMod
 
 	/// <summary>Tax1+Tax2+Tax3。Tax は分割済みで存在しないため、XAMLの消費税欄表示はこちらを使う。</summary>
 	public long TaxTotal => CurrentEdit.Tax1 + CurrentEdit.Tax2 + CurrentEdit.Tax3;
-
-	/// <summary>
-	/// 投げっぱなしで呼ぶ税再計算の例外を観測する。未観測のまま税額0の暫定値で残らないよう、失敗は Message に出す。
-	/// </summary>
-	async Task RecalcAllMeisaiTaxObservedAsync() => await ObserveTaxRecalcAsync(RecalcAllMeisaiTaxAsync());
-
-	async Task ObserveTaxRecalcAsync(Task recalc) {
-		try {
-			await recalc;
-		}
-		catch (Exception ex) {
-			Message = $"消費税の再計算に失敗しました（保存前に伝票を開き直してください）: {ex.Message}";
-		}
-	}
 
 	void UpdateTotals() {
 		CurrentEdit.SuTotal = EditMeisai.Sum(m => m.Su);
@@ -191,65 +177,74 @@ public partial class MaterialInputViewModel : Helpers.BasePlainLightMenteViewMod
 		// 金額が変われば税額が、生地・付属が変われば税区分が変わるため明細税額を引き直す
 		if (sender is Tran99MaterialMeisai target
 			&& e.PropertyName is nameof(Tran99MaterialMeisai.Kingaku) or nameof(Tran99MaterialMeisai.Id_Material)) {
-			_ = ObserveTaxRecalcAsync(RecalcMeisaiTaxAsync(target, updateTotals: true));
+			_ = RecalcMeisaiTaxAsync(target, updateTotals: true);
 		}
 	}
 
-	/// <summary>Id_Material → MasterMaterial.Id_Tax のキャッシュ。明細を触るたびにマスタを引き直さないため。</summary>
-	readonly Dictionary<long, long> materialTaxIdCache = [];
-
-	/// <summary>
-	/// 伝票日付ごとの消費税区分(1-3)→税率(%)キャッシュ。<see cref="TaxCalculator.Apply"/> の rateOf に渡す。
-	/// 伝票日付が変わるたびに区分1-3をまとめて先読みし直す（明細ごとに個別で引かない）。
-	/// </summary>
-	readonly Dictionary<long, int> taxRateCache = [];
-	string? taxRateCacheDenDay;
-
-	/// <summary>伝票日付時点の消費税区分1-3の税率をまとめて先読みし、キャッシュを更新する。</summary>
-	async Task EnsureTaxRateCacheAsync(string denDay) {
-		if (taxRateCacheDenDay == denDay) return;
-		taxRateCache.Clear();
-		for (long taxId = 1; taxId <= 3; taxId++) {
-			taxRateCache[taxId] = await AppGlobal.LogicGetTax((int)taxId, denDay);
-		}
-		taxRateCacheDenDay = denDay;
-	}
-
-	/// <summary>
-	/// キャッシュ済みの税率を返す。<see cref="TaxCalculator.Apply"/> の rateOf にそのまま渡せる。
-	/// Id_Tax&lt;=0(非課税)は0を返す(<see cref="AppGlobal.LogicGetTax"/> は0を渡すと例外になるため呼ばない)。
-	/// </summary>
-	int TaxRateOf(long taxId) => taxId <= 0 ? 0 : taxRateCache.GetValueOrDefault(taxId);
+	readonly MeisaiTaxResolver taxResolver = MeisaiTaxResolver.For<MasterMaterial>("生地・付属マスタ", x => x.Id_Tax);
 
 	/// <summary>
 	/// 明細1行の消費税区分を、生地・付属マスタから解決し直す。適用税率・税額の確定は
-	/// <see cref="TaxCalculator.Apply"/>（<see cref="UpdateHeaderTotals"/>）が行う。
+	/// <see cref="TaxCalculator.Apply"/>（UpdateHeaderTotals）が行う。
+	/// 待たずに呼ばれるため、失敗は例外にせず Message に出す（登録時に <see cref="PrepareSaveAsync"/> が計算し直す）。
 	/// </summary>
 	async Task RecalcMeisaiTaxAsync(Tran99MaterialMeisai m, bool updateTotals) {
-		m.Id_Tax = await ResolveMeisaiTaxIdAsync(m.Id_Material);
-		if (updateTotals) {
-			await EnsureTaxRateCacheAsync(CurrentEdit.DenDay);
-			UpdateTotals();
+		try {
+			var id = m.Id_Material;
+			var taxId = await taxResolver.FindTaxIdAsync(id);
+			if (m.Id_Material != id) return; // 待つ間に選び直された。新しい方の計算に任せる
+			m.Id_Tax = taxId ?? TaxCalculator.StandardTaxId;
+			if (updateTotals) {
+				await taxResolver.EnsureRatesAsync(CurrentEdit.DenDay);
+				UpdateTotals();
+			}
+			if (taxId == null) Message = taxResolver.MissingMessage(1);
+		}
+		catch (Exception ex) {
+			ShowTaxRecalcError(ex);
 		}
 	}
 
 	/// <summary>明細全行の消費税区分を再解決してヘッダ合計へ反映する（伝票を開いた時・伝票日付変更時）。</summary>
 	async Task RecalcAllMeisaiTaxAsync() {
-		await EnsureTaxRateCacheAsync(CurrentEdit.DenDay);
-		foreach (var m in EditMeisai) {
-			m.Id_Tax = await ResolveMeisaiTaxIdAsync(m.Id_Material);
+		try {
+			await taxResolver.EnsureRatesAsync(CurrentEdit.DenDay);
+			var missing = 0;
+			foreach (var m in EditMeisai.ToList()) {
+				var id = m.Id_Material;
+				var taxId = await taxResolver.FindTaxIdAsync(id);
+				if (m.Id_Material != id) continue;
+				if (taxId == null) missing++;
+				m.Id_Tax = taxId ?? TaxCalculator.StandardTaxId;
+			}
+			UpdateTotals();
+			if (missing > 0) Message = taxResolver.MissingMessage(missing);
 		}
-		UpdateTotals();
+		catch (Exception ex) {
+			ShowTaxRecalcError(ex);
+		}
 	}
 
-	/// <summary>明細の生地・付属から消費税区分を引く。マスタが引けない明細は標準税率(<see cref="TaxCalculator.StandardTaxId"/>)を既定とする。</summary>
-	async Task<long> ResolveMeisaiTaxIdAsync(long idMaterial) {
-		if (idMaterial <= 0) return TaxCalculator.StandardTaxId;
-		if (materialTaxIdCache.TryGetValue(idMaterial, out var cached)) return cached;
-		var material = await AppGlobal.LogicGetMasterById<MasterMaterial>(idMaterial);
-		var taxId = material?.Id_Tax ?? TaxCalculator.StandardTaxId;
-		materialTaxIdCache[idMaterial] = taxId;
-		return taxId;
+	void ShowTaxRecalcError(Exception ex) =>
+		Message = $"消費税の計算に必要な情報を取得できませんでした（登録時に取得し直します）: {ex.Message}";
+
+	/// <summary>
+	/// 登録直前に税額を確定する。入力直後に登録しても、消費税区分の取得前の税額で保存しない。
+	/// </summary>
+	protected override async Task<bool> PrepareSaveAsync(CancellationToken ct) {
+		var target = CurrentEdit;
+		var taxIds = await taxResolver.ResolveForSaveAsync(() => EditMeisai.Select(m => m.Id_Material), () => CurrentEdit.DenDay, ActiveWindow, ct);
+		if (taxIds == null) {
+			Message = "登録を中止しました";
+			return false;
+		}
+		if (!ReferenceEquals(target, CurrentEdit)) {
+			Message = "登録の準備中に別の伝票へ切り替わったため、登録を中止しました";
+			return false;
+		}
+		foreach (var m in EditMeisai) m.Id_Tax = taxIds[m.Id_Material];
+		UpdateTotals();
+		return true;
 	}
 
 	protected override object CreateInsertParam() {

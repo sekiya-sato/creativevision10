@@ -316,7 +316,7 @@ WHERE s.Id_Soko = {AddSqlParameter(parameters, IdSoko)}
 
 		// 掛計上日は仕入日と同じ。税率は仕入日時点のものを取る（商品仕入入力と同じ扱い）
 		kakeDay = ToDenDay(denDay);
-		await LoadMeisaiTaxAsync();
+		if (!await LoadMeisaiTaxAsync(ct)) return false;
 		// 掛率・税設定はコンボ(MasterOption)にCode/Nameしか無いためIdで1件取得し直す
 		var fullShiire = await AppGlobal.LogicGetMasterById<MasterShiire>(SelectedShiire?.Id ?? 0);
 		if (fullShiire != null) {
@@ -336,19 +336,26 @@ WHERE s.Id_Soko = {AddSqlParameter(parameters, IdSoko)}
 
 	/// <summary>
 	/// 返品対象行の商品から消費税区分を引き、掛計上日時点の税率と併せて保持する。
-	/// 商品マスタが引けない明細は標準税率(1)を既定とする。
+	/// 取得できないときは警告し、登録を中止するなら false を返す。
 	/// </summary>
-	async Task LoadMeisaiTaxAsync() {
-		const long standardTaxId = 1;
+	async Task<bool> LoadMeisaiTaxAsync(CancellationToken ct) {
 		meisaiTaxByShohin.Clear();
-		var idList = Rows.Where(r => r.InputSu != 0).Select(r => r.Id_Shohin).Distinct();
-		foreach (var idShohin in idList) {
-			var shohin = idShohin > 0 ? await AppGlobal.LogicGetMasterById<MasterShohin>(idShohin) : null;
-			var taxId = shohin?.Id_Tax ?? standardTaxId;
-			// Id_Tax=0 は非課税。LogicGetTax(0,...) は MasterSysTax を引けず例外になるため呼ばない
-			var rate = taxId <= 0 ? 0 : await AppGlobal.LogicGetTax((int)taxId, kakeDay);
-			meisaiTaxByShohin[idShohin] = (taxId, rate);
+		// 登録のたびにマスタの現在値を使うため、取得結果は次回へ持ち越さない
+		var resolver = MeisaiTaxResolver.For<MasterShohin>("商品マスタ", x => x.Id_Tax);
+		Dictionary<long, long>? taxIds;
+		try {
+			taxIds = await resolver.ResolveForSaveAsync(
+				() => Rows.Where(r => r.InputSu != 0).Select(r => r.Id_Shohin), () => kakeDay, ActiveWindow, ct);
 		}
+		catch (OperationCanceledException) {
+			taxIds = null;
+		}
+		if (taxIds == null) {
+			Message = "登録を中止しました";
+			return false;
+		}
+		foreach (var (idShohin, taxId) in taxIds) meisaiTaxByShohin[idShohin] = (taxId, resolver.RateOf(taxId));
+		return true;
 	}
 
 	protected override Tran03Shiire BuildDenpyo(List<Tran99Meisai> meisai) {

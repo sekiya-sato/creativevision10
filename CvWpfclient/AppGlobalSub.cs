@@ -91,4 +91,20 @@ public static partial class AppGlobal {
 		if (reply.Code < 0) return null;
 		return Common.DeserializeObject(reply.DataMsg ?? "{}", reply.DataType) as T;
 	}
+	/// <summary>
+	/// マスタを1件取得する。<see cref="LogicGetMasterById"/> と違い、登録がないとき（null）とサーバの失敗（例外）を区別する。
+	/// </summary>
+	async public static Task<T?> LogicFindMasterById<T>(long id) where T : class {
+		var msg = new CvMsg {
+			Code = 0,
+			Flag = CvFlag.Msg101_Op_Query,
+			DataType = typeof(QueryByIdParam),
+			DataMsg = Common.SerializeObject(new QueryByIdParam(typeof(T), id))
+		};
+		var reply = await GetGrpcService<ICoreService>().QueryMsgAsync(msg, GetDefaultCallContext());
+		if (reply.Code == -1) return null; // 該当なし
+		if (reply.Code < 0) throw new InvalidOperationException(string.IsNullOrEmpty(reply.Option) ? $"サーバーエラー ({reply.Code})" : reply.Option);
+		return Common.DeserializeObject(reply.DataMsg ?? "{}", reply.DataType) as T
+			?? throw new InvalidOperationException("サーバーの応答を読み取れません。");
+	}
 }

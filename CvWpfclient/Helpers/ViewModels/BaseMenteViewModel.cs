@@ -108,6 +108,12 @@ public abstract partial class BaseMenteViewModel<T> : BaseViewModel where T : Ba
 		return CurrentEdit.Id > 0;
 	}
 
+	/// <summary>
+	/// 追加・修正の確認後、送信データを作る直前に呼ぶ。保存に必要な取得や計算の完了を待つために使う。
+	/// false を返すと保存しない（警告表示は実装側の責任）。
+	/// </summary>
+	protected virtual Task<bool> PrepareSaveAsync(CancellationToken ct) => Task.FromResult(true);
+
 	protected virtual object CreateInsertParam() =>
 		new InsertParam(Tabletype, Common.SerializeObject(CurrentEdit));
 
@@ -418,6 +424,7 @@ public abstract partial class BaseMenteViewModel<T> : BaseViewModel where T : Ba
 
 		try {
 			ct.ThrowIfCancellationRequested();
+			if (!await PrepareSaveAsync(ct)) return;
 
 			var reply = await SendMessageAsync(CreateExecuteMessage(CreateInsertParam(), typeof(InsertParam)), ct);
 			if (HasExecuteError(reply, "追加")) {
@@ -453,6 +460,7 @@ public abstract partial class BaseMenteViewModel<T> : BaseViewModel where T : Ba
 
 		try {
 			ct.ThrowIfCancellationRequested();
+			if (!await PrepareSaveAsync(ct)) return;
 
 			var reply = await SendMessageAsync(CreateExecuteMessage(CreateUpdateParam(), typeof(UpdateParam)), ct);
 			if (HasExecuteError(reply, "修正")) {

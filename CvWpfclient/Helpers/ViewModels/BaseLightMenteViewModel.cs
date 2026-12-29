@@ -120,6 +120,9 @@ public abstract partial class BaseLightMenteViewModel<T> : BaseMenteViewModel<T>
 				if (reply.Code == CvMsgErrorCode.ConcurrentUpdate) {
 					HandleConcurrentUpdate();
 				}
+				else if (reply.Code == CvMsgErrorCode.Unexpected) {
+					ShowDetailLoadError(reply.Option);
+				}
 				return;
 			}
 
@@ -134,13 +137,22 @@ public abstract partial class BaseLightMenteViewModel<T> : BaseMenteViewModel<T>
 		}
 		catch (OperationCanceledException) {
 		}
+		// 別の行を選ぶと前の取得を取り消す。gRPC の取消は RpcException になるため、
+		// 例外の種類ではなく「最後に選択した行の取得か」で判定し、古い取得の失敗は表示しない。
+		catch (Exception) when (ct.IsCancellationRequested || Current.Id != id || Current.Vdu != vdu) {
+		}
 		catch (Exception ex) {
-			Message = $"詳細取得失敗: {ex.Message}";
-			MessageEx.ShowErrorDialog(Message, owner: ActiveWindow);
+			ShowDetailLoadError(ex.Message);
 		}
 		finally {
-			IsDetailLoading = false;
+			// 取り消した取得の読込中表示は CancelPendingDetailLoad で消している。後から始まった取得の表示を消さない
+			if (!ct.IsCancellationRequested) IsDetailLoading = false;
 		}
+	}
+
+	void ShowDetailLoadError(string? detail) {
+		Message = $"詳細取得失敗: {detail}";
+		MessageEx.ShowErrorDialog(Message, owner: ActiveWindow);
 	}
 
 	protected override void HandleConcurrentUpdate() {
@@ -179,6 +191,7 @@ public abstract partial class BaseLightMenteViewModel<T> : BaseMenteViewModel<T>
 		}
 
 		detailLoadCts = null;
+		IsDetailLoading = false;
 	}
 }
 
