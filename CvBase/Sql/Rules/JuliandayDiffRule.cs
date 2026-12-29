@@ -2,19 +2,23 @@
 # description
 JuliandayDiffRule は `julianday(A) - julianday(B)` を日数差へ置き換えます（ルール B08）。
 
-対象は「関数」ではなく「減算の並び」です。CV10 での `julianday` の使い方は
-納期遅延日数などの日数差だけで、実測16箇所（3ファイル）が全てこの形です。
+対象は「関数」ではなく「減算の並び」と「大小比較の並び」です。CV10 での `julianday` の使い方は
+納期遅延日数などの日数差と、納期を過ぎたかの比較 `julianday(A) > julianday(B)` だけです。
+比較は「日数差と0の比較」へ直します。
 単独の `julianday(x)` はユリウス日そのものを意味し、他DBに等価な式が無いため変換しません
 （未対応構文として報告されます）。
 
 # example
 PostgreSQL: julianday(a) - julianday(b)  ->  (((a)::date - (b)::date))
 MariaDB   : julianday(a) - julianday(b)  ->  DATEDIFF(a, b)
+MariaDB   : julianday(a) > julianday(b)  ->  DATEDIFF(a, b) > 0
  */
 namespace CvBase.Sql.Rules;
 
 /// <summary>B08: julianday の減算を日数差へ写像する</summary>
 public sealed class JuliandayDiffRule : ISqlRewriteRule {
+
+	static readonly string[] _comparisons = [">", ">=", "<", "<=", "=", "<>"];
 
 	readonly Func<string, string, string> _build;
 
@@ -35,14 +39,18 @@ public sealed class JuliandayDiffRule : ISqlRewriteRule {
 	public bool Apply(SqlRewriteContext context, int index) {
 		if (!TryReadCallArgument(context, index, out var firstClose, out var first))
 			return false;
-		var minus = context.NextCode(firstClose);
-		if (minus < 0 || !context.Tokens[minus].IsOperator("-"))
+		var operatorIndex = context.NextCode(firstClose);
+		if (operatorIndex < 0)
 			return false;
-		var second = context.NextCode(minus);
+		var comparison = Array.Find(_comparisons, context.Tokens[operatorIndex].IsOperator);
+		if (comparison == null && !context.Tokens[operatorIndex].IsOperator("-"))
+			return false;
+		var second = context.NextCode(operatorIndex);
 		if (second < 0 || !TryReadCallArgument(context, second, out var secondClose, out var subtrahend))
 			return false;
 
-		context.ReplaceRange(index, secondClose - index + 1, _build(first, subtrahend));
+		var difference = _build(first, subtrahend);
+		context.ReplaceRange(index, secondClose - index + 1, comparison == null ? difference : $"{difference} {comparison} 0");
 		return true;
 	}
 

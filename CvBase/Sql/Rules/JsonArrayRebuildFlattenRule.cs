@@ -20,6 +20,12 @@ json_each → JSON_TABLE、J.key → J.jkey、json → JSON_COMPACT、json_group
   select json_group_array(json(<式>) order by J.key)
     from json_each(<配列>) as J [<結合>]
 
+JSON配列を区切り文字で1行にまとめる形（社員マスタ印刷の区分一覧）も同じ理由で組み替えます。
+
+  select group_concat(X.列, <区切り>)
+    from ( select <式> 列 from json_each(<配列>) J [where <条件>] order by <並び> ) X
+  → select group_concat(<式> order by <並び> separator <区切り>) from json_each(<配列>) J [where <条件>]
+
 形が一致しない問い合わせは変換しません（後続の字句ルールだけが働く）。
 SQLite・PostgreSQL の変換経路には登録しません。
 
@@ -49,8 +55,26 @@ public static partial class JsonArrayRebuildFlattenRule {
 		""", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.IgnorePatternWhitespace)]
 	private static partial Regex Pattern();
 
+	/// <summary>group_concat の派生表。派生表の中の問い合わせは入れ子にしない（式・条件に select を含まない）。</summary>
+	[GeneratedRegex("""
+		\bgroup_concat\(\s*(?<x>\w+)\.(?<col>\w+)\s*,\s*(?<sep>'[^']*')\s*\)
+		\s+from\s*\(\s*select\s+
+		(?<expr>(?:(?!\bselect\b).)+?)
+		\s+(?:as\s+)?\k<col>\s+from\s+json_each
+		(?<src>\((?>[^()]+|\((?<d>)|\)(?<-d>))*(?(d)(?!))\))
+		\s+(?:as\s+)?(?<j>\w+)
+		(?<where>\s+where\s+(?:(?!\bselect\b).)+?)?
+		\s+order\s+by\s+(?<order>(?>[^()]+|\((?<d>)|\)(?<-d>))+?(?(d)(?!)))
+		\s*\)\s*(?:as\s+)?\k<x>\b
+		""", RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.IgnorePatternWhitespace)]
+	private static partial Regex ConcatPattern();
+
 	/// <summary>一致する箇所をすべて組み替える。一致しなければ引数の参照をそのまま返す。</summary>
 	public static string Apply(string sql) {
+		if (sql.Contains("group_concat", StringComparison.OrdinalIgnoreCase) && sql.Contains("json_each", StringComparison.OrdinalIgnoreCase))
+			sql = ConcatPattern().Replace(sql, m =>
+				$"group_concat({m.Groups["expr"].Value} order by {m.Groups["order"].Value} separator {m.Groups["sep"].Value}) " +
+				$"from json_each{m.Groups["src"].Value} as {m.Groups["j"].Value}{m.Groups["where"].Value}");
 		if (sql.IndexOf("json_group_array", StringComparison.OrdinalIgnoreCase) < 0)
 			return sql;
 		var pattern = Pattern();

@@ -92,6 +92,48 @@ public sealed class CategoryARuleTests {
 	}
 
 	[TestMethod]
+	public void A02_PostgreSQLはREALを倍精度にする() {
+		Assert.AreEqual("select cast(a as double precision) from T", SqlDialects.Postgre.Translate("select cast(a as real) from T"));
+	}
+
+	[TestMethod]
+	public void A02_小数になり得る式の整数CASTは切り捨てる() {
+		// 納品書の税額。MariaDB は整数どうしの / も小数になり、CAST は四捨五入になる
+		Assert.AreEqual("cast(TRUNCATE(abs(x)*8/100,0) as SIGNED)", SqlDialects.Maria.Translate("cast(abs(x)*8/100 as integer)"));
+		Assert.AreEqual("cast(TRUNC(a * 1000.0) as integer)", SqlDialects.Postgre.Translate("cast(a * 1000.0 as integer)"));
+		Assert.AreEqual("cast(TRUNC(cast(a as double precision)) as integer)", SqlDialects.Postgre.Translate("cast(cast(a as real) as integer)"));
+		// 小数にならない式は、桁の大きい値を実数に通さないよう包まない
+		Assert.AreEqual("cast(a + '1/2' as integer)", SqlDialects.Postgre.Translate("cast(a + '1/2' as integer)"));
+	}
+
+	[TestMethod]
+	public void A07_roundは10進数で四捨五入する() {
+		Assert.AreEqual("(ROUND(((x)::double precision)::text::numeric, 1))::double precision", SqlDialects.Postgre.Translate("round(x, 1)"));
+		Assert.AreEqual("CAST(ROUND(CAST(CAST(x AS CHAR) AS DECIMAL(38,15)), 0) AS DOUBLE)", SqlDialects.Maria.Translate("round(x)"));
+		foreach (var dialect in new[] { SqlDialects.Postgre, SqlDialects.Maria }) {
+			var once = dialect.Translate("cast(round(a/b, 1) as integer)");
+			StringAssert.Contains(once, "TRUNC");
+			Assert.AreEqual(once, dialect.Translate(once), "もう一度変換しても重ねない");
+		}
+	}
+
+	[TestMethod]
+	public void A08_MariaDBは1文字指定のltrimを写像する() {
+		Assert.AreEqual("TRIM(LEADING '/' FROM a || b)", SqlDialects.Maria.Translate("ltrim(a || b, '/')"));
+		Assert.AreEqual("TRIM(TRAILING '/' FROM a)", SqlDialects.Maria.Translate("rtrim(a, '/')"));
+		// 文字の集合を指定する形は意味が変わるため触らない。1引数は同じ意味
+		Assert.AreEqual("ltrim(a, 'ab')", SqlDialects.Maria.Translate("ltrim(a, 'ab')"));
+		Assert.AreEqual("ltrim(a)", SqlDialects.Maria.Translate("ltrim(a)"));
+	}
+
+	[TestMethod]
+	public void A01_coalesceもJSONの値と数値の既定値は型を合わせる() {
+		Assert.AreEqual("coalesce(nullif(((V)::jsonb ->> 'Su'),'')::numeric, 0)",
+			SqlDialects.Postgre.Translate("COALESCE(json_extract(V,'$.Su'), 0)"));
+		Assert.AreEqual("COALESCE(((V)::jsonb ->> 'Cd'), '')", SqlDialects.Postgre.Translate("COALESCE(json_extract(V,'$.Cd'), '')"));
+	}
+
+	[TestMethod]
 	public void A02_入れ子のCASTも写像する() {
 		Assert.AreEqual("select cast(cast(a as CHAR) as DOUBLE) from T",
 			SqlDialects.Maria.Translate("select cast(cast(a as text) as real) from T"));
@@ -110,8 +152,8 @@ public sealed class CategoryARuleTests {
 	}
 
 	[TestMethod]
-	public void A02_PostgreSQLはCASTを書き換えない() {
-		const string sql = "select cast(a as text), cast(b as real) from T";
+	public void A02_PostgreSQLは文字列と小数のない整数のCASTを書き換えない() {
+		const string sql = "select cast(a as text), cast(b as integer) from T";
 		Assert.AreEqual(sql, SqlDialects.Postgre.Translate(sql));
 	}
 

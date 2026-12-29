@@ -12,6 +12,7 @@ MariaDB は同名関数を持つためこのルールは不要で、PostgreSQL �
 型を合わせます。PostgreSQL の `->>` はテキストを返し、`coalesce(text, 0)` は型エラーになるためです
 （SQLite は json_extract が数値をそのまま返すので問題にならない）。JSON側を numeric へ変換し、
 空文字は SQLite の `cast('' as integer)` = 0 と同じになるよう `nullif(…,'')` で NULL に寄せます。
+SQLite でも使える `coalesce(json_extract(x,'$.P'), 0)` の書き方も同じ理由で型を合わせます。
 走査は右から左なので、この時点で第1引数の json_extract は B01 で `->>` へ変換済みです。
 
 # example
@@ -37,8 +38,12 @@ public sealed partial class IfnullRule : ISqlRewriteRule {
 
 	public bool Apply(SqlRewriteContext context, int index) {
 		// 関数呼び出しの形であることを確認する。括弧が伴わない `ifnull` という名前の列は書き換えない
-		if (!context.TryMatchCall(index, "ifnull", out var open, out var close))
-			return false;
+		var isCoalesce = false;
+		if (!context.TryMatchCall(index, "ifnull", out var open, out var close)) {
+			isCoalesce = context.TryMatchCall(index, "coalesce", out open, out close);
+			if (!isCoalesce)
+				return false;
+		}
 		var args = context.SplitArguments(open, close);
 		if (args.Count == 2) {
 			var value = context.TextOf(args[0].Start, args[0].End).Trim();
@@ -48,6 +53,8 @@ public sealed partial class IfnullRule : ISqlRewriteRule {
 				return true;
 			}
 		}
+		if (isCoalesce)
+			return false;
 		context.Replace(index, "coalesce");
 		return true;
 	}

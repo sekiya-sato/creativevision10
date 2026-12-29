@@ -29,7 +29,7 @@ public sealed class PostgreSqlDialect : SqlDialectBase {
 	/// <summary>
 	/// 変換ルール。Phase 3 以降で B01〜B08 を追加する。
 	/// <para>
-	/// A02(CAST型) は PostgreSQL が TEXT / REAL / INTEGER をそのまま解釈するため不要。
+	/// A02(CAST型) は REAL を倍精度にし、整数への CAST を切り捨てに揃える。
 	/// A04(NULLS FIRST) は既定で無効（<see cref="SqlDialectOptions.EnableNullsFirst"/>）。
 	/// C04(UPSERT) は PostgreSQL が SQLite と同じ <c>ON CONFLICT ... DO UPDATE</c> と
 	/// <c>excluded.列</c> を使えるため不要（<see cref="NativeConstructIds"/> で扱う）。
@@ -38,6 +38,8 @@ public sealed class PostgreSqlDialect : SqlDialectBase {
 	static IEnumerable<ISqlRewriteRule> BuildRules() => [
 		new IfnullRule(),
 		new ScalarMinMaxRule(),
+		RoundRule.ForPostgre(),
+		CastTypeRule.ForPostgre(),
 		GroupConcatRule.ForPostgre(),
 		JsonExtractRule.ForPostgre(),
 		JsonEachRule.ForPostgre(),
@@ -48,6 +50,7 @@ public sealed class PostgreSqlDialect : SqlDialectBase {
 		JsonRenameRule.GroupArrayForPostgre(),
 		JsonRenameRule.ObjectForPostgre(),
 		new JsonSetRule(),
+		UnixEpochDatetimeRule.ForPostgre(),
 		StrftimeRule.ForPostgre(),
 		PrintfRule.ForPostgre(),
 		DateModifierRule.ForPostgre(),

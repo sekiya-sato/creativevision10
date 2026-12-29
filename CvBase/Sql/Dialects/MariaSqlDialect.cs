@@ -38,6 +38,8 @@ public sealed class MariaSqlDialect : SqlDialectBase {
 	/// </summary>
 	static IEnumerable<ISqlRewriteRule> BuildRules() => [
 		new ScalarMinMaxRule(),
+		RoundRule.ForMaria(),
+		new TrimCharactersRule(),
 		GroupConcatRule.ForMaria(),
 		JsonExtractRule.ForMaria(),
 		JsonEachRule.ForMaria(),
@@ -47,6 +49,7 @@ public sealed class MariaSqlDialect : SqlDialectBase {
 		JsonRenameRule.GroupArrayForMaria(),
 		new UpsertHeaderRule(),
 		new ExcludedColumnRule(),
+		UnixEpochDatetimeRule.ForMaria(),
 		StrftimeRule.ForMaria(),
 		PrintfRule.ForMaria(),
 		DateModifierRule.ForMaria(),
@@ -84,9 +87,11 @@ public sealed class MariaSqlDialect : SqlDialectBase {
 	/// <summary>
 	/// 接続確立直後に流すセッション設定。
 	/// SQLと同じ意味を持たせるための最小限にとどめる。
+	/// <c>div_precision_increment</c> は除算の小数桁数。既定の4桁では、比率を丸める前に桁が落ちて
+	/// SQLite（実数の除算）と末尾が変わることがある。
 	/// </summary>
 	public override IReadOnlyList<string> SessionSetupCommands => [
-		"SET SESSION sql_mode = CONCAT(@@sql_mode, ',PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES')",
+		"SET SESSION sql_mode = CONCAT(@@sql_mode, ',PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES'), div_precision_increment = 12",
 	];
 
 	public override IReadOnlyList<string> Validate(string serverVersion) {

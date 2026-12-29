@@ -8,8 +8,10 @@ CV10 で使われている書式は実測で5種類だけです（`%Y%m` / `%Y%m
 
 `%w` は SQLite が文字列 '0'〜'6' を返すため、比較（`WHEN '0' THEN`）に合わせて
 文字列で返します。SQLiteでは `strftime('%w',x) + 6` のような暗黙の数値化が通りますが
-PostgreSQL では通りません。該当は2箇所で、`cast(... as integer)` を足せば
-SQLiteでも意味が変わらないため、ソース側で対応します（Phase 7）。
+PostgreSQL では通りません。算術に使う側が `cast(... as integer)` で包みます。
+
+`%Y%m%d%H%M%S` は更新日時の印字（`__serverdate__`）だけが使います。対象の
+`datetime(秒,'unixepoch','localtime')` は UnixEpochDatetimeRule が先に日時の式へ変えています。
 
 `%s` は常に算術に使われるため数値で返します。`'now'` を対象にする形だけを扱います。
 
@@ -33,6 +35,7 @@ public sealed class StrftimeRule : ISqlRewriteRule {
 	public static StrftimeRule ForPostgre() => new(new() {
 		["%Y%m"] = (target, isNow) => isNow ? "to_char(now(),'YYYYMM')" : $"to_char(({target})::date,'YYYYMM')",
 		["%Y%m%d"] = (target, isNow) => isNow ? "to_char(now(),'YYYYMMDD')" : $"to_char(({target})::date,'YYYYMMDD')",
+		["%Y%m%d%H%M%S"] = (target, isNow) => isNow ? null : $"to_char(({target})::timestamp,'YYYYMMDDHH24MISS')",
 		["%d"] = (target, isNow) => isNow ? "to_char(now(),'DD')" : $"to_char(({target})::date,'DD')",
 		// SQLite と同じ '0'〜'6' の文字列を返す
 		["%w"] = (target, isNow) => isNow
@@ -48,6 +51,7 @@ public sealed class StrftimeRule : ISqlRewriteRule {
 	public static StrftimeRule ForMaria() => new(new() {
 		["%Y%m"] = (target, isNow) => isNow ? "DATE_FORMAT(NOW(),'%Y%m')" : $"DATE_FORMAT({target},'%Y%m')",
 		["%Y%m%d"] = (target, isNow) => isNow ? "DATE_FORMAT(NOW(),'%Y%m%d')" : $"DATE_FORMAT({target},'%Y%m%d')",
+		["%Y%m%d%H%M%S"] = (target, isNow) => isNow ? null : $"DATE_FORMAT({target},'%Y%m%d%H%i%s')",
 		["%d"] = (target, isNow) => isNow ? "DATE_FORMAT(NOW(),'%d')" : $"DATE_FORMAT({target},'%d')",
 		["%w"] = (target, isNow) => isNow
 			? "CAST(DAYOFWEEK(NOW())-1 AS CHAR)"

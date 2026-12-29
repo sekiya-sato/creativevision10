@@ -12,8 +12,12 @@ CV10 で使われている修飾子は年・月・日の加減算だけで、次
 
 修飾子が複数あるときは左から順に適用します。
 
+SQLite の date() は 'yyyy-MM-dd' の文字列を返します。PostgreSQL は date 型になり、
+`CASE ... THEN 文字列 ELSE date(...) END` や `replace(date(...),'-','/')` が型エラーになるため、
+修飾子の無い date(x) も含めて結果を文字列へ戻します（日付として使う側は `::date` で読み直す）。
+
 # example
-PostgreSQL: date(d, '-1 year')                 ->  (((d)::date - interval '1 year'))::date
+PostgreSQL: date(d, '-1 year')                 ->  to_char((((d)::date - ((1) || ' YEAR')::interval)::date),'YYYY-MM-DD')
 MariaDB   : date(d, '+' || n || ' months')     ->  DATE_ADD(d, INTERVAL (n) MONTH)
  */
 namespace CvBase.Sql.Rules;
@@ -33,14 +37,18 @@ public sealed class DateModifierRule : ISqlRewriteRule {
 
 	/// <summary>(対象式, 数値式, 単位, 加算か) から置換後の式を作る</summary>
 	readonly Func<string, string, string, bool, string> _build;
+	/// <summary>日付の式を 'yyyy-MM-dd' の文字列にする。不要なDBでは null</summary>
+	readonly Func<string, string>? _toText;
 
-	DateModifierRule(Func<string, string, string, bool, string> build) {
+	DateModifierRule(Func<string, string, string, bool, string> build, Func<string, string>? toText = null) {
 		_build = build;
+		_toText = toText;
 	}
 
 	/// <summary>PostgreSQL向け。interval 演算の結果を date へ戻す。</summary>
 	public static DateModifierRule ForPostgre() => new((target, amount, unit, isAdd) =>
-		$"((({target})::date {(isAdd ? "+" : "-")} (({amount}) || ' {unit}')::interval)::date)");
+		$"((({target})::date {(isAdd ? "+" : "-")} (({amount}) || ' {unit}')::interval)::date)",
+		date => $"to_char({date},'YYYY-MM-DD')");
 
 	/// <summary>MariaDB向け。DATE_ADD / DATE_SUB は文字列日付を解釈できる。</summary>
 	public static DateModifierRule ForMaria() => new((target, amount, unit, isAdd) =>
@@ -52,8 +60,8 @@ public sealed class DateModifierRule : ISqlRewriteRule {
 		if (!context.TryMatchCall(index, "date", out var open, out var close))
 			return false;
 		var args = context.SplitArguments(open, close);
-		// 修飾子が無い date(x) は3DBで解釈できるため触らない
-		if (args.Count < 2)
+		// 修飾子が無い date(x) は、結果を文字列へ戻す必要がなければ3DBで解釈できるため触らない
+		if (args.Count < 1 || (args.Count == 1 && _toText == null))
 			return false;
 
 		var expression = SqlArgumentReader.Text(context, args[0]);
@@ -66,7 +74,9 @@ public sealed class DateModifierRule : ISqlRewriteRule {
 				return false;
 			expression = _build(expression, modifier.Value.Amount, modifier.Value.Unit, modifier.Value.IsAdd);
 		}
-		context.ReplaceRange(index, close - index + 1, expression);
+		if (args.Count == 1)
+			expression = $"({expression})::date";
+		context.ReplaceRange(index, close - index + 1, _toText == null ? expression : _toText(expression));
 		return true;
 	}
 

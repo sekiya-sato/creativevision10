@@ -154,7 +154,7 @@ public sealed class CategoryBDateRuleTests {
 
 	[TestMethod]
 	public void B07_リテラル修飾子を写像する() {
-		Assert.AreEqual("(((d)::date - ((1) || ' YEAR')::interval)::date)",
+		Assert.AreEqual("to_char((((d)::date - ((1) || ' YEAR')::interval)::date),'YYYY-MM-DD')",
 			SqlDialects.Postgre.Translate("date(d, '-1 year')"));
 		Assert.AreEqual("DATE_SUB(d, INTERVAL (1) YEAR)",
 			SqlDialects.Maria.Translate("date(d, '-1 year')"));
@@ -166,7 +166,7 @@ public sealed class CategoryBDateRuleTests {
 	public void B07_連結修飾子を写像する() {
 		Assert.AreEqual("DATE_ADD('2026-04-01', INTERVAL (n) MONTH)",
 			SqlDialects.Maria.Translate("date('2026-04-01', '+' || n || ' months')"));
-		Assert.AreEqual("((('2026-04-01')::date + ((n) || ' MONTH')::interval)::date)",
+		Assert.AreEqual("to_char(((('2026-04-01')::date + ((n) || ' MONTH')::interval)::date),'YYYY-MM-DD')",
 			SqlDialects.Postgre.Translate("date('2026-04-01', '+' || n || ' months')"));
 	}
 
@@ -175,7 +175,7 @@ public sealed class CategoryBDateRuleTests {
 		// SQLite は符号なしの修飾子を加算として扱う。負値を返す式でも両DBが減算として解釈する
 		Assert.AreEqual("DATE_ADD(d, INTERVAL ((s.PayDay - 1)) DAY)",
 			SqlDialects.Maria.Translate("date(d, (s.PayDay - 1) || ' days')"));
-		Assert.AreEqual("(((d)::date + (((s.PayDay - 1)) || ' DAY')::interval)::date)",
+		Assert.AreEqual("to_char((((d)::date + (((s.PayDay - 1)) || ' DAY')::interval)::date),'YYYY-MM-DD')",
 			SqlDialects.Postgre.Translate("date(d, (s.PayDay - 1) || ' days')"));
 	}
 
@@ -186,9 +186,9 @@ public sealed class CategoryBDateRuleTests {
 	}
 
 	[TestMethod]
-	public void B07_修飾子なしのdateは触らない() {
+	public void B07_修飾子なしのdateはPostgreSQLだけ文字列へ戻す() {
 		const string sql = "select date(d) from T";
-		Assert.AreEqual(sql, SqlDialects.Postgre.Translate(sql));
+		Assert.AreEqual("select to_char((d)::date,'YYYY-MM-DD') from T", SqlDialects.Postgre.Translate(sql));
 		Assert.AreEqual(sql, SqlDialects.Maria.Translate(sql));
 		// 修飾子が無ければ未対応構文としても報告しない
 		Assert.AreEqual(0, SqlDialects.Postgre.Inspect(sql).Count);
@@ -224,6 +224,27 @@ public sealed class CategoryBDateRuleTests {
 		// 変換できなかったので未対応構文として報告される
 		Assert.AreEqual(1, SqlDialects.Maria.Inspect(sql).Count);
 		Assert.AreEqual("B08-Julianday", SqlDialects.Maria.Inspect(sql)[0].Construct.Id);
+	}
+
+	[TestMethod]
+	public void B08_大小比較を日数差と0の比較へ写像する() {
+		Assert.AreEqual("DATEDIFF(a, b) > 0",
+			SqlDialects.Maria.Translate("julianday(a) > julianday(b)"));
+		Assert.AreEqual("(((a)::date - ((b)::date))) <= 0",
+			SqlDialects.Postgre.Translate("julianday(a) <= julianday(b)"));
+	}
+
+	// ---- B10 更新日時の印字 ----
+
+	[TestMethod]
+	public void B10_更新日時の印字を写像する() {
+		// CommonExtensions.ReplaceServerSqlQuery が作る形。CvServer の時差を足す
+		const string sql = "strftime('%Y%m%d%H%M%S',datetime((Vdc - 621355968000000000) / 10000000, 'unixepoch','localtime'))";
+		var offset = (long)System.TimeZoneInfo.Local.GetUtcOffset(System.DateTime.UtcNow).TotalSeconds;
+		Assert.AreEqual($"to_char(((timestamp '1970-01-01' + (((Vdc - 621355968000000000) / 10000000) + {offset}) * interval '1 second'))::timestamp,'YYYYMMDDHH24MISS')",
+			SqlDialects.Postgre.Translate(sql));
+		Assert.AreEqual($"DATE_FORMAT(DATE_ADD('1970-01-01', INTERVAL FLOOR(((Vdc - 621355968000000000) / 10000000) + {offset}) SECOND),'%Y%m%d%H%i%s')",
+			SqlDialects.Maria.Translate(sql));
 	}
 
 	// ---- 実際に使われている組み合わせ ----

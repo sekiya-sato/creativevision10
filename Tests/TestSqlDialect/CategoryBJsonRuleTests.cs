@@ -251,4 +251,12 @@ SET Jmeisai = (
 			SqlDialectOptions.Mode = SqlDialectMode.Auto;
 		}
 	}
+
+	[TestMethod]
+	public void MariaDBはgroup_concatの派生表を外す() {
+		// 社員マスタ印刷の区分一覧。派生表の中からは外側の M を参照できない
+		const string sql = "select coalesce((select group_concat(X.Line, ' / ') from (select trim(ifnull(json_extract(J.value,'$.Cd'),'')) Line from json_each(case when json_valid(M.Jsub) then M.Jsub else '[]' end) J where J.value is not null order by ifnull(json_extract(J.value,'$.Kb'),''), cast(J.key as integer)) X), '') Jsub from MasterShain M";
+		Assert.AreEqual("select coalesce((select group_concat(trim(ifnull(JSON_VALUE(J.value,'$.Cd'),'')) order by ifnull(JSON_VALUE(J.value,'$.Kb'),''), cast(J.jkey as SIGNED) separator ' / ') from JSON_TABLE(case when json_valid(M.Jsub) then M.Jsub else '[]' end,'$[*]' COLUMNS(value JSON PATH '$', jkey FOR ORDINALITY)) AS J where J.value is not null), '') Jsub from MasterShain M",
+			SqlDialects.Maria.Translate(sql));
+	}
 }
