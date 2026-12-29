@@ -568,13 +568,19 @@ public partial class ExDatabase : Database {
 			var conn = Transaction?.Connection ?? Connection;
 			try {
 				using (DbCommand command = CreateCommand(conn, CommandType.Text, sql, para ?? [])) {
+					// 実行時間の上限も NPoco 経由の実行に揃える（指定しないとドライバ既定の30秒で帳票が打ち切られる）
+					if (CommandTimeout > 0)
+						command.CommandTimeout = CommandTimeout;
 					// NPoco 経由の実行と同じくプロバイダーの前処理を通す（PostgreSQL の文字列パラメータの型推論など）
 					OnExecutingCommand(command);
 					using (var reader = command.ExecuteReader()) {
 						while (reader.Read()) {
 							var row = new Dictionary<string, object>();
 							for (int i = 0; i < reader.FieldCount; i++) {
-								row.Add(reader.GetName(i), reader.GetValue(i));
+								// 別名の無い式の列名はDBが決める。PostgreSQL は CASE を全て case と名付けるため、重複したら連番を付ける
+								var name = reader.GetName(i);
+								if (!row.TryAdd(name, reader.GetValue(i)))
+									row.Add($"{name}_{i + 1}", reader.GetValue(i));
 							}
 							ret.Add(row);
 						}
