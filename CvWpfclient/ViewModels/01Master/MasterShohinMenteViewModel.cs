@@ -84,7 +84,8 @@ trim(ifnull(json_extract(J.value,'$.Code_Siz'),'') || ' ' || ifnull(json_extract
 ifnull(json_extract(J.value,'$.Jan1'), '') Jan1,
 ifnull(json_extract(J.value,'$.Jan2'), '') Jan2,
 ifnull(json_extract(J.value,'$.Jan3'), '') Jan3
-from TargetShohin M, json_each(M.Jcolsiz) J
+-- 色サイズが JSON の null の商品も1行出す（SQLite の json_each('null') は1行、他のDBは0行になる）
+from TargetShohin M, json_each(case when M.Jcolsiz = 'null' then '[null]' else M.Jcolsiz end) J
 ";
 			return new QueryListSqlParam(typeof(MasterShohin), sql, query.Parameters);
 		}

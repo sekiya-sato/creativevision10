@@ -36,7 +36,7 @@ internal static class PeriodSql {
 	internal static string Key(string column, PeriodUnit unit) => unit switch {
 		PeriodUnit.Day => column,
 		// strftime('%w') は 0=日曜。月曜起点にするため日曜を7として扱う。
-		PeriodUnit.Week => $"date({ToDate(column)}, '-' || ((strftime('%w', {ToDate(column)}) + 6) % 7) || ' days')",
+		PeriodUnit.Week => $"date({ToDate(column)}, '-' || ((cast(strftime('%w', {ToDate(column)}) as integer) + 6) % 7) || ' days')",
 		_ => $"substr({column},1,6)",
 	};
 

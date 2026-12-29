@@ -230,15 +230,16 @@ WHERE NOT EXISTS (
 		}
 
 		// 3) 当該計上月の行が無いSKUを補完する。当月に動きが無い在庫はこの月の行を持たないため、
-		//    UPDATE だけでは帳簿在庫を記録できない
-		var inserted = _db.Execute($@"
+		//    UPDATE だけでは帳簿在庫を記録できない。
+		//    SELECT 列のパラメータは PostgreSQL が型を決められないため、文字列と明示する
+		var inserted = _db.ExecuteDialect($@"
 INSERT INTO {nameof(SummaryStock)}
   (SumMonth, Id_Soko, Id_Shohin, Id_Col, Id_Siz,
    Su, ReserveQty, CumulativeSu, InQty, OutQty, TransitQty, AdjustQty,
    StocktakeDdate, BookQty, ActualQty, Vdc, Vdu)
-SELECT @1, {soko}, t.Id_Shohin, t.Id_Col, t.Id_Siz,
+SELECT cast(@1 as text), {soko}, t.Id_Shohin, t.Id_Col, t.Id_Siz,
    0, 0, 0, 0, 0, 0, 0,
-   @0, t.BookQty, t.BookQty, {vdate}, {vdate}
+   cast(@0 as text), t.BookQty, t.BookQty, {vdate}, {vdate}
 FROM {TempBookQtyTable} AS t
 WHERE NOT EXISTS (
   SELECT 1 FROM {nameof(SummaryStock)} AS s

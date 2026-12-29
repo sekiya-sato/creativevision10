@@ -654,8 +654,8 @@ WHERE json_valid({tname}.Jmeisai)
     SELECT 1
     FROM json_each(CASE WHEN json_valid({tname}.Jmeisai) THEN {tname}.Jmeisai ELSE '[]' END) AS j
     JOIN DerivedShohinColSiz AS m
-      ON json_extract(j.value, '$.Id_Shohin') = m.Id_Shohin
-     AND json_extract(j.value, '$.Id_Col')    = m.Id_Col
+      ON CAST(json_extract(j.value, '$.Id_Shohin') AS INTEGER) = m.Id_Shohin
+     AND CAST(json_extract(j.value, '$.Id_Col') AS INTEGER)    = m.Id_Col
      AND json_extract(j.value, '$.Code_Siz')  = m.Code_Siz
     WHERE CAST(COALESCE(json_extract(j.value, '$.Id_Siz'), 0) AS INTEGER) = 0
   )
@@ -676,8 +676,8 @@ SET Jmeisai = (
       END AS value2
     FROM json_each(CASE WHEN json_valid({tname}.Jmeisai) THEN {tname}.Jmeisai ELSE '[]' END) AS j
     LEFT JOIN DerivedShohinColSiz AS m
-      ON json_extract(j.value, '$.Id_Shohin') = m.Id_Shohin
-     AND json_extract(j.value, '$.Id_Col')    = m.Id_Col
+      ON CAST(json_extract(j.value, '$.Id_Shohin') AS INTEGER) = m.Id_Shohin
+     AND CAST(json_extract(j.value, '$.Id_Col') AS INTEGER)    = m.Id_Col
      AND json_extract(j.value, '$.Code_Siz')  = m.Code_Siz
     ORDER BY CAST(j.key AS INTEGER)
   ) AS x
@@ -687,8 +687,8 @@ WHERE json_valid({tname}.Jmeisai)
   SELECT 1
   FROM json_each(CASE WHEN json_valid({tname}.Jmeisai) THEN {tname}.Jmeisai ELSE '[]' END) AS j
   JOIN DerivedShohinColSiz AS m
-    ON json_extract(j.value, '$.Id_Shohin') = m.Id_Shohin
-   AND json_extract(j.value, '$.Id_Col')    = m.Id_Col
+    ON CAST(json_extract(j.value, '$.Id_Shohin') AS INTEGER) = m.Id_Shohin
+   AND CAST(json_extract(j.value, '$.Id_Col') AS INTEGER)    = m.Id_Col
    AND json_extract(j.value, '$.Code_Siz')  = m.Code_Siz
   WHERE CAST(COALESCE(json_extract(j.value, '$.Id_Siz'), 0) AS INTEGER) = 0
 )
@@ -810,7 +810,7 @@ WHERE json_valid({tname}.Jmeisai)
 			_toDb.ExecuteDialect($"DELETE FROM {nameof(DerivedShohinColSiz)}");
 			// 不正JSONで json_each が例外にならず、JSONの null (色サイズなしの補足マスタ等)が1行に展開されないよう、
 			// 展開対象を有効なJSON配列に限定する(CASEで json_valid を先に評価し json_type の例外を避ける)
-			count = _toDb.ExecuteDialect($"{DerivedShohinColSiz.CreateSql} WHERE CASE WHEN json_valid(M.Jcolsiz) THEN json_type(M.Jcolsiz) = 'array' ELSE 0 END");
+			count = _toDb.ExecuteDialect($"{DerivedShohinColSiz.CreateSql} WHERE CASE WHEN json_valid(M.Jcolsiz) THEN json_type(M.Jcolsiz) = 'array' ELSE false END");
 			_toDb.CompleteTransaction();
 		}
 		catch {

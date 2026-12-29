@@ -402,7 +402,7 @@ public partial class SalesOrderAllocationInputViewModel : BaseViewModel {
 				{MeisaiNum("um", "Id_Col")} AS Id_Col,
 				{MeisaiNum("um", "Id_Siz")} AS Id_Siz,
 				SUM({MeisaiNum("um", "Su")} * U.CalcFlag) AS JitsuSu
-			FROM Tran00Uriage U, json_each({SafeJmeisai("U")}) AS um
+			FROM Tran00Uriage U CROSS JOIN json_each({SafeJmeisai("U")}) AS um
 				INNER JOIN MasterTokui UT ON UT.Id = U.Id_Tokui
 					AND UT.TenType IN ({TranCalcBase.ShukkaTenTypes})
 			WHERE U.CalcFlag <> 0 AND U.RelateNo1 IN ({string.Join(",", orderIds)})

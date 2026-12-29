@@ -554,7 +554,7 @@ update {table} as S
 			var source = _db.GetTableName(rule.Source);
 			var alias = $"S{i}"; // 同一テーブルを複数回参照するため別名を分ける
 			var col = SafeJsonColumn($"{table}.{rule.VColumn}");
-			sets.Add($@"{rule.VColumn} = ifnull( ( select json_object('Sid', {alias}.Id, 'Cd', ifnull({alias}.Code,''), 'Mei', ifnull({alias}.Name,''))
+			sets.Add($@"{rule.VColumn} = ifnull( ( select cast(json_object('Sid', {alias}.Id, 'Cd', ifnull({alias}.Code,''), 'Mei', ifnull({alias}.Name,'')) as text)
                             from {source} {alias} where {alias}.Id = {table}.{rule.IdColumn} ), {table}.{rule.VColumn} )");
 			diffs.Add($@"exists ( select 1 from {source} {alias}
                  where {alias}.Id = {table}.{rule.IdColumn}

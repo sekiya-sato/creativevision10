@@ -92,7 +92,7 @@ raw AS (
     SELECT
         {primaryDay} AS primaryDay,
         {secondaryDay} AS secondaryDay,
-        {shime} AS shimeDay,
+        CAST({shime} AS INTEGER) AS shimeDay,
         c.Id AS childId, c.Code AS childCode, c.Name AS childName,
         ifnull(p.Id,c.Id) AS parentId,
         ifnull(p.Code,c.Code) AS parentCode,

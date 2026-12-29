@@ -214,7 +214,7 @@ SELECT
     'JAN2段目'                                   AS janTitle2,
     0                                            AS genkaKbn
 FROM {TableName} h
-JOIN {TranMeisaiSql.From}
+CROSS JOIN {TranMeisaiSql.From}
 LEFT JOIN DerivedShohinColSiz d
   ON d.Id_Shohin = {TranMeisaiSql.Num("Id_Shohin")}
  AND d.Id_Col = {TranMeisaiSql.Num("Id_Col")}

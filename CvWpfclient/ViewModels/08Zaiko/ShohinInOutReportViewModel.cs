@@ -113,7 +113,7 @@ monthly AS (
     WHERE {where}
     GROUP BY shohinCode, shohinName, colCode, colName, sizName, s.SumMonth
 ),
-keys AS (
+keyRows AS (
     SELECT DISTINCT shohinCode, shohinName, colCode, colName, sizName FROM monthly
 ),
 grid AS (
@@ -125,7 +125,7 @@ grid AS (
         ifnull(m.adjustQty, 0)    AS adjustQty,
         ifnull(m.cumulativeSu, 0) AS cumulativeSu,
         ifnull(pm.cumulativeSu, 0) AS prevSu
-    FROM keys k
+    FROM keyRows k
     CROSS JOIN periods p
     LEFT JOIN monthly m
            ON m.shohinCode = k.shohinCode AND m.colCode = k.colCode AND m.sizName = k.sizName

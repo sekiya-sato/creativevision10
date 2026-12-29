@@ -78,7 +78,7 @@ public partial class UriageShuhouGeppouViewModel : Helpers.BaseReportViewModel {
 		// withPrev は agg(a) と budget(b) を結合し両方が periodKey を持つため、必ず a. で修飾する。
 		var prevKey = unit == PeriodUnit.Month
 			? "strftime('%Y%m', date(substr(a.periodKey,1,4) || '-' || substr(a.periodKey,5,2) || '-01', '-1 year'))"
-			: "date(date(a.periodKey, '-1 year'), '-' || ((strftime('%w', date(a.periodKey, '-1 year')) + 6) % 7) || ' days')";
+			: "date(date(a.periodKey, '-1 year'), '-' || ((cast(strftime('%w', date(a.periodKey, '-1 year')) as integer) + 6) % 7) || ' days')";
 
 		// 補間ホールの中に " を書くと verbatim 文字列が途中で終わるため、式は必ずローカルへ切り出す
 		var budgetShopCode = IsByShop ? "ifnull(t.Code,'')" : "''";

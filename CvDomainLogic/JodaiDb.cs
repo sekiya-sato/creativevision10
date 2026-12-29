@@ -38,7 +38,7 @@ public class JodaiDb {
 		var sql = @$"
 SELECT {DerivedJodai.FinalJodaiSql("@0", "@1", "@2", "@3", "sh")}
   FROM {nameof(MasterShohin)} sh WHERE sh.Id = @0";
-		return _db.FirstOrDefault<int>(sql, idShohin, (int)taisho, idTenpo, day);
+		return _db.FirstOrDefaultDialect<int>(sql, idShohin, (int)taisho, idTenpo, day);
 	}
 
 	/// <summary>
@@ -53,7 +53,7 @@ SELECT {DerivedJodai.FinalJodaiSql("@0", "@1", "@2", "@3", "sh")}
 SELECT sh.Id AS Id, {DerivedJodai.FinalJodaiSql("sh.Id", "@0", "@1", "@2", "sh")} AS Jodai
   FROM {nameof(MasterShohin)} sh
  WHERE sh.Id IN ({string.Join(",", ids)})";
-		var rows = _db.Fetch<JodaiResolved>(sql, (int)taisho, idTenpo, day);
+		var rows = _db.FetchDialect<JodaiResolved>(sql, (int)taisho, idTenpo, day);
 		return rows.ToDictionary(c => c.Id, c => c.Jodai);
 	}
 

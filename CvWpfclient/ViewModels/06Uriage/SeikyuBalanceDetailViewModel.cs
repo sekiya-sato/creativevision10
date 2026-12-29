@@ -298,7 +298,7 @@ ORDER BY h.tokuiCode, h.seikyuDay, ifnull(d.denDay,''), ifnull(d.srcOrder,0), if
     JOIN Tran00Uriage u
       ON u.Id_Tokui = h.Id_Tokui
      AND u.KakeDay >= h.dayFrom AND u.KakeDay <= h.dayTo
-    JOIN json_each(CASE WHEN json_valid(u.Jmeisai) THEN u.Jmeisai ELSE '[]' END) m
+    CROSS JOIN json_each(CASE WHEN json_valid(u.Jmeisai) THEN u.Jmeisai ELSE '[]' END) m
     GROUP BY
         h.Id_Tokui,
         u.KakeDay, u.Id, u.Kubun, u.CalcFlag, u.SuTotal, u.KingakuTotal,

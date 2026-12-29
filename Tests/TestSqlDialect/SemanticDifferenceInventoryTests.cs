@@ -30,7 +30,7 @@ public sealed class SemanticDifferenceInventoryTests {
 	const int DivisionLiteralMaximum = 13;
 
 	/// <summary>`strftime('%w')` を算術に使っている箇所の上限</summary>
-	const int WeekdayArithmeticMaximum = 1;
+	const int WeekdayArithmeticMaximum = 0;
 
 	[TestMethod]
 	public void 整数除算を含むSQLの本数が増えていない() {

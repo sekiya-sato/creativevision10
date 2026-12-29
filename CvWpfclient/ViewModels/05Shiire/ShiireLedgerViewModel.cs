@@ -69,7 +69,7 @@ public partial class ShiireLedgerViewModel : Helpers.BaseReportViewModel {
 		// 消込済(EndFlag=1)の仕入伝票はメモ欄の先頭へ `*` を出す。qfm には列を追加しない。
 		var memoWithMark = TranMeisaiSql.MemoWithKesikomiMark("h.EndFlag", "h.Memo");
 
-		var activeOnly = IsActiveOnly ? "WHERE moveCount > 0" : "";
+		var activeOnly = IsActiveOnly ? "WHERE EXISTS (SELECT 1 FROM moves m WHERE m.idTori = s.Id)" : "";
 
 		var sql = $@"
 WITH shiire AS (
@@ -109,8 +109,7 @@ moves AS (
 targets AS (
     SELECT
         s.Id, s.Code, s.Name,
-        ifnull(c.balance, 0) AS carryBalance,
-        (SELECT COUNT(*) FROM moves m WHERE m.idTori = s.Id) AS moveCount
+        ifnull(c.balance, 0) AS carryBalance
     FROM shiire s
     LEFT JOIN carry c ON c.idTori = s.Id
     {activeOnly}

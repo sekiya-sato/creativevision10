@@ -172,7 +172,7 @@ actual AS (
     FROM actual_meisai
     GROUP BY idTenpo, idBrand
 ),
-keys AS (
+keyRows AS (
     SELECT idTenpo, idBrand FROM budget
     UNION
     SELECT idTenpo, idBrand FROM actual
@@ -187,7 +187,7 @@ joined AS (
         COALESCE(b.arariYosan, 0) AS arariYosan,
         COALESCE(a.uriJisseki, 0) AS uriJisseki,
         COALESCE(a.arariJisseki, 0) AS arariJisseki
-    FROM keys k
+    FROM keyRows k
     JOIN shops sh ON sh.Id = k.idTenpo
     {brandJoin} brands br ON br.Id = k.idBrand
     LEFT JOIN budget b ON b.idTenpo = k.idTenpo AND b.idBrand = k.idBrand

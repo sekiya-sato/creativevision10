@@ -1118,12 +1118,15 @@ LIMIT {maxCount}";
 SELECT COUNT(*) AS Cnt
 FROM {nameof(DerivedShohinColSiz)} D
 WHERE D.Id_Shohin IN (
-    SELECT M.Id
-    FROM MasterShohin M
+    -- MariaDB は IN の副問合せに LIMIT を直接書けないため、派生表で包む
+    SELECT L.Id FROM (
+        SELECT M.Id
+        FROM MasterShohin M
 {MeisaiJoins}
 {where}
-    ORDER BY M.Code
-    LIMIT {maxCount}
+        ORDER BY M.Code
+        LIMIT {maxCount}
+    ) L
 )";
 		// QueryListSqlParam.ItemTypeはサーバ側で型解決するため、クライアント内の入れ子クラスではなく
 		// 共有アセンブリ(CvBase)のScalarCountRowを使う(CvServerはCvWpfclientを参照しないため)。

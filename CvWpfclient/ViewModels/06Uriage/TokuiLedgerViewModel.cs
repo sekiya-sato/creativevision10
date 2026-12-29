@@ -72,7 +72,7 @@ public partial class TokuiLedgerViewModel : Helpers.BaseReportViewModel {
 		// 消込済(EndFlag=1)の売上伝票はメモ欄の先頭へ `*` を出す。qfm には列を追加しない。
 		var memoWithMark = TranMeisaiSql.MemoWithKesikomiMark("h.EndFlag", "h.Memo");
 
-		var activeOnly = IsActiveOnly ? "WHERE moveCount > 0" : "";
+		var activeOnly = IsActiveOnly ? "WHERE EXISTS (SELECT 1 FROM moves m WHERE m.idTori = t.Id)" : "";
 
 		var sql = $@"
 WITH tokui AS (
@@ -112,8 +112,7 @@ moves AS (
 targets AS (
     SELECT
         t.Id, t.Code, t.Name,
-        ifnull(c.balance, 0) AS carryBalance,
-        (SELECT COUNT(*) FROM moves m WHERE m.idTori = t.Id) AS moveCount
+        ifnull(c.balance, 0) AS carryBalance
     FROM tokui t
     LEFT JOIN carry c ON c.idTori = t.Id
     {activeOnly}

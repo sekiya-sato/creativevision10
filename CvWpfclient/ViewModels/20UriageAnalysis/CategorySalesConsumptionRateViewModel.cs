@@ -86,7 +86,7 @@ zai AS (
     FROM SummaryRealStock
     GROUP BY Id_Shohin
 ),
-keys AS (
+keyRows AS (
     SELECT idShohin FROM uri UNION SELECT idShohin FROM nyu UNION SELECT idShohin FROM zai
 ),
 per_cat AS (
@@ -100,7 +100,7 @@ per_cat AS (
         SUM(ifnull(u.saleJodai, 0))   AS saleJodai,
         SUM(ifnull(u.saleSu, 0) * ifnull(sh.TankaGenka, 0)) AS saleGenka,
         COUNT(*)                      AS shohinCount
-    FROM keys k
+    FROM keyRows k
     LEFT JOIN MasterShohin sh ON sh.Id = k.idShohin
     LEFT JOIN MasterMeisho cat ON cat.Id = {idColumn} AND cat.Kubun = '{kubun}'
     LEFT JOIN uri u ON u.idShohin = k.idShohin

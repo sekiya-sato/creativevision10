@@ -114,7 +114,7 @@ zai AS (
     FROM SummaryRealStock s
     GROUP BY idShohin, idCol, idSiz
 ),
-keys AS (
+keyRows AS (
     SELECT idShohin, idCol, idSiz FROM nyu
     UNION SELECT idShohin, idCol, idSiz FROM uri
     UNION SELECT idShohin, idCol, idSiz FROM zai
@@ -133,7 +133,7 @@ joined AS (
         ifnull(u.saleKingaku, 0) AS saleKingaku,
         ifnull(z.stockSu, 0)     AS stockSu,
         ifnull(sh.TankaGenka, 0) AS genkaTanka
-    FROM keys k
+    FROM keyRows k
     LEFT JOIN MasterShohin sh ON sh.Id = k.idShohin
     LEFT JOIN DerivedShohinColSiz cs
            ON cs.Id_Shohin = k.idShohin AND cs.Id_Col = k.idCol AND cs.Id_Siz = k.idSiz

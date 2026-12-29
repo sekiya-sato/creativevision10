@@ -108,7 +108,7 @@ zai AS (
     FROM SummaryRealStock
     GROUP BY Id_Shohin
 ),
-keys AS (
+keyRows AS (
     SELECT idShohin FROM uri UNION SELECT idShohin FROM nyu UNION SELECT idShohin FROM zai
 ),
 joined AS (
@@ -124,7 +124,7 @@ joined AS (
         ifnull(z.stockSu, 0)       AS stockSu,
         ifnull(u.saleSu, 0) * ifnull(sh.TankaGenka, 0) AS saleGenka,
         ifnull(u.firstDay, '')     AS firstDay
-    FROM keys k
+    FROM keyRows k
     LEFT JOIN MasterShohin sh ON sh.Id = k.idShohin
     LEFT JOIN MasterMeisho br ON br.Id = sh.Id_Brand AND br.Kubun = '{MasterMeisho.KubunBrand}'
     LEFT JOIN uri u ON u.idShohin = k.idShohin

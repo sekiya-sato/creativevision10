@@ -133,7 +133,7 @@ tax_rates AS (
         MAX(CASE WHEN cast(json_extract(m.value,'$.Id_Tax') as integer)=2 THEN cast(json_extract(m.value,'$.TaxRate') as integer) END) AS rate2,
         MAX(CASE WHEN cast(json_extract(m.value,'$.Id_Tax') as integer)=3 THEN cast(json_extract(m.value,'$.TaxRate') as integer) END) AS rate3
     FROM Tran00Uriage h JOIN selected x ON x.Id=h.Id
-    JOIN json_each(CASE WHEN json_valid(h.Jmeisai) THEN h.Jmeisai ELSE '[]' END) m
+    CROSS JOIN json_each(CASE WHEN json_valid(h.Jmeisai) THEN h.Jmeisai ELSE '[]' END) m
     GROUP BY h.Id
 )
 SELECT
@@ -155,7 +155,7 @@ SELECT
 FROM Tran00Uriage h
 JOIN selected x ON x.Id=h.Id
 JOIN tax_rates tr ON tr.Id=h.Id
-JOIN json_each(CASE WHEN json_valid(h.Jmeisai) THEN h.Jmeisai ELSE '[]' END) m
+CROSS JOIN json_each(CASE WHEN json_valid(h.Jmeisai) THEN h.Jmeisai ELSE '[]' END) m
 LEFT JOIN MasterSysman sys ON sys.Id = 1
 LEFT JOIN MasterTokui tokui ON tokui.Id=h.Id_Tokui
 LEFT JOIN MasterTokui soko ON soko.Id=h.Id_Soko
