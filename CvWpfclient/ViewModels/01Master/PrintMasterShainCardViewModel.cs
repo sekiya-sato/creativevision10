@@ -32,27 +32,29 @@ public partial class PrintMasterShainCardViewModel : BaseMenteViewModel<MasterSh
 
 	protected override string? FormFile => IsCode39 ? "PrintMasterShainCard39.qfm" : "PrintMasterShainCard.qfm";
 
-	protected override string? ListWhere => BuildListWhere();
+	// 共通の一覧取得は MasterShain だけを別名なしで読むため、印刷SQLの別名（A）は付けない
+	protected override string? ListWhere => BuildListWhere(string.Empty);
 
-	protected override string? ListOrder => "A.Code";
-	string? BuildListWhere() {
+	protected override string? ListOrder => "Code";
+
+	string? BuildListWhere(string prefix) {
 		var clauses = new List<string>();
 
 		if (ShainIdFrom.HasValue) {
-			clauses.Add($"A.Id >= {ShainIdFrom.Value}");
+			clauses.Add($"{prefix}Id >= {ShainIdFrom.Value}");
 		}
 		if (ShainIdTo.HasValue) {
-			clauses.Add($"A.Id <= {ShainIdTo.Value}");
+			clauses.Add($"{prefix}Id <= {ShainIdTo.Value}");
 		}
 
 		if (!string.IsNullOrWhiteSpace(ShainCodeFrom)) {
-			clauses.Add($"A.Code >= '{EscapeSqlLiteral(ShainCodeFrom)}'");
+			clauses.Add($"{prefix}Code >= '{EscapeSqlLiteral(ShainCodeFrom)}'");
 		}
 		if (!string.IsNullOrWhiteSpace(ShainCodeTo)) {
-			clauses.Add($"A.Code <= '{EscapeSqlLiteral(ShainCodeTo)}'");
+			clauses.Add($"{prefix}Code <= '{EscapeSqlLiteral(ShainCodeTo)}'");
 		}
 
-		AddSelectedIdInClause(clauses, "A.Id_Tenpo", TenpoIds);
+		AddSelectedIdInClause(clauses, $"{prefix}Id_Tenpo", TenpoIds);
 
 		return clauses.Count == 0 ? null : string.Join(" AND ", clauses);
 	}
@@ -117,7 +119,7 @@ public partial class PrintMasterShainCardViewModel : BaseMenteViewModel<MasterSh
 
 	protected override QueryListSqlParam? PrintBySqlParam {
 		get {
-			var query = CreateListQueryParam();
+			var query = new QueryListParam(typeof(MasterShain), BuildListWhere("A."), "A.Code", maxCount: ListMaxCount);
 			var sql = $@"
 select A.Code, A.Name,
 __serverimgshain__(A.Code) 画像,

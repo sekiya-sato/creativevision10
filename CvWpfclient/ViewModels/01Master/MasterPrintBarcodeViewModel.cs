@@ -94,17 +94,28 @@ public partial class MasterPrintBarcodeViewModel : BaseMenteViewModel<MasterShoh
 		}
 	}
 
-	protected override string? ListWhere => BuildListWhere([]);
+	// 共通の一覧取得は MasterShohin だけを別名なしで読むため、印刷SQLの別名（S / D）は付けない
+	protected override string? ListWhere {
+		get {
+			List<string> parameters = [];
+			var where = BuildListWhere(parameters, string.Empty);
+			SelectCodeWhereParameters = [.. parameters];
+			return where;
+		}
+	}
 
-	protected override string? ListOrder => "S.Id_Tenji, S.Code, D.Code_Col, D.Code_Siz, D.RowIdx";
+	protected override string? ListOrder => "Id_Tenji, Code";
 
-	string? BuildListWhere(List<string> parameters) {
+	// 条件なしでは全商品になり受信サイズの上限を超えるため、印刷と同じ上限で止める
+	protected override int? ListMaxCount => AppGlobal.Application.Limit;
+
+	string? BuildListWhere(List<string> parameters, string prefix) {
 		List<string> clauses = [];
-		AddSelectedIdInClause(clauses, "S.Id_Tenji", TenjiIds);
-		AddSelectedIdInClause(clauses, "S.Id_Brand", BrandIds);
-		AddSelectedIdInClause(clauses, "S.Id", ShohinIds);
-		AddLike(clauses, parameters, "S.Code", ShohinCodeLike);
-		AddLike(clauses, parameters, "S.Name", ShohinNameLike);
+		AddSelectedIdInClause(clauses, $"{prefix}Id_Tenji", TenjiIds);
+		AddSelectedIdInClause(clauses, $"{prefix}Id_Brand", BrandIds);
+		AddSelectedIdInClause(clauses, $"{prefix}Id", ShohinIds);
+		AddLike(clauses, parameters, $"{prefix}Code", ShohinCodeLike);
+		AddLike(clauses, parameters, $"{prefix}Name", ShohinNameLike);
 		return clauses.Count == 0 ? null : string.Join(" AND ", clauses);
 	}
 
@@ -209,7 +220,7 @@ left join DerivedShohinColSiz D on D.Id_Shohin = S.Id
 
 	string BuildWhereSql(out string[] parameters) {
 		List<string> list = [];
-		var where = BuildListWhere(list);
+		var where = BuildListWhere(list, "S.");
 		parameters = [.. list];
 		return string.IsNullOrWhiteSpace(where) ? string.Empty : $"where {where}";
 	}
