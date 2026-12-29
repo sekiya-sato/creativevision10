@@ -71,9 +71,9 @@ public partial class ShohinInOutReportViewModel : Helpers.BaseReportViewModel {
 		ct.ThrowIfCancellationRequested();
 
 		List<string> parameters = [];
-		var where = "1=1";
-		where += BuildCodeRangeWhere(parameters, StockSql.ShohinCode(), ShohinCodeFrom, ShohinCodeTo);
-		where += BuildCodeRangeWhere(parameters, StockSql.SokoCode(), SokoCodeFrom, SokoCodeTo);
+		var shohinWhere = "1=1" + BuildCodeRangeWhere(parameters, StockSql.ShohinCode(), ShohinCodeFrom, ShohinCodeTo);
+		var sokoWhere = BuildCodeRangeWhere(parameters, StockSql.SokoCode(), SokoCodeFrom, SokoCodeTo);
+		var sokoJoin = sokoWhere.Length > 0 ? StockSql.JoinSoko() : "";
 
 		var startDate = start.ToString("yyyy-MM-01", CultureInfo.InvariantCulture);
 		var lastOffset = months - 1;
@@ -83,6 +83,17 @@ public partial class ShohinInOutReportViewModel : Helpers.BaseReportViewModel {
 		var activeOnly = IsActiveOnly
 			? "WHERE inQty != 0 OR outQty != 0 OR adjustQty != 0 OR cumulativeSu != 0 OR prevSu != 0"
 			: "";
+
+		// 在庫集計は数百万行あり、CTE を複数回参照すると MariaDB はそのたびに集計し直す。
+		// そのため集計は1回だけにし、先にIdと月でまとめてから名称を付ける。
+		var monthFrom = start.AddMonths(-1).ToString("yyyyMM", CultureInfo.InvariantCulture); // 前月残に使う月から
+		var monthTo = start.AddMonths(lastOffset).ToString("yyyyMM", CultureInfo.InvariantCulture);
+		var monthRange = $"s.SumMonth BETWEEN '{monthFrom}' AND '{monthTo}'";
+		// 動きのない商品も出すときは、期間外にだけ在庫がある商品も行に残すため、期間外の月を空の月へまとめる
+		var ymExpr = IsActiveOnly ? "s.SumMonth" : $"CASE WHEN {monthRange} THEN s.SumMonth ELSE '' END";
+		var stockWhere = (IsActiveOnly ? monthRange : "1=1") + sokoWhere;
+		var skuIds = IsBySku ? ", s.Id_Col, s.Id_Siz" : "";
+		var skuJoin = IsBySku ? StockSql.JoinSku() : "    LEFT JOIN MasterShohin sh ON sh.Id = s.Id_Shohin";
 
 		var sql = $@"
 WITH RECURSIVE seq(n) AS (
@@ -95,44 +106,37 @@ periods AS (
         n AS ord
     FROM seq
 ),
-monthly AS (
+stock AS (
+    SELECT
+        s.Id_Shohin{skuIds},
+        {ymExpr}                AS ym,
+        SUM(s.InQty)            AS inQty,
+        SUM(s.OutQty)           AS outQty,
+        SUM(s.AdjustQty)        AS adjustQty,
+        SUM(s.CumulativeSu)     AS cumulativeSu
+    FROM SummaryStock s
+{sokoJoin}
+    WHERE {stockWhere}
+    GROUP BY s.Id_Shohin{skuIds}, {ymExpr}
+),
+grid AS (
     SELECT
         {StockSql.ShohinCode()} AS shohinCode,
         {StockSql.ShohinName()} AS shohinName,
         {colCode}               AS colCode,
         {colName}               AS colName,
         {sizName}               AS sizName,
-        s.SumMonth              AS ym,
-        SUM(s.InQty)            AS inQty,
-        SUM(s.OutQty)           AS outQty,
-        SUM(s.AdjustQty)        AS adjustQty,
-        SUM(s.CumulativeSu)     AS cumulativeSu
-    FROM SummaryStock s
-{StockSql.JoinSku()}
-{StockSql.JoinSoko()}
-    WHERE {where}
-    GROUP BY shohinCode, shohinName, colCode, colName, sizName, s.SumMonth
-),
-keyRows AS (
-    SELECT DISTINCT shohinCode, shohinName, colCode, colName, sizName FROM monthly
-),
-grid AS (
-    SELECT
-        k.shohinCode, k.shohinName, k.colCode, k.colName, k.sizName,
         p.ord, p.ym,
-        ifnull(m.inQty, 0)        AS inQty,
-        ifnull(m.outQty, 0)       AS outQty,
-        ifnull(m.adjustQty, 0)    AS adjustQty,
-        ifnull(m.cumulativeSu, 0) AS cumulativeSu,
-        ifnull(pm.cumulativeSu, 0) AS prevSu
-    FROM keyRows k
+        SUM(CASE WHEN s.ym = p.ym THEN s.inQty ELSE 0 END)            AS inQty,
+        SUM(CASE WHEN s.ym = p.ym THEN s.outQty ELSE 0 END)           AS outQty,
+        SUM(CASE WHEN s.ym = p.ym THEN s.adjustQty ELSE 0 END)        AS adjustQty,
+        SUM(CASE WHEN s.ym = p.ym THEN s.cumulativeSu ELSE 0 END)     AS cumulativeSu,
+        SUM(CASE WHEN s.ym = p.prevYm THEN s.cumulativeSu ELSE 0 END) AS prevSu
+    FROM stock s
     CROSS JOIN periods p
-    LEFT JOIN monthly m
-           ON m.shohinCode = k.shohinCode AND m.colCode = k.colCode AND m.sizName = k.sizName
-          AND m.ym = p.ym
-    LEFT JOIN monthly pm
-           ON pm.shohinCode = k.shohinCode AND pm.colCode = k.colCode AND pm.sizName = k.sizName
-          AND pm.ym = p.prevYm
+{skuJoin}
+    WHERE {shohinWhere}
+    GROUP BY shohinCode, shohinName, colCode, colName, sizName, p.ord, p.ym
 )
 SELECT
     substr(ym,1,4) || '/' || substr(ym,5,2) AS ymLabel,
