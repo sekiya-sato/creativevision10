@@ -86,6 +86,7 @@ public partial class HinbanIdoCheckListViewModel : Helpers.BaseReportViewModel {
 				+ $" AND h.DenDay <= {AddSqlParameter(parameters, ToDenDay(to))}"
 				+ BuildCodeRangeWhere(parameters, TranMeisaiSql.HeaderCode("VSoko"), SokoCodeFrom, SokoCodeTo)
 				+ BuildCodeRangeWhere(parameters, TranMeisaiSql.Str("Code_Shohin"), ShohinCodeFrom, ShohinCodeTo);
+			// 日付の条件を先に書く。MariaDB は書いた順に判定するため、逆だと全期間の明細JSONを検査して遅くなる
 			return $@"
     SELECT
         {TranMeisaiSql.Str("Code_Shohin")} AS shohinCode,
@@ -100,8 +101,8 @@ public partial class HinbanIdoCheckListViewModel : Helpers.BaseReportViewModel {
         '{prefix}' || h.Id AS denKey,
         h.DenDay AS denDay
     FROM {table} h, {TranMeisaiSql.From}
-    WHERE {TranMeisaiSql.Guard}
-      AND {where}";
+    WHERE {where}
+      AND {TranMeisaiSql.Guard}";
 		}
 
 		var su = TranMeisaiSql.Num("Su");

@@ -250,11 +250,7 @@ public partial class ZaikoQueryViewModel : Helpers.BaseViewModel {
 				0 AS Id_Soko, 0 AS Id_Col, 0 AS Id_Siz,
 				IFNULL(SUM(R.Su), 0) AS Su
 			FROM SummaryRealStock R
-				LEFT JOIN DerivedShohinColSiz D
-					ON D.Id_Shohin = R.Id_Shohin
-					AND D.Id_Col = R.Id_Col
-					AND D.Id_Siz = R.Id_Siz
-				LEFT JOIN MasterTokui Soko ON Soko.Id = R.Id_Soko
+			{BuildStockFilterJoins("R")}
 			WHERE {string.Join(" AND ", clauses)}
 			GROUP BY R.Id_Shohin
 			""";
@@ -276,11 +272,7 @@ public partial class ZaikoQueryViewModel : Helpers.BaseViewModel {
 				0 AS Su,
 				IFNULL(SUM(T.TransitQty), 0) AS TransitQty
 			FROM SummaryStock T
-				LEFT JOIN DerivedShohinColSiz D
-					ON D.Id_Shohin = T.Id_Shohin
-					AND D.Id_Col = T.Id_Col
-					AND D.Id_Siz = T.Id_Siz
-				LEFT JOIN MasterTokui Soko ON Soko.Id = T.Id_Soko
+			{BuildStockFilterJoins("T")}
 			WHERE {string.Join(" AND ", clauses)}
 			GROUP BY T.Id_Shohin
 			""";
@@ -442,6 +434,20 @@ public partial class ZaikoQueryViewModel : Helpers.BaseViewModel {
 
 		return clauses;
 	}
+
+	/// <summary>
+	/// 商品別合計の絞り込みに使う表だけを結合する。在庫集計は行数が多く、条件に使わない結合だけで時間が倍近くかかる。
+	/// </summary>
+	string BuildStockFilterJoins(string stockAlias) {
+		List<string> joins = [];
+		if (HasCodeRange(ColCodeFrom, ColCodeTo))
+			joins.Add($"LEFT JOIN DerivedShohinColSiz D ON D.Id_Shohin = {stockAlias}.Id_Shohin AND D.Id_Col = {stockAlias}.Id_Col AND D.Id_Siz = {stockAlias}.Id_Siz");
+		if (HasCodeRange(SokoCodeFrom, SokoCodeTo))
+			joins.Add($"LEFT JOIN MasterTokui Soko ON Soko.Id = {stockAlias}.Id_Soko");
+		return string.Join("\n", joins);
+	}
+
+	static bool HasCodeRange(string? from, string? to) => Normalize(from).Length > 0 || Normalize(to).Length > 0;
 
 	List<string> BuildStockClauses(string stockAlias, string skuAlias, string sokoAlias, List<string> parameters, IReadOnlyCollection<long> shohinIds) {
 		List<string> clauses = [BuildInClause($"{stockAlias}.Id_Shohin", shohinIds, parameters)];
