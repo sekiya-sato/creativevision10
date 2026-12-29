@@ -43,7 +43,19 @@ public partial class ExDatabaseMaria : ExDatabase {
 			: [$"データベースの照合順序を {RequiredCollation} にしてください(SQLiteのBINARY照合に合わせるため)。現在={collation}"];
 	}
 
+	/// <summary>接続プール。<see cref="GetDbConn"/> で作ったときだけ持つ（セッション設定はプール側で済む）</summary>
+	readonly MariaConnectionPool? _pool;
+
 	public ExDatabaseMaria(DbConnection conn) : this(conn, true) {
+	}
+
+	ExDatabaseMaria(MariaConnectionPool pool, MySqlConnection conn, bool isOpen) : base(conn, isOpen) {
+		_pool = pool;
+		CommandTimeout = 9999;
+		// Dispose で接続を閉じてプールへ戻す（下のコンストラクタと同じ理由）
+		KeepConnectionAlive = false;
+		if (isOpen)
+			UpdateVersion();
 	}
 
 	ExDatabaseMaria(DbConnection conn, bool isOpen) : base(EnsureMariaConnection(conn), isOpen) {
@@ -67,7 +79,7 @@ public partial class ExDatabaseMaria : ExDatabase {
 	}
 
 	/// <summary>
-	/// MariaDB用のデータベース接続を取得します。
+	/// MariaDB用のデータベース接続を取得します。接続は接続文字列ごとの <see cref="MariaConnectionPool"/> から借りる。
 	/// </summary>
 	/// <param name="connectionString">"Server=(サーバIP);Port=(サーバPort);User ID=(ユーザID);Password=(パスワード);Database=(データベース)"</param>
 	/// <param name="isOpen">接続を開くかどうか</param>
@@ -75,13 +87,33 @@ public partial class ExDatabaseMaria : ExDatabase {
 	public static ExDatabaseMaria GetDbConn(string connectionString, bool isOpen = true) {
 		// "Server=localhost;Port=3306;Database=mariadb;Uid=user;Pwd=password;"
 		// "Pooling=true;ConnectionIdleTimeout=30;MinimumPoolSize=10;MaximumPoolSize=100;"AllowUserVariables=true;"
-		var conn = new MySqlConnection(connectionString);
-		return new ExDatabaseMaria(conn, isOpen);
+		var pool = MariaConnectionPool.Get(connectionString);
+		var conn = pool.CreateConnection();
+		if (isOpen)
+			pool.Open(conn);
+		return new ExDatabaseMaria(pool, conn, isOpen);
+	}
+
+	/// <summary>
+	/// 使用データベースを変更する。SQLの <c>use</c> で変えるとプールへ戻した後も残るため、
+	/// ドライバの機能で変える（変更した接続は、次に使う前にドライバが必ず初期化する）。
+	/// </summary>
+	public override int UseDatabase(string dbname) {
+		if (Connection is not MySqlConnection conn)
+			return -1;
+		conn.ChangeDatabase(dbname);
+		return 0;
 	}
 
 	public override void Open() {
 		if (Connection is not MySqlConnection conn)
 			return;
+		if (_pool != null) {
+			if (conn.State == ConnectionState.Closed)
+				_pool.Open(conn);
+			UpdateVersion();
+			return;
+		}
 		if (conn.State == ConnectionState.Closed)
 			conn.Open();
 		UpdateVersion();

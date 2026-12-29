@@ -28,6 +28,18 @@ public class ConnectionLifetimeTests {
 	}
 
 	[TestMethod]
+	[DataRow("", false)]
+	[DataRow("ConnectionReset=true;", true)]
+	public void MariaDBは指定がなければ借りるたびの初期化をしない(string option, bool expected) {
+		using var db = CvBaseMariadb.ExDatabaseMaria.GetDbConn($"Server=localhost;Database=dummy;Uid=u;Pwd=p;{option}", isOpen: false);
+
+		var settings = new MySqlConnector.MySqlConnectionStringBuilder(db.Connection!.ConnectionString);
+		Assert.AreEqual(expected, settings.ConnectionReset);
+		// プールから作った接続でも '\' の前提がサーバの設定と揃っている
+		Assert.IsTrue(db.IsNoBackslashEscapes);
+	}
+
+	[TestMethod]
 	public void SQLiteも破棄すると接続を閉じ_破棄前は閉じない() {
 		var file = Path.Combine(Path.GetTempPath(), $"cv10-lifetime-{Guid.NewGuid():N}.db");
 		try {
