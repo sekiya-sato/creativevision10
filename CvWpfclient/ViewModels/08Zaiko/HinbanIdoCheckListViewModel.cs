@@ -11,6 +11,11 @@ namespace CvWpfclient.ViewModels._08Zaiko;
 /// 差異が残る品番は「出したが受けていない」状態なので、移動未受リストと合わせて突合に使う。
 /// 対象は出庫(Tran10IdoOut)・入庫(Tran11IdoIn)・即時移動(Tran05Ido)。
 /// 即時移動は出庫と入庫が同時に立つため、出庫・入庫の両方へ同数を計上する。
+/// <para>
+/// 集計は商品Id×色Id×サイズコードで行い、品番・名称は集計後に現行マスタから付ける。
+/// 伝票時点の商品名で集計すると、出庫と入庫で商品名の表記が違うだけで行が分かれ、実際には無い差異が出るため。
+/// サイズだけコードで集計するのは、サイズIdが0でサイズコードだけを持つ移行伝票があるため。
+/// </para>
 /// </summary>
 public partial class HinbanIdoCheckListViewModel : Helpers.BaseReportViewModel {
 	protected override string ReportTitle => "品番別移動チェックリスト";
@@ -74,10 +79,9 @@ public partial class HinbanIdoCheckListViewModel : Helpers.BaseReportViewModel {
 
 		List<string> parameters = [];
 
-		var colCode = IsByColorSize ? TranMeisaiSql.Str("Code_Col") : "''";
-		var colName = IsByColorSize ? TranMeisaiSql.Str("Mei_Col") : "''";
+		var idCol = IsByColorSize ? TranMeisaiSql.Num("Id_Col") : "0";
+		var idSiz = IsByColorSize ? TranMeisaiSql.Num("Id_Siz") : "0";
 		var sizCode = IsByColorSize ? TranMeisaiSql.Str("Code_Siz") : "''";
-		var sizName = IsByColorSize ? TranMeisaiSql.Str("Mei_Siz") : "''";
 
 		// outExpr / inExpr で出庫側・入庫側のどちらへ数量を寄せるかを切り替える。
 		// @n プレースホルダは出現順の採番なので、SQL片を組む時点で毎回採番し直す。
@@ -89,12 +93,10 @@ public partial class HinbanIdoCheckListViewModel : Helpers.BaseReportViewModel {
 			// 日付の条件を先に書く。MariaDB は書いた順に判定するため、逆だと全期間の明細JSONを検査して遅くなる
 			return $@"
     SELECT
-        {TranMeisaiSql.Str("Code_Shohin")} AS shohinCode,
-        {TranMeisaiSql.Str("Mei_Shohin")}  AS shohinName,
-        {colCode} AS colCode,
-        {colName} AS colName,
+        {TranMeisaiSql.Num("Id_Shohin")} AS idShohin,
+        {idCol} AS idCol,
+        {idSiz} AS idSiz,
         {sizCode} AS sizCode,
-        {sizName} AS sizName,
         {outExpr} AS suOut,
         {inExpr}  AS suIn,
         {TranMeisaiSql.Num("Kingaku")} AS kingaku,
@@ -120,20 +122,36 @@ public partial class HinbanIdoCheckListViewModel : Helpers.BaseReportViewModel {
 		var sql = $@"
 WITH meisai AS (
 {string.Join("\n    UNION ALL\n", sources)}
+), agg AS (
+    SELECT
+        idShohin, idCol, sizCode,
+        MAX(idSiz)             AS idSiz,
+        SUM(suOut)             AS suOut,
+        SUM(suIn)              AS suIn,
+        COUNT(DISTINCT denKey) AS denCount,
+        MAX(denDay)            AS lastDenDay,
+        SUM(kingaku)           AS kingaku
+    FROM meisai
+    GROUP BY idShohin, idCol, sizCode
+    {having}
 )
 SELECT
-    shohinCode, shohinName,
-    colCode, colName,
-    sizCode, sizName,
-    SUM(suOut)                               AS suOut,
-    SUM(suIn)                                AS suIn,
-    SUM(suOut) - SUM(suIn)                   AS suDiff,
-    COUNT(DISTINCT denKey)                   AS denCount,
-    {TranMeisaiSql.DateLabel("MAX(denDay)")} AS lastDay,
-    SUM(kingaku)                             AS kingaku
-FROM meisai
-GROUP BY shohinCode, shohinName, colCode, colName, sizCode, sizName
-{having}
+    ifnull(sh.Code, '')      AS shohinCode,
+    ifnull(sh.Name, '')      AS shohinName,
+    ifnull(col.Code, '')     AS colCode,
+    ifnull(col.Name, '')     AS colName,
+    a.sizCode                AS sizCode,
+    ifnull(siz.Name, '')     AS sizName,
+    a.suOut                  AS suOut,
+    a.suIn                   AS suIn,
+    a.suOut - a.suIn         AS suDiff,
+    a.denCount               AS denCount,
+    {TranMeisaiSql.DateLabel("a.lastDenDay")} AS lastDay,
+    a.kingaku                AS kingaku
+FROM agg a
+LEFT JOIN MasterShohin sh  ON sh.Id  = a.idShohin
+LEFT JOIN MasterMeisho col ON col.Id = a.idCol
+LEFT JOIN MasterMeisho siz ON siz.Id = a.idSiz
 ORDER BY shohinCode, colCode, sizCode";
 
 		return Task.FromResult<QueryListSqlParam?>(new QueryListSqlParam(typeof(object), sql, [.. parameters]));
