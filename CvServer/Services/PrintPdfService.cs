@@ -105,7 +105,8 @@ public partial class CoreService {
 		}
 		_logger.LogWarning($"Print処理開始: Form={request.TempFormFullPath}, Out={request.TempOutputFullPath}");
 		var context = new PrintContext {
-			BasePath = string.Empty,
+			// 画像の相対パス（img/、imgshain/）の基準
+			BasePath = _env.ContentRootPath,
 			FormPath = request.TempFormFullPath,
 			DataPath = request.TempDataFullPath,
 			OutputDir = Path.GetDirectoryName(request.TempOutputFullPath) ?? "",

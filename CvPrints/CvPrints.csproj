@@ -7,7 +7,21 @@
     <Nullable>enable</Nullable>
     <!-- PrintEnable の既定を true にする/印刷機能を使わない場合には false に設定 -->
     <PrintEnable>true</PrintEnable>
+    <!-- 既定は PrintStream。互換エンジン ruprintstream で印刷する場合だけ -p:RuPrintEnable=true を指定する（PrintStream・IKVM は使わない） -->
+    <RuPrintEnable Condition="'$(RuPrintEnable)' == ''">false</RuPrintEnable>
+    <RuPrintProject Condition="'$(RuPrintProject)' == ''">$(MSBuildThisFileDirectory)..\..\ruprintstream\engine\RuPrintStream\RuPrintStream.csproj</RuPrintProject>
+    <PrintEnable Condition="'$(RuPrintEnable)' == 'true'">false</PrintEnable>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RuPrintEnable)' == 'true'">
+    <DefineConstants>$(DefineConstants);RUPRINT_ENABLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RuPrintEnable)' == 'true'">
+    <ProjectReference Include="$(RuPrintProject)" />
+  </ItemGroup>
+  <Target Name="CheckRuPrintProject" BeforeTargets="Restore;CollectPackageReferences;ResolveProjectReferences;BeforeBuild" Condition="'$(RuPrintEnable)' == 'true'">
+    <Error Condition="!Exists('$(RuPrintProject)')" Text="印刷エンジン ruprintstream がありません: $(RuPrintProject)。cv10 の隣に置くか、-p:RuPrintProject でパスを指定してください。" />
+  </Target>
 
   <PropertyGroup Condition="'$(PrintEnable)' == 'true'">
     <DefineConstants>$(DefineConstants);PRINT_ENABLE</DefineConstants>

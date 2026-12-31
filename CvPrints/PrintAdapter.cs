@@ -44,6 +44,20 @@ public class PrintAdapter : IPrintService {
 				return new PrintResult(false, ex.Message);
 			}
 		});
+#elif RUPRINT_ENABLE
+		// 互換エンジン ruprintstream（ライセンス登録は不要）
+		return await Task.Run(() => {
+			try {
+				RuPrintStream.FormPrinter.Print(new RuPrintStream.PrintRequest(
+					context.FormPath, context.DataPath, Path.Combine(context.OutputDir, context.OutputFileName)) {
+					BasePath = string.IsNullOrEmpty(context.BasePath) ? null : context.BasePath,
+				});
+				return new PrintResult(true, context.OutputFileName);
+			}
+			catch (Exception ex) {
+				return new PrintResult(false, ex.Message);
+			}
+		});
 #else
 		// PrintStream なし: data.txt を確認用の一覧 PDF にする
 		return await Task.Run(() => {
